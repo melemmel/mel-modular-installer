@@ -60,6 +60,36 @@ class AuthPageController extends Controller
         return view('admin.frontend-blog-details');
     }
 
+    public function pagePricing(): View
+    {
+        return view('admin.page-pricing');
+    }
+
+    public function pageFaq(): View
+    {
+        return view('admin.page-faq');
+    }
+
+    public function pageAccountSettings(): View
+    {
+        return view('admin.page-account-settings');
+    }
+
+    public function appProfile(): View
+    {
+        return view('admin.app-profile');
+    }
+
+    public function appInvoice(): View
+    {
+        return view('admin.app-invoice');
+    }
+
+    public function appNotes(): View
+    {
+        return view('admin.app-notes');
+    }
+
     public function components(): View
     {
         return view('admin.components');

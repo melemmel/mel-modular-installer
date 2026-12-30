@@ -90,6 +90,12 @@ class SampleModulesTest extends TestCase
         $this->get('/admin/frontend/contact')->assertRedirect('/login');
         $this->get('/admin/frontend/blog')->assertRedirect('/login');
         $this->get('/admin/frontend/blog-details')->assertRedirect('/login');
+        $this->get('/admin/apps/profile')->assertRedirect('/login');
+        $this->get('/admin/apps/invoice')->assertRedirect('/login');
+        $this->get('/admin/apps/notes')->assertRedirect('/login');
+        $this->get('/admin/pages/pricing')->assertRedirect('/login');
+        $this->get('/admin/pages/faq')->assertRedirect('/login');
+        $this->get('/admin/pages/account-settings')->assertRedirect('/login');
         $this->get('/admin/components')->assertRedirect('/login');
         $this->get('/admin/ui/buttons')->assertRedirect('/login');
         $this->get('/admin/ui/alerts')->assertRedirect('/login');
@@ -125,6 +131,7 @@ class SampleModulesTest extends TestCase
         $this->get('/dashboard')
             ->assertOk()
             ->assertSee('Plus Jakarta Sans')
+            ->assertSee('#5E9C4B')
             ->assertSee('left-sidebar')
             ->assertSee('fixed-profile')
             ->assertSee('quickSearchModal')
@@ -173,6 +180,37 @@ class SampleModulesTest extends TestCase
             ->assertOk()
             ->assertSee('Blog Details')
             ->assertSee('Why a Modular Monolith Works');
+
+        $this->get('/admin/apps/profile')
+            ->assertOk()
+            ->assertSee('User Profile')
+            ->assertSee('Introduction');
+
+        $this->get('/admin/apps/invoice')
+            ->assertOk()
+            ->assertSee('INVOICE')
+            ->assertSee('James Anderson');
+
+        $this->get('/admin/apps/notes')
+            ->assertOk()
+            ->assertSee('All Notes')
+            ->assertSee('Add Notes');
+
+        $this->get('/admin/pages/pricing')
+            ->assertOk()
+            ->assertSee('SILVER')
+            ->assertSee('BRONZE')
+            ->assertSee('GOLD');
+
+        $this->get('/admin/pages/faq')
+            ->assertOk()
+            ->assertSee('Frequently asked questions')
+            ->assertSee('Still have questions');
+
+        $this->get('/admin/pages/account-settings')
+            ->assertOk()
+            ->assertSee('Account Setting')
+            ->assertSee('Personal Details');
 
         $this->get('/admin/ui/buttons')
             ->assertOk()

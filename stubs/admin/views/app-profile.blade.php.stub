@@ -1,0 +1,111 @@
+@php
+    $user = auth()->user();
+    $userName = $user->name ?? 'Administrator';
+    $userEmail = $user->email ?? 'admin@example.com';
+    $initials = collect(explode(' ', trim($userName)))
+        ->filter()
+        ->take(2)
+        ->map(static fn (string $p): string => strtoupper(substr($p, 0, 1)))
+        ->implode('') ?: 'U';
+@endphp
+<x-admin.layout title="User Profile" active="app-profile">
+    <div class="card bg-light-primary shadow-none position-relative overflow-hidden mb-4">
+        <div class="card-body px-4 py-3">
+            <div class="row align-items-center">
+                <div class="col-9">
+                    <h4 class="fw-semibold mb-2">User Profile</h4>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-0">
+                            <li class="breadcrumb-item"><a class="text-muted text-decoration-none" href="/dashboard">Home</a></li>
+                            <li class="breadcrumb-item active" aria-current="page">User Profile</li>
+                        </ol>
+                    </nav>
+                </div>
+                <div class="col-3 text-end">
+                    <span class="stat-icon-circle bg-primary text-white ms-auto"><i class="ti ti-user-circle"></i></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card overflow-hidden">
+        <div style="height: 170px; background: linear-gradient(135deg, #264631 0%, #5E9C4B 55%, #93C572 100%);"></div>
+        <div class="card-body pt-0">
+            <div class="row align-items-center">
+                <div class="col-lg-4 order-2 order-lg-1">
+                    <div class="d-flex align-items-center justify-content-around py-3">
+                        <div class="text-center">
+                            <i class="ti ti-file-description fs-5 d-block mb-1 text-muted"></i>
+                            <h5 class="fw-semibold mb-0">938</h5>
+                            <span class="small text-muted">Posts</span>
+                        </div>
+                        <div class="text-center">
+                            <i class="ti ti-user-circle fs-5 d-block mb-1 text-muted"></i>
+                            <h5 class="fw-semibold mb-0">3,586</h5>
+                            <span class="small text-muted">Followers</span>
+                        </div>
+                        <div class="text-center">
+                            <i class="ti ti-user-check fs-5 d-block mb-1 text-muted"></i>
+                            <h5 class="fw-semibold mb-0">2,659</h5>
+                            <span class="small text-muted">Following</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 text-center order-1 order-lg-2" style="margin-top: -54px;">
+                    <span class="avatar-circle avatar-xl bg-primary text-white border border-4 border-white shadow-sm mx-auto">{{ $initials }}</span>
+                    <h5 class="fw-semibold mt-2 mb-0">{{ $userName }}</h5>
+                    <p class="text-muted small mb-0">Administrator</p>
+                </div>
+                <div class="col-lg-4 order-3 text-center text-lg-end py-3">
+                    <a href="/admin/pages/account-settings" class="btn btn-primary">Edit Profile</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="card mb-0">
+                <div class="card-body">
+                    <h5 class="card-title fw-semibold mb-3">Introduction</h5>
+                    <p class="text-muted mb-4">Building clean modular monolith applications with structured APIs, RBAC policies, and the Modernize Pro Pistachio interface.</p>
+                    <ul class="list-unstyled d-grid gap-3 mb-0 small">
+                        <li class="d-flex align-items-center gap-2 text-dark"><i class="ti ti-briefcase fs-5 text-primary"></i> {{ config('app.name', 'Laravel') }}</li>
+                        <li class="d-flex align-items-center gap-2 text-dark"><i class="ti ti-mail fs-5 text-primary"></i> {{ $userEmail }}</li>
+                        <li class="d-flex align-items-center gap-2 text-dark"><i class="ti ti-map-pin fs-5 text-primary"></i> San Francisco, USA</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="card mb-0">
+                <div class="card-body">
+                    <h5 class="card-title fw-semibold mb-3">Recent Activity</h5>
+                    <div class="d-grid gap-3">
+                        <div class="p-3 rounded-2 border">
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="avatar-circle avatar-sm bg-primary text-white">{{ $initials }}</span>
+                                    <span class="fw-semibold text-dark">{{ $userName }}</span>
+                                </div>
+                                <span class="small text-muted">15 mins ago</span>
+                            </div>
+                            <p class="text-muted mb-0">Published the new Pistachio theme and expanded Modernize Pro pages across all workspace modules.</p>
+                        </div>
+                        <div class="p-3 rounded-2 border">
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="avatar-circle avatar-sm bg-light-success text-success">RB</span>
+                                    <span class="fw-semibold text-dark">RBAC Policy Sync</span>
+                                </div>
+                                <span class="small text-muted">2 hours ago</span>
+                            </div>
+                            <p class="text-muted mb-0">Verified role assignments and permissions for super-admin, admin, manager, and viewer groups.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</x-admin.layout>

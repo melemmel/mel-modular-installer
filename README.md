@@ -1,10 +1,10 @@
 # Mel Modular Installer
 
 A Laravel package for building **modular monolith** applications with
-Artisan commands, a clean **Modernize Bootstrap 5** starter UI
-(**Plus Jakarta Sans**, `#5D87FF` primary, white `270px` sidebar, Tabler
-icons), a **TypeScript frontend**, and built-in **Auth + Users + RBAC**
-starter modules.
+Artisan commands, a clean **Modernize Pro Bootstrap 5 (Pistachio Theme)**
+starter UI (**Plus Jakarta Sans**, `#5E9C4B` / `#93C572` pistachio
+palette, white `270px` sidebar, Tabler icons), a **TypeScript frontend**,
+and built-in **Auth + Users + RBAC** starter modules.
 
 ## Features
 
@@ -15,19 +15,19 @@ starter modules.
     `Policies`, `Providers`, `Requests`, `Resources`, `Routes`, and
     `Services` (no nested `app/`, `Http/`, or frontend `resources/`
     folders inside backend modules).
--   **Modernize Pro Bootstrap 5 Starter UI** in Laravel's default
-    `resources/` directory (`resources/css/admin.css`,
+-   **Modernize Pro Bootstrap 5 Starter UI (Pistachio Theme)** in Laravel's
+    default `resources/` directory (`resources/css/admin.css`,
     `resources/js/admin.ts`, `resources/views/admin/`, and reusable
     `<x-admin.*>` Blade components): **Plus Jakarta Sans** typography,
-    pure white canvas with soft elevation cards, `#5D87FF` primary /
-    `#49BEFF` secondary / `#13DEB9` success / `#FA896B` danger palette,
-    `270px` sidebar with collapsible submenus & bottom sticky profile
-    card, Pro topbar with Quick Search Modal, Apps Mega Menu,
+    pure white canvas with soft elevation cards, `#5E9C4B` primary /
+    `#93C572` pistachio secondary / `#13DEB9` success / `#FA896B` danger
+    palette, `270px` sidebar with collapsible submenus & bottom sticky
+    profile card, Pro topbar with Quick Search Modal, Apps Mega Menu,
     Notifications & User Profile dropdowns, white-labeled via
     `config('app.name')`.
 -   **Auth-Protected Dashboard & Modernize Pro Pages**: `/dashboard`,
-    `/admin/analytics`, `/users`, `/rbac`, `/admin/ui/*` (`buttons`,
-    `alerts`, `cards`, `forms`, `typography`, `icons`),
+    `/admin/analytics`, `/admin/frontend/*`, `/admin/apps/*`,
+    `/admin/pages/*`, `/users`, `/rbac`, `/admin/ui/*`,
     `/admin/sample-page`, and `/admin/components` require authentication
     (`auth` middleware -> redirects guests to `/login`), while `/login`
     and `/register` use `guest` middleware.
@@ -65,6 +65,8 @@ Start your app (`php artisan serve`) and visit:
 -   `/dashboard` — Modernize Pro NFT Dashboard (`index3.html` layout: live Users/Roles/Permissions metrics, Top Collectibles cards, My Wallets galaxy card, Top NFT table, Featured Creator card, Recent Transactions, Trending Creator, and Recent History table)
 -   `/admin/analytics` — Modernize Analytics Dashboard (Sales Overview / Yearly Breakup / Monthly Earnings ApexCharts, Recent Transactions timeline, Top Performers table, and Product cards)
 -   `/admin/frontend/*` — Frontend Pages (`homepage`, `about`, `contact`, `blog`, `blog-details`) under the expandable **Frontend page** sidebar menu
+-   `/admin/apps/*` — Pro Apps (`profile`, `invoice`, `notes`)
+-   `/admin/pages/*` — Pro Pages (`pricing`, `faq`, `account-settings`)
 -   `/users` — Users management (solid actions & delete confirmation modal)
 -   `/rbac` — Roles & Permissions management (solid actions & delete confirmation modal)
 -   `/admin/ui/buttons` — Buttons & outline buttons
@@ -118,7 +120,7 @@ resources/                                  # Default Laravel frontend folder
 │       └── user-profiles/{types.ts,api.ts,index.ts}
 └── views/
     ├── components/admin/                   # Reusable <x-admin.*> Blade components
-    ├── admin/{dashboard,analytics,components,sample-page,frontend-*,ui-*}.blade.php
+    ├── admin/{dashboard,analytics,components,sample-page,frontend-*,app-*,page-*,ui-*}.blade.php
     └── modules/user-profiles/index.blade.php
 ```
 

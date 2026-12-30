@@ -20,10 +20,10 @@
 
     @php
         $posts = [
-            ['title' => 'Early Black Friday deals: best modular templates & tools', 'category' => 'Gadget', 'views' => '6,006', 'comments' => '3', 'date' => 'Fri, Jan 13', 'author' => 'AJ', 'bg' => 'linear-gradient(135deg, #2d3436 0%, #5d87ff 100%)'],
-            ['title' => 'Scaling Laravel modular monoliths cleanly with services', 'category' => 'Architecture', 'views' => '4,218', 'comments' => '12', 'date' => 'Wed, Jan 18', 'author' => 'MR', 'bg' => 'linear-gradient(135deg, #6c5ce7 0%, #49beff 100%)'],
-            ['title' => 'Role-based access control patterns for modern web apps', 'category' => 'Security', 'views' => '2,945', 'comments' => '7', 'date' => 'Mon, Jan 23', 'author' => 'KL', 'bg' => 'linear-gradient(135deg, #00b894 0%, #0984e3 100%)'],
-            ['title' => 'Designing clean dashboards with Bootstrap 5 and Tabler icons', 'category' => 'Design', 'views' => '3,510', 'comments' => '5', 'date' => 'Thu, Feb 02', 'author' => 'SJ', 'bg' => 'linear-gradient(135deg, #e17055 0%, #fdcb6e 100%)'],
+            ['title' => 'Early Black Friday deals: best modular templates & tools', 'category' => 'Gadget', 'views' => '6,006', 'comments' => '3', 'date' => 'Fri, Jan 13', 'author' => 'AJ', 'bg' => 'linear-gradient(135deg, #264631 0%, #5E9C4B 100%)'],
+            ['title' => 'Scaling Laravel modular monoliths cleanly with services', 'category' => 'Architecture', 'views' => '4,218', 'comments' => '12', 'date' => 'Wed, Jan 18', 'author' => 'MR', 'bg' => 'linear-gradient(135deg, #3c6e47 0%, #93C572 100%)'],
+            ['title' => 'Role-based access control patterns for modern web apps', 'category' => 'Security', 'views' => '2,945', 'comments' => '7', 'date' => 'Mon, Jan 23', 'author' => 'KL', 'bg' => 'linear-gradient(135deg, #1e5128 0%, #4e9f3d 100%)'],
+            ['title' => 'Designing clean dashboards with Bootstrap 5 and Tabler icons', 'category' => 'Design', 'views' => '3,510', 'comments' => '5', 'date' => 'Thu, Feb 02', 'author' => 'SJ', 'bg' => 'linear-gradient(135deg, #4f772d 0%, #90a955 100%)'],
         ];
     @endphp
 

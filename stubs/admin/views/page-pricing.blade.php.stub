@@ -1,0 +1,147 @@
+<x-admin.layout title="Pricing" active="page-pricing">
+    <div class="card bg-light-primary shadow-none position-relative overflow-hidden mb-4">
+        <div class="card-body px-4 py-3">
+            <div class="row align-items-center">
+                <div class="col-9">
+                    <h4 class="fw-semibold mb-2">Pricing</h4>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-0">
+                            <li class="breadcrumb-item"><a class="text-muted text-decoration-none" href="/dashboard">Home</a></li>
+                            <li class="breadcrumb-item active" aria-current="page">Pricing</li>
+                        </ol>
+                    </nav>
+                </div>
+                <div class="col-3 text-end">
+                    <span class="stat-icon-circle bg-primary text-white ms-auto"><i class="ti ti-currency-dollar"></i></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row justify-content-center text-center mb-4">
+        <div class="col-lg-7">
+            <h2 class="fw-bold mb-2">Flexible Plans Tailored to Fit Your Community's Unique Needs!</h2>
+            <p class="text-muted mb-3">Choose a transparent plan and upgrade or downgrade anytime.</p>
+            <div class="d-inline-flex align-items-center gap-3">
+                <span class="fw-semibold text-dark">Monthly</span>
+                <div class="form-check form-switch m-0">
+                    <input class="form-check-input" type="checkbox" role="switch" id="pricing-billing-toggle" style="width: 44px; height: 22px;">
+                </div>
+                <span class="fw-semibold text-dark">Yearly <span class="badge bg-primary-subtle text-primary ms-1">Save 20%</span></span>
+            </div>
+        </div>
+    </div>
+
+    @php
+        $plans = [
+            [
+                'tier' => 'SILVER',
+                'icon' => 'ti-award',
+                'monthly' => 'Free',
+                'yearly' => 'Free',
+                'period' => '',
+                'popular' => false,
+                'cta' => 'Choose Silver',
+                'features' => [
+                    ['3 Members', true],
+                    ['Single Device', true],
+                    ['50GB Storage', false],
+                    ['Monthly Backups', false],
+                    ['Permissions & workflows', false],
+                ],
+            ],
+            [
+                'tier' => 'BRONZE',
+                'icon' => 'ti-rosette-discount-check',
+                'monthly' => '$4.99',
+                'yearly' => '$3.99',
+                'period' => '/mo',
+                'popular' => true,
+                'cta' => 'Choose Bronze',
+                'features' => [
+                    ['5 Members', true],
+                    ['Single Device', true],
+                    ['80GB Storage', true],
+                    ['Monthly Backups', false],
+                    ['Permissions & workflows', false],
+                ],
+            ],
+            [
+                'tier' => 'GOLD',
+                'icon' => 'ti-crown',
+                'monthly' => '$9.99',
+                'yearly' => '$7.99',
+                'period' => '/mo',
+                'popular' => false,
+                'cta' => 'Choose Gold',
+                'features' => [
+                    ['Unlimited Members', true],
+                    ['Multiple Devices', true],
+                    ['150GB Storage', true],
+                    ['Monthly Backups', true],
+                    ['Permissions & workflows', true],
+                ],
+            ],
+        ];
+    @endphp
+
+    <div class="row g-4">
+        @foreach ($plans as $plan)
+            <div class="col-lg-4 d-flex align-items-stretch">
+                <div class="card w-100 mb-0">
+                    <div class="card-body p-4 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="d-flex align-items-center justify-content-between mb-3">
+                                <span class="text-uppercase fw-semibold small text-muted">{{ $plan['tier'] }}</span>
+                                @if ($plan['popular'])
+                                    <span class="badge bg-warning-subtle text-warning fw-semibold">POPULAR</span>
+                                @endif
+                            </div>
+
+                            <div class="my-3">
+                                <span class="stat-icon-circle bg-light-primary text-primary" style="width: 56px; height: 56px; font-size: 28px;">
+                                    <i class="ti {{ $plan['icon'] }}"></i>
+                                </span>
+                            </div>
+
+                            <div class="d-flex align-items-baseline gap-1 mb-4">
+                                <h2 class="fw-bold mb-0 pricing-amount" data-monthly="{{ $plan['monthly'] }}" data-yearly="{{ $plan['yearly'] }}">{{ $plan['monthly'] }}</h2>
+                                @if ($plan['period'] !== '')
+                                    <span class="text-muted">{{ $plan['period'] }}</span>
+                                @endif
+                            </div>
+
+                            <ul class="list-unstyled d-grid gap-3 mb-4">
+                                @foreach ($plan['features'] as [$label, $included])
+                                    <li class="d-flex align-items-center gap-2 {{ $included ? 'text-dark' : 'text-muted' }}">
+                                        @if ($included)
+                                            <i class="ti ti-check text-primary fs-5"></i>
+                                        @else
+                                            <i class="ti ti-x text-muted fs-5"></i>
+                                        @endif
+                                        <span>{{ $label }}</span>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        </div>
+
+                        <button type="button" class="btn btn-primary w-100 py-2" onclick="window.adminToast('Pricing', 'Selected {{ $plan['tier'] }} plan.', 'primary')">
+                            {{ $plan['cta'] }}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        @endforeach
+    </div>
+
+    @push('scripts')
+    <script>
+        document.getElementById('pricing-billing-toggle')?.addEventListener('change', (e) => {
+            const yearly = e.target.checked;
+            document.querySelectorAll('.pricing-amount').forEach((el) => {
+                el.textContent = yearly ? el.dataset.yearly : el.dataset.monthly;
+            });
+        });
+    </script>
+    @endpush
+</x-admin.layout>

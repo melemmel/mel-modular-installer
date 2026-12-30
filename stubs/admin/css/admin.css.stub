@@ -1,10 +1,10 @@
 /* ==========================================================================
-   Modernize Pro Bootstrap 5 Theme (AdminMart Modernize Pro Design System)
-   Plus Jakarta Sans · #5D87FF Primary · Pure White Canvas · 270px Sidebar
+   Modernize Pro Bootstrap 5 Theme — Pistachio Edition
+   Plus Jakarta Sans · #5E9C4B Primary · #93C572 Pistachio · White Canvas
    ========================================================================== */
 
 :root {
-    --bs-blue: #5D87FF;
+    --bs-blue: #5E9C4B;
     --bs-indigo: #6610f2;
     --bs-purple: #6f42c1;
     --bs-pink: #d63384;
@@ -15,10 +15,10 @@
     --bs-teal: #20c997;
     --bs-cyan: #539BFF;
 
-    --bs-primary: #5D87FF;
-    --bs-primary-rgb: 93, 135, 255;
-    --bs-secondary: #49BEFF;
-    --bs-secondary-rgb: 73, 190, 255;
+    --bs-primary: #5E9C4B;
+    --bs-primary-rgb: 94, 156, 75;
+    --bs-secondary: #93C572;
+    --bs-secondary-rgb: 147, 197, 114;
     --bs-success: #13DEB9;
     --bs-success-rgb: 19, 222, 185;
     --bs-info: #539BFF;
@@ -31,10 +31,10 @@
     --bs-dark-rgb: 42, 53, 71;
     --bs-light: #F6F9FC;
 
-    --bs-primary-bg-subtle: rgba(93, 135, 255, 0.1);
-    --bs-primary-text-emphasis: #5D87FF;
-    --bs-secondary-bg-subtle: #E8F7FF;
-    --bs-secondary-text-emphasis: #49BEFF;
+    --bs-primary-bg-subtle: rgba(94, 156, 75, 0.12);
+    --bs-primary-text-emphasis: #447735;
+    --bs-secondary-bg-subtle: #F2F9EE;
+    --bs-secondary-text-emphasis: #5E9C4B;
     --bs-success-bg-subtle: #E6FFFA;
     --bs-success-text-emphasis: #13DEB9;
     --bs-info-bg-subtle: #EBF3FE;
@@ -51,8 +51,8 @@
     --bs-heading-color: #2A3547;
     --bs-border-color: #ebf1f6;
     --bs-border-radius: 7px;
-    --bs-link-color: #5D87FF;
-    --bs-link-hover-color: #4f73d9;
+    --bs-link-color: #5E9C4B;
+    --bs-link-hover-color: #4E863E;
 
     --modernize-sidebar-width: 270px;
     --modernize-header-height: 70px;
@@ -73,7 +73,7 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
     font-weight: 600;
 }
 
-/* --- Vertical Layout Shell (Modernize Pro) -------------------------------- */
+/* --- Vertical Layout Shell (Modernize Pro Pistachio) ---------------------- */
 .page-wrapper {
     position: relative;
     min-height: 100vh;
@@ -116,7 +116,7 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
     width: 34px;
     height: 34px;
     border-radius: 8px;
-    background: linear-gradient(135deg, #5D87FF 0%, #49BEFF 100%);
+    background: linear-gradient(135deg, #5E9C4B 0%, #93C572 100%);
     color: #ffffff;
     display: inline-flex;
     align-items: center;
@@ -175,24 +175,24 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
 }
 
 .sidebar-nav .sidebar-item .sidebar-link:hover {
-    background-color: rgba(93, 135, 255, 0.1);
-    color: #5D87FF;
+    background-color: rgba(94, 156, 75, 0.12);
+    color: #5E9C4B;
 }
 
 .sidebar-nav .sidebar-item > .sidebar-link.active,
 .sidebar-nav .sidebar-item.selected > .sidebar-link,
 .sidebar-nav .sidebar-item.selected > .sidebar-link.has-arrow[aria-expanded="true"] {
-    background-color: #5D87FF;
+    background-color: #5E9C4B;
     color: #ffffff;
     font-weight: 400;
     box-shadow: none;
 }
 
-/* Expanded parent when NOT selected (matches Modernize Pro soft blue tint) */
+/* Expanded parent when NOT selected (Modernize Pro soft pistachio tint) */
 .sidebar-nav #sidebarnav > .sidebar-item:not(.selected) > .sidebar-link.has-arrow[aria-expanded="true"],
 .sidebar-nav #sidebarnav > .sidebar-item:not(.selected) > .sidebar-link.has-arrow.active {
-    background-color: rgba(93, 135, 255, 0.1);
-    color: #5D87FF;
+    background-color: rgba(94, 156, 75, 0.12);
+    color: #5E9C4B;
     box-shadow: none;
 }
 
@@ -215,7 +215,7 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
 
 .sidebar-nav .sidebar-link.has-arrow:hover::after,
 .sidebar-nav #sidebarnav > .sidebar-item:not(.selected) > .sidebar-link.has-arrow[aria-expanded="true"]::after {
-    border-color: #5D87FF;
+    border-color: #5E9C4B;
 }
 
 .sidebar-nav .has-arrow[aria-expanded="true"]::after {
@@ -228,7 +228,7 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
     border-color: #ffffff;
 }
 
-/* Exact Modernize Pro submenu (.first-level) — no ul indent, hollow 6px circle, transparent hover/active */
+/* Exact Modernize Pro submenu (.first-level) */
 .sidebar-nav .first-level {
     list-style: none;
     padding-left: 0;
@@ -249,7 +249,7 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
 .sidebar-nav .first-level .sidebar-item > .sidebar-link:hover,
 .sidebar-nav .first-level .sidebar-item > .sidebar-link.active {
     background-color: transparent;
-    color: #5D87FF;
+    color: #5E9C4B;
     font-weight: 400;
 }
 
@@ -259,7 +259,7 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
 }
 
 .fixed-profile {
-    background-color: #E8F7FF;
+    background-color: #EFF7EC;
     border-radius: 7px;
     margin: 12px 20px 18px;
     padding: 12px 14px;
@@ -302,8 +302,8 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
 }
 
 .app-header .nav-icon-hover:hover {
-    background-color: rgba(93, 135, 255, 0.1);
-    color: #5D87FF;
+    background-color: rgba(94, 156, 75, 0.12);
+    color: #5E9C4B;
 }
 
 .app-header .topbar-link {
@@ -320,15 +320,15 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
 }
 
 .app-header .topbar-link:hover {
-    color: #5D87FF;
-    background-color: rgba(93, 135, 255, 0.08);
+    color: #5E9C4B;
+    background-color: rgba(94, 156, 75, 0.1);
 }
 
 .notification-dot {
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: #5D87FF;
+    background: #5E9C4B;
     position: absolute;
     top: 8px;
     right: 8px;
@@ -345,8 +345,8 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
     width: 42px;
     height: 42px;
     border-radius: 8px;
-    background: #F6F9FC;
-    color: #5D87FF;
+    background: #EFF7EC;
+    color: #5E9C4B;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -369,7 +369,7 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
 }
 
 .mega-app-link:hover h6 {
-    color: #5D87FF;
+    color: #5E9C4B;
 }
 
 .body-wrapper-inner {
@@ -464,20 +464,22 @@ body.sidebar-collapsed .body-wrapper {
 }
 
 .btn-primary {
-    --bs-btn-bg: #5D87FF;
-    --bs-btn-border-color: #5D87FF;
-    --bs-btn-hover-bg: #4f73d9;
-    --bs-btn-hover-border-color: #4f73d9;
-    --bs-btn-active-bg: #4a6ccc;
-    --bs-btn-active-border-color: #4a6ccc;
+    --bs-btn-bg: #5E9C4B;
+    --bs-btn-border-color: #5E9C4B;
+    --bs-btn-hover-bg: #4E863E;
+    --bs-btn-hover-border-color: #4E863E;
+    --bs-btn-active-bg: #447735;
+    --bs-btn-active-border-color: #447735;
     --bs-btn-color: #ffffff;
 }
 
 .btn-secondary {
-    --bs-btn-bg: #49BEFF;
-    --bs-btn-border-color: #49BEFF;
-    --bs-btn-hover-bg: #31aeef;
-    --bs-btn-hover-border-color: #31aeef;
+    --bs-btn-bg: #93C572;
+    --bs-btn-border-color: #93C572;
+    --bs-btn-hover-bg: #7FB45D;
+    --bs-btn-hover-border-color: #7FB45D;
+    --bs-btn-active-bg: #6FA24E;
+    --bs-btn-active-border-color: #6FA24E;
     --bs-btn-color: #ffffff;
 }
 
@@ -506,20 +508,31 @@ body.sidebar-collapsed .body-wrapper {
 }
 
 .btn-outline-primary {
-    --bs-btn-color: #5D87FF;
-    --bs-btn-border-color: #5D87FF;
-    --bs-btn-hover-bg: #5D87FF;
-    --bs-btn-hover-border-color: #5D87FF;
+    --bs-btn-color: #5E9C4B;
+    --bs-btn-border-color: #5E9C4B;
+    --bs-btn-hover-bg: #5E9C4B;
+    --bs-btn-hover-border-color: #5E9C4B;
 }
 
 .btn.bg-primary-subtle {
-    background-color: rgba(93, 135, 255, 0.1) !important;
-    color: #5D87FF !important;
+    background-color: rgba(94, 156, 75, 0.12) !important;
+    color: #5E9C4B !important;
     border: 0;
 }
 
 .btn.bg-primary-subtle:hover {
-    background-color: #5D87FF !important;
+    background-color: #5E9C4B !important;
+    color: #ffffff !important;
+}
+
+.btn.bg-danger-subtle {
+    background-color: #FBF2EF !important;
+    color: #FA896B !important;
+    border: 0;
+}
+
+.btn.bg-danger-subtle:hover {
+    background-color: #FA896B !important;
     color: #ffffff !important;
 }
 
@@ -546,8 +559,8 @@ body.sidebar-collapsed .body-wrapper {
 
 .form-control:focus,
 .form-select:focus {
-    border-color: #5D87FF;
-    box-shadow: 0 0 0 0.2rem rgba(93, 135, 255, 0.16);
+    border-color: #5E9C4B;
+    box-shadow: 0 0 0 0.2rem rgba(94, 156, 75, 0.18);
 }
 
 .form-check-input {
@@ -555,8 +568,8 @@ body.sidebar-collapsed .body-wrapper {
 }
 
 .form-check-input:checked {
-    background-color: #5D87FF;
-    border-color: #5D87FF;
+    background-color: #5E9C4B;
+    border-color: #5E9C4B;
 }
 
 .table {
@@ -592,7 +605,7 @@ body.sidebar-collapsed .body-wrapper {
 
 .dropdown-item:hover {
     background-color: #F6F9FC;
-    color: #5D87FF;
+    color: #5E9C4B;
 }
 
 .modal-content {
@@ -605,8 +618,8 @@ body.sidebar-collapsed .body-wrapper {
     width: 38px;
     height: 38px;
     border-radius: 50%;
-    background: #ECF2FF;
-    color: #5D87FF;
+    background: #EFF7EC;
+    color: #5E9C4B;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -627,6 +640,12 @@ body.sidebar-collapsed .body-wrapper {
     font-size: 20px;
 }
 
+.avatar-xl {
+    width: 110px;
+    height: 110px;
+    font-size: 34px;
+}
+
 .stat-icon-circle {
     width: 44px;
     height: 44px;
@@ -637,9 +656,62 @@ body.sidebar-collapsed .body-wrapper {
     font-size: 20px;
 }
 
-/* --- Modernize Pro Dashboard & NFT Widgets -------------------------------- */
-.bg-light-primary { background-color: #ECF2FF !important; }
-.bg-light-secondary { background-color: #E8F7FF !important; }
+/* --- Modernize Pro Underline Tabs, Notes, Invoice & Widgets --------------- */
+.nav-tabs-modernize {
+    border-bottom: 1px solid #ebf1f6;
+}
+
+.nav-tabs-modernize .nav-link {
+    border: 0;
+    border-bottom: 2px solid transparent;
+    color: #5A6A85;
+    padding: 14px 20px;
+    font-weight: 500;
+    border-radius: 0;
+}
+
+.nav-tabs-modernize .nav-link:hover {
+    color: #5E9C4B;
+}
+
+.nav-tabs-modernize .nav-link.active {
+    color: #5E9C4B;
+    border-bottom-color: #5E9C4B;
+    background: transparent;
+}
+
+.note-card {
+    position: relative;
+    overflow: hidden;
+}
+
+.note-card .note-side-stick {
+    position: absolute;
+    width: 3px;
+    height: 36px;
+    left: 0;
+    top: 22px;
+    border-radius: 0 3px 3px 0;
+}
+
+.invoice-item-btn {
+    border: 0;
+    background: transparent;
+    width: 100%;
+    text-align: left;
+    padding: 14px 16px;
+    border-radius: 7px;
+    transition: background-color 0.15s ease;
+}
+
+.invoice-item-btn:hover,
+.invoice-item-btn.active {
+    background-color: #EFF7EC;
+}
+
+/* --- Modernize Pro Pistachio Utilities & Dashboard Widgets ---------------- */
+.bg-light-primary { background-color: #EFF7EC !important; }
+.bg-light-secondary { background-color: #F2F9EE !important; }
 .bg-light-success { background-color: #E6FFFA !important; }
 .bg-light-info { background-color: #EBF3FE !important; }
 .bg-light-warning { background-color: #FEF5E5 !important; }
@@ -661,9 +733,9 @@ body.sidebar-collapsed .body-wrapper {
 
 .wallet-galaxy-card {
     background:
-        radial-gradient(circle at 80% 30%, rgba(124, 58, 237, 0.55) 0%, transparent 45%),
-        radial-gradient(circle at 20% 80%, rgba(73, 190, 255, 0.4) 0%, transparent 45%),
-        linear-gradient(135deg, #0b132b 0%, #1d2d50 48%, #2e2968 100%);
+        radial-gradient(circle at 80% 30%, rgba(147, 197, 114, 0.45) 0%, transparent 45%),
+        radial-gradient(circle at 20% 80%, rgba(94, 156, 75, 0.45) 0%, transparent 45%),
+        linear-gradient(135deg, #102418 0%, #1d3c28 48%, #2d5536 100%);
     color: #ffffff;
     border-radius: 10px;
     padding: 20px;
@@ -695,9 +767,9 @@ body.sidebar-collapsed .body-wrapper {
 .creator-cover-banner {
     height: 165px;
     background:
-        radial-gradient(circle at 55% 45%, rgba(255, 193, 7, 0.32) 0%, transparent 52%),
+        radial-gradient(circle at 55% 45%, rgba(147, 197, 114, 0.34) 0%, transparent 52%),
         radial-gradient(circle at 30% 35%, rgba(255, 255, 255, 0.14) 0%, transparent 40%),
-        linear-gradient(135deg, #08090c 0%, #16181f 55%, #0c0d12 100%);
+        linear-gradient(135deg, #0c1710 0%, #172a1d 55%, #0e1912 100%);
     display: flex;
     align-items: center;
     justify-content: center;

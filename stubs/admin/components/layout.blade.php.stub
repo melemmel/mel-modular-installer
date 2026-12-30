@@ -124,7 +124,7 @@
                 </li>
 
                 <li class="nav-small-cap">
-                    <span class="hide-menu">Apps &amp; Management</span>
+                    <span class="hide-menu">Apps</span>
                 </li>
                 <li class="sidebar-item">
                     <a class="sidebar-link {{ $active === 'users' ? 'active' : '' }}" href="/users">
@@ -136,6 +136,46 @@
                     <a class="sidebar-link {{ $active === 'rbac' ? 'active' : '' }}" href="/rbac">
                         <i class="ti ti-shield-lock"></i>
                         <span class="hide-menu">Roles &amp; Permissions</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a class="sidebar-link {{ $active === 'app-notes' ? 'active' : '' }}" href="/admin/apps/notes">
+                        <i class="ti ti-notes"></i>
+                        <span class="hide-menu">Notes</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a class="sidebar-link {{ $active === 'app-invoice' ? 'active' : '' }}" href="/admin/apps/invoice">
+                        <i class="ti ti-file-text"></i>
+                        <span class="hide-menu">Invoice</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a class="sidebar-link {{ $active === 'app-profile' ? 'active' : '' }}" href="/admin/apps/profile">
+                        <i class="ti ti-user-circle"></i>
+                        <span class="hide-menu">User Profile</span>
+                    </a>
+                </li>
+
+                <li class="nav-small-cap">
+                    <span class="hide-menu">Pages</span>
+                </li>
+                <li class="sidebar-item">
+                    <a class="sidebar-link {{ $active === 'page-pricing' ? 'active' : '' }}" href="/admin/pages/pricing">
+                        <i class="ti ti-currency-dollar"></i>
+                        <span class="hide-menu">Pricing</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a class="sidebar-link {{ $active === 'page-faq' ? 'active' : '' }}" href="/admin/pages/faq">
+                        <i class="ti ti-help"></i>
+                        <span class="hide-menu">FAQ</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a class="sidebar-link {{ $active === 'page-account-settings' ? 'active' : '' }}" href="/admin/pages/account-settings">
+                        <i class="ti ti-user-cog"></i>
+                        <span class="hide-menu">Account Setting</span>
                     </a>
                 </li>
 
@@ -299,20 +339,20 @@
                                             </a>
                                         </div>
                                         <div class="col-6">
-                                            <a href="/admin/ui/forms" class="mega-app-link">
-                                                <span class="mega-app-icon"><i class="ti ti-file-description"></i></span>
+                                            <a href="/admin/apps/notes" class="mega-app-link">
+                                                <span class="mega-app-icon"><i class="ti ti-notes"></i></span>
                                                 <div>
-                                                    <h6 class="mb-0 fw-semibold small">Form Elements</h6>
-                                                    <span class="text-muted" style="font-size: 12px;">Inputs &amp; Controls</span>
+                                                    <h6 class="mb-0 fw-semibold small">Notes App</h6>
+                                                    <span class="text-muted" style="font-size: 12px;">Tasks &amp; Quick Notes</span>
                                                 </div>
                                             </a>
                                         </div>
                                         <div class="col-6">
-                                            <a href="/admin/components" class="mega-app-link">
-                                                <span class="mega-app-icon"><i class="ti ti-components"></i></span>
+                                            <a href="/admin/apps/invoice" class="mega-app-link">
+                                                <span class="mega-app-icon"><i class="ti ti-file-invoice"></i></span>
                                                 <div>
-                                                    <h6 class="mb-0 fw-semibold small">UI Components</h6>
-                                                    <span class="text-muted" style="font-size: 12px;">Bootstrap 5.3 Kit</span>
+                                                    <h6 class="mb-0 fw-semibold small">Invoice App</h6>
+                                                    <span class="text-muted" style="font-size: 12px;">Billing &amp; Statements</span>
                                                 </div>
                                             </a>
                                         </div>
@@ -321,12 +361,12 @@
                                 <div class="col-md-4 p-4">
                                     <h6 class="fw-semibold mb-3">Quick Links</h6>
                                     <ul class="list-unstyled mb-0 d-grid gap-2 small">
-                                        <li><a href="/admin/ui/buttons" class="text-decoration-none text-dark">Buttons</a></li>
-                                        <li><a href="/admin/ui/alerts" class="text-decoration-none text-dark">Alerts</a></li>
-                                        <li><a href="/admin/ui/cards" class="text-decoration-none text-dark">Cards</a></li>
-                                        <li><a href="/admin/ui/typography" class="text-decoration-none text-dark">Typography</a></li>
-                                        <li><a href="/admin/ui/icons" class="text-decoration-none text-dark">Tabler Icons</a></li>
-                                        <li><a href="/admin/sample-page" class="text-decoration-none text-dark">Sample Page</a></li>
+                                        <li><a href="/admin/pages/pricing" class="text-decoration-none text-dark">Pricing Page</a></li>
+                                        <li><a href="/admin/pages/faq" class="text-decoration-none text-dark">FAQ</a></li>
+                                        <li><a href="/admin/pages/account-settings" class="text-decoration-none text-dark">Account Settings</a></li>
+                                        <li><a href="/admin/apps/profile" class="text-decoration-none text-dark">User Profile</a></li>
+                                        <li><a href="/admin/frontend/homepage" class="text-decoration-none text-dark">Frontend Homepage</a></li>
+                                        <li><a href="/admin/components" class="text-decoration-none text-dark">All Components</a></li>
                                     </ul>
                                 </div>
                             </div>
@@ -404,25 +444,25 @@
                                     </div>
                                 </div>
                                 <div class="d-grid gap-1 mb-3">
-                                    <a href="/users" class="mega-app-link">
+                                    <a href="/admin/apps/profile" class="mega-app-link">
                                         <span class="mega-app-icon"><i class="ti ti-user-circle"></i></span>
                                         <div>
                                             <h6 class="mb-0 fw-semibold small">My Profile</h6>
-                                            <span class="text-muted" style="font-size: 12px;">Account Settings</span>
+                                            <span class="text-muted" style="font-size: 12px;">Profile &amp; Activity</span>
                                         </div>
                                     </a>
-                                    <a href="/rbac" class="mega-app-link">
-                                        <span class="mega-app-icon"><i class="ti ti-shield-lock"></i></span>
+                                    <a href="/admin/pages/account-settings" class="mega-app-link">
+                                        <span class="mega-app-icon"><i class="ti ti-settings"></i></span>
                                         <div>
-                                            <h6 class="mb-0 fw-semibold small">Roles &amp; Access</h6>
-                                            <span class="text-muted" style="font-size: 12px;">Permissions &amp; Policies</span>
+                                            <h6 class="mb-0 fw-semibold small">Account Settings</h6>
+                                            <span class="text-muted" style="font-size: 12px;">Security &amp; Preferences</span>
                                         </div>
                                     </a>
-                                    <a href="/admin/analytics" class="mega-app-link">
-                                        <span class="mega-app-icon"><i class="ti ti-chart-bar"></i></span>
+                                    <a href="/admin/apps/notes" class="mega-app-link">
+                                        <span class="mega-app-icon"><i class="ti ti-notes"></i></span>
                                         <div>
-                                            <h6 class="mb-0 fw-semibold small">Analytics</h6>
-                                            <span class="text-muted" style="font-size: 12px;">Sales &amp; Activity Overview</span>
+                                            <h6 class="mb-0 fw-semibold small">My Notes</h6>
+                                            <span class="text-muted" style="font-size: 12px;">To-do and Daily Tasks</span>
                                         </div>
                                     </a>
                                 </div>
@@ -466,6 +506,12 @@
                     <li class="mb-1"><a href="/admin/frontend/blog-details" class="d-block px-3 py-2 rounded text-decoration-none text-dark"><div class="fw-semibold small">Frontend · Blog Details</div><div class="text-muted" style="font-size: 12px;">/admin/frontend/blog-details</div></a></li>
                     <li class="mb-1"><a href="/users" class="d-block px-3 py-2 rounded text-decoration-none text-dark"><div class="fw-semibold small">Users Management</div><div class="text-muted" style="font-size: 12px;">/users</div></a></li>
                     <li class="mb-1"><a href="/rbac" class="d-block px-3 py-2 rounded text-decoration-none text-dark"><div class="fw-semibold small">Roles &amp; Permissions</div><div class="text-muted" style="font-size: 12px;">/rbac</div></a></li>
+                    <li class="mb-1"><a href="/admin/apps/profile" class="d-block px-3 py-2 rounded text-decoration-none text-dark"><div class="fw-semibold small">User Profile</div><div class="text-muted" style="font-size: 12px;">/admin/apps/profile</div></a></li>
+                    <li class="mb-1"><a href="/admin/apps/invoice" class="d-block px-3 py-2 rounded text-decoration-none text-dark"><div class="fw-semibold small">Invoice</div><div class="text-muted" style="font-size: 12px;">/admin/apps/invoice</div></a></li>
+                    <li class="mb-1"><a href="/admin/apps/notes" class="d-block px-3 py-2 rounded text-decoration-none text-dark"><div class="fw-semibold small">Notes</div><div class="text-muted" style="font-size: 12px;">/admin/apps/notes</div></a></li>
+                    <li class="mb-1"><a href="/admin/pages/pricing" class="d-block px-3 py-2 rounded text-decoration-none text-dark"><div class="fw-semibold small">Pricing</div><div class="text-muted" style="font-size: 12px;">/admin/pages/pricing</div></a></li>
+                    <li class="mb-1"><a href="/admin/pages/faq" class="d-block px-3 py-2 rounded text-decoration-none text-dark"><div class="fw-semibold small">FAQ</div><div class="text-muted" style="font-size: 12px;">/admin/pages/faq</div></a></li>
+                    <li class="mb-1"><a href="/admin/pages/account-settings" class="d-block px-3 py-2 rounded text-decoration-none text-dark"><div class="fw-semibold small">Account Setting</div><div class="text-muted" style="font-size: 12px;">/admin/pages/account-settings</div></a></li>
                     <li class="mb-1"><a href="/admin/ui/buttons" class="d-block px-3 py-2 rounded text-decoration-none text-dark"><div class="fw-semibold small">Buttons</div><div class="text-muted" style="font-size: 12px;">/admin/ui/buttons</div></a></li>
                     <li class="mb-1"><a href="/admin/ui/alerts" class="d-block px-3 py-2 rounded text-decoration-none text-dark"><div class="fw-semibold small">Alerts</div><div class="text-muted" style="font-size: 12px;">/admin/ui/alerts</div></a></li>
                     <li class="mb-1"><a href="/admin/ui/cards" class="d-block px-3 py-2 rounded text-decoration-none text-dark"><div class="fw-semibold small">Cards</div><div class="text-muted" style="font-size: 12px;">/admin/ui/cards</div></a></li>
