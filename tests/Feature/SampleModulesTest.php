@@ -84,6 +84,7 @@ class SampleModulesTest extends TestCase
 
         // 1. Auth protection: guests are redirected to /login for all protected pages
         $this->get('/dashboard')->assertRedirect('/login');
+        $this->get('/admin/analytics')->assertRedirect('/login');
         $this->get('/admin/components')->assertRedirect('/login');
         $this->get('/admin/ui/buttons')->assertRedirect('/login');
         $this->get('/admin/ui/alerts')->assertRedirect('/login');
@@ -95,7 +96,7 @@ class SampleModulesTest extends TestCase
         $this->get('/users')->assertRedirect('/login');
         $this->get('/rbac')->assertRedirect('/login');
 
-        // Guests can view /login and /register (Modernize Bootstrap 5 template, Plus Jakarta Sans)
+        // Guests can view /login and /register (Modernize Pro Bootstrap 5 template, Plus Jakarta Sans)
         $this->get('/login')
             ->assertOk()
             ->assertSee('Sign In')
@@ -120,15 +121,27 @@ class SampleModulesTest extends TestCase
             ->assertOk()
             ->assertSee('Plus Jakarta Sans')
             ->assertSee('left-sidebar')
+            ->assertSee('fixed-profile')
+            ->assertSee('quickSearchModal')
+            ->assertSee('Top Collectibles')
+            ->assertSee('My Wallets')
+            ->assertSee('Top NFT')
+            ->assertSee('The Cat X Takaish')
+            ->assertSee('Recent Transactions')
+            ->assertSee('Trending Creator')
+            ->assertSee('Recent History')
+            ->assertSee('Quantum Ape')
+            ->assertDontSee('Use dark mode')
+            ->assertDontSee('Mel Bootstrap Admin');
+
+        $this->get('/admin/analytics')
+            ->assertOk()
             ->assertSee('Sales Overview')
             ->assertSee('Yearly Breakup')
             ->assertSee('Monthly Earnings')
-            ->assertSee('Recent Transactions')
             ->assertSee('Top Performers')
             ->assertSee('Boat Headphone')
-            ->assertSee('ApexCharts')
-            ->assertDontSee('Use dark mode')
-            ->assertDontSee('Mel Bootstrap Admin');
+            ->assertSee('ApexCharts');
 
         $this->get('/admin/ui/buttons')
             ->assertOk()

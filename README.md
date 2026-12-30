@@ -15,19 +15,22 @@ starter modules.
     `Policies`, `Providers`, `Requests`, `Resources`, `Routes`, and
     `Services` (no nested `app/`, `Http/`, or frontend `resources/`
     folders inside backend modules).
--   **Modernize Bootstrap 5 Starter UI** in Laravel's default
+-   **Modernize Pro Bootstrap 5 Starter UI** in Laravel's default
     `resources/` directory (`resources/css/admin.css`,
     `resources/js/admin.ts`, `resources/views/admin/`, and reusable
     `<x-admin.*>` Blade components): **Plus Jakarta Sans** typography,
-    `#5D87FF` primary / `#49BEFF` secondary / `#13DEB9` success /
-    `#FA896B` danger palette, white `270px` sidebar with Tabler icons,
-    white-labeled via `config('app.name')`, with solid action buttons
-    and delete confirmation modals.
--   **Auth-Protected Dashboard & Modernize Pages**: `/dashboard`, `/users`,
-    `/rbac`, `/admin/ui/*` (`buttons`, `alerts`, `cards`, `forms`,
-    `typography`, `icons`), `/admin/sample-page`, and `/admin/components`
-    require authentication (`auth` middleware -> redirects guests to
-    `/login`), while `/login` and `/register` use `guest` middleware.
+    pure white canvas with soft elevation cards, `#5D87FF` primary /
+    `#49BEFF` secondary / `#13DEB9` success / `#FA896B` danger palette,
+    `270px` sidebar with collapsible submenus & bottom sticky profile
+    card, Pro topbar with Quick Search Modal, Apps Mega Menu,
+    Notifications & User Profile dropdowns, white-labeled via
+    `config('app.name')`.
+-   **Auth-Protected Dashboard & Modernize Pro Pages**: `/dashboard`,
+    `/admin/analytics`, `/users`, `/rbac`, `/admin/ui/*` (`buttons`,
+    `alerts`, `cards`, `forms`, `typography`, `icons`),
+    `/admin/sample-page`, and `/admin/components` require authentication
+    (`auth` middleware -> redirects guests to `/login`), while `/login`
+    and `/register` use `guest` middleware.
 -   **TypeScript frontend API layer** under `resources/js/modules/`
     (`shared/http.ts`, `{slug}/types.ts`, `{slug}/api.ts`,
     `{slug}/index.ts`).
@@ -59,7 +62,8 @@ php artisan mel:module:seed
 
 Start your app (`php artisan serve`) and visit:
 
--   `/dashboard` — Full Modernize dashboard (live Users/Roles/Permissions metrics, Sales Overview / Yearly Breakup / Monthly Earnings ApexCharts, Recent Transactions timeline, Top Performers table, and Product cards)
+-   `/dashboard` — Modernize Pro NFT Dashboard (`index3.html` layout: live Users/Roles/Permissions metrics, Top Collectibles cards, My Wallets galaxy card, Top NFT table, Featured Creator card, Recent Transactions, Trending Creator, and Recent History table)
+-   `/admin/analytics` — Modernize Analytics Dashboard (Sales Overview / Yearly Breakup / Monthly Earnings ApexCharts, Recent Transactions timeline, Top Performers table, and Product cards)
 -   `/users` — Users management (solid actions & delete confirmation modal)
 -   `/rbac` — Roles & Permissions management (solid actions & delete confirmation modal)
 -   `/admin/ui/buttons` — Buttons & outline buttons
@@ -113,7 +117,7 @@ resources/                                  # Default Laravel frontend folder
 │       └── user-profiles/{types.ts,api.ts,index.ts}
 └── views/
     ├── components/admin/                   # Reusable <x-admin.*> Blade components
-    ├── admin/{dashboard,components,sample-page,ui-*}.blade.php
+    ├── admin/{dashboard,analytics,components,sample-page,ui-*}.blade.php
     └── modules/user-profiles/index.blade.php
 ```
 

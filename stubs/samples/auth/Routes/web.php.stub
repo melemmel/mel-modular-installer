@@ -15,6 +15,7 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('dashboard', [AuthPageController::class, 'dashboard'])->name('dashboard');
+    Route::get('admin/analytics', [AuthPageController::class, 'analytics'])->name('admin.analytics');
     Route::get('admin/components', [AuthPageController::class, 'components'])->name('admin.components');
     Route::get('admin/ui/buttons', [AuthPageController::class, 'uiButtons'])->name('admin.ui.buttons');
     Route::get('admin/ui/alerts', [AuthPageController::class, 'uiAlerts'])->name('admin.ui.alerts');

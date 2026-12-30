@@ -30,6 +30,11 @@ class AuthPageController extends Controller
         ]);
     }
 
+    public function analytics(): View
+    {
+        return view('admin.analytics');
+    }
+
     public function components(): View
     {
         return view('admin.components');

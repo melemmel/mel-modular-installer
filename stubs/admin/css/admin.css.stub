@@ -1,6 +1,6 @@
 /* ==========================================================================
-   Modernize Bootstrap 5 Theme (AdminMart Modernize Free Design System)
-   Plus Jakarta Sans · #5D87FF Primary · White 270px Sidebar · 70px Header
+   Modernize Pro Bootstrap 5 Theme (AdminMart Modernize Pro Design System)
+   Plus Jakarta Sans · #5D87FF Primary · Pure White Canvas · 270px Sidebar
    ========================================================================== */
 
 :root {
@@ -31,28 +31,28 @@
     --bs-dark-rgb: 42, 53, 71;
     --bs-light: #F6F9FC;
 
-    --bs-primary-bg-subtle: #ECF2FF;
+    --bs-primary-bg-subtle: rgba(93, 135, 255, 0.1);
     --bs-primary-text-emphasis: #5D87FF;
     --bs-secondary-bg-subtle: #E8F7FF;
     --bs-secondary-text-emphasis: #49BEFF;
     --bs-success-bg-subtle: #E6FFFA;
-    --bs-success-text-emphasis: #0fa98c;
+    --bs-success-text-emphasis: #13DEB9;
     --bs-info-bg-subtle: #EBF3FE;
     --bs-info-text-emphasis: #539BFF;
     --bs-warning-bg-subtle: #FEF5E5;
-    --bs-warning-text-emphasis: #d98d07;
+    --bs-warning-text-emphasis: #FFAE1F;
     --bs-danger-bg-subtle: #FBF2EF;
-    --bs-danger-text-emphasis: #e56b4b;
+    --bs-danger-text-emphasis: #FA896B;
 
     --bs-body-font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     --bs-body-font-size: 0.875rem;
     --bs-body-color: #5A6A85;
-    --bs-body-bg: #f6f8fb;
+    --bs-body-bg: #ffffff;
     --bs-heading-color: #2A3547;
     --bs-border-color: #ebf1f6;
     --bs-border-radius: 7px;
     --bs-link-color: #5D87FF;
-    --bs-link-hover-color: #4570ea;
+    --bs-link-hover-color: #4f73d9;
 
     --modernize-sidebar-width: 270px;
     --modernize-header-height: 70px;
@@ -73,7 +73,7 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
     font-weight: 600;
 }
 
-/* --- Vertical Layout Shell ------------------------------------------------ */
+/* --- Vertical Layout Shell (Modernize Pro) -------------------------------- */
 .page-wrapper {
     position: relative;
     min-height: 100vh;
@@ -81,7 +81,7 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
 
 .left-sidebar {
     width: var(--modernize-sidebar-width);
-    border-right: 1px solid rgb(229, 234, 239);
+    border-right: 1px solid #ebf1f6;
     background-color: #ffffff;
     position: fixed;
     top: 0;
@@ -108,7 +108,7 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
     text-decoration: none;
     color: #2A3547;
     font-weight: 700;
-    font-size: 1.125rem;
+    font-size: 1.15rem;
     letter-spacing: -0.02em;
 }
 
@@ -128,7 +128,7 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
 
 .scroll-sidebar {
     overflow-y: auto;
-    padding: 0 24px 24px;
+    padding: 0 20px 16px;
     flex: 1;
 }
 
@@ -138,7 +138,7 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
     color: #2A3547;
     font-size: 12px;
     font-weight: 700;
-    padding: 3px 12px;
+    padding: 3px 10px;
     line-height: 24px;
     text-transform: uppercase;
     letter-spacing: 0.04em;
@@ -157,8 +157,9 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
     font-size: 14px;
     white-space: nowrap;
     align-items: center;
+    height: 44px;
     line-height: 25px;
-    margin: 0 0 4px;
+    margin: 0 0 2px;
     padding: 10px 12px;
     border-radius: 7px;
     gap: 14px;
@@ -173,7 +174,7 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
 }
 
 .sidebar-nav .sidebar-item .sidebar-link:hover {
-    background: #ECF2FF;
+    background: rgba(93, 135, 255, 0.1);
     color: #5D87FF;
 }
 
@@ -181,10 +182,53 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
     background-color: #5D87FF;
     color: #ffffff;
     font-weight: 500;
-    box-shadow: 0 4px 12px rgba(93, 135, 255, 0.25);
 }
 
-/* Header & Main Wrapper */
+.sidebar-nav .sidebar-link.has-arrow::after {
+    content: "";
+    margin-left: auto;
+    width: 7px;
+    height: 7px;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: rotate(-45deg);
+    transition: transform 0.2s ease;
+}
+
+.sidebar-nav .sidebar-link.has-arrow[aria-expanded="true"]::after {
+    transform: rotate(45deg);
+}
+
+.sidebar-nav .first-level {
+    padding-left: 10px;
+    margin-bottom: 4px;
+}
+
+.sidebar-nav .first-level .sidebar-link {
+    height: 38px;
+    padding: 6px 12px;
+    gap: 12px;
+    font-size: 13.5px;
+}
+
+.sidebar-nav .first-level .sidebar-link.active {
+    background-color: rgba(93, 135, 255, 0.1);
+    color: #5D87FF;
+    font-weight: 600;
+}
+
+.sidebar-nav .first-level .sidebar-link i {
+    font-size: 10px;
+}
+
+.fixed-profile {
+    background-color: #E8F7FF;
+    border-radius: 7px;
+    margin: 12px 20px 18px;
+    padding: 12px 14px;
+}
+
+/* Header & Main Wrapper (Modernize Pro borderless topbar) */
 .body-wrapper {
     margin-left: var(--modernize-sidebar-width);
     min-height: 100vh;
@@ -199,8 +243,8 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
     z-index: 1020;
     width: 100%;
     background: #ffffff;
-    border-bottom: 1px solid #ebf1f6;
-    padding: 0 24px;
+    border-bottom: 0;
+    padding: 0 25px;
 }
 
 .app-header .navbar {
@@ -217,10 +261,77 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
     justify-content: center;
     color: #2A3547;
     transition: background-color 0.15s ease, color 0.15s ease;
+    position: relative;
 }
 
 .app-header .nav-icon-hover:hover {
-    background-color: #ECF2FF;
+    background-color: rgba(93, 135, 255, 0.1);
+    color: #5D87FF;
+}
+
+.app-header .topbar-link {
+    color: #2A3547;
+    font-size: 14px;
+    font-weight: 400;
+    padding: 8px 14px;
+    border-radius: 7px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.app-header .topbar-link:hover {
+    color: #5D87FF;
+    background-color: rgba(93, 135, 255, 0.08);
+}
+
+.notification-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #5D87FF;
+    position: absolute;
+    top: 8px;
+    right: 8px;
+}
+
+.mega-dropdown-menu {
+    width: 720px;
+    max-width: calc(100vw - 32px);
+    padding: 0;
+    overflow: hidden;
+}
+
+.mega-app-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 8px;
+    background: #F6F9FC;
+    color: #5D87FF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+.mega-app-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: background-color 0.15s ease;
+}
+
+.mega-app-link:hover {
+    background-color: #F6F9FC;
+}
+
+.mega-app-link:hover h6 {
     color: #5D87FF;
 }
 
@@ -229,9 +340,9 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
 }
 
 .body-wrapper .container-fluid {
-    max-width: 1200px;
+    max-width: 1240px;
     margin: 0 auto;
-    padding: 24px;
+    padding: 16px 25px 28px;
 }
 
 /* Collapsed Desktop & Mobile Sidebar */
@@ -267,13 +378,18 @@ body.sidebar-collapsed .body-wrapper {
     }
 }
 
-/* --- Modernize Cards, Buttons, Forms, Tables, Modals ---------------------- */
+/* --- Modernize Pro Cards, Buttons, Forms, Tables, Modals ------------------ */
 .card {
     border: 0;
     border-radius: 7px;
     background-color: #ffffff;
     box-shadow: var(--modernize-card-shadow);
     margin-bottom: 24px;
+}
+
+.card.shadow-none.border {
+    box-shadow: none !important;
+    border: 1px solid #ebf1f6 !important;
 }
 
 .card-body {
@@ -292,6 +408,11 @@ body.sidebar-collapsed .body-wrapper {
     color: #2A3547;
 }
 
+.card-subtitle {
+    font-size: 13.5px;
+    color: #5A6A85;
+}
+
 .btn {
     padding: 7px 16px;
     font-weight: 500;
@@ -308,10 +429,10 @@ body.sidebar-collapsed .body-wrapper {
 .btn-primary {
     --bs-btn-bg: #5D87FF;
     --bs-btn-border-color: #5D87FF;
-    --bs-btn-hover-bg: #4570ea;
-    --bs-btn-hover-border-color: #4570ea;
-    --bs-btn-active-bg: #3b63d6;
-    --bs-btn-active-border-color: #3b63d6;
+    --bs-btn-hover-bg: #4f73d9;
+    --bs-btn-hover-border-color: #4f73d9;
+    --bs-btn-active-bg: #4a6ccc;
+    --bs-btn-active-border-color: #4a6ccc;
     --bs-btn-color: #ffffff;
 }
 
@@ -352,6 +473,23 @@ body.sidebar-collapsed .body-wrapper {
     --bs-btn-border-color: #5D87FF;
     --bs-btn-hover-bg: #5D87FF;
     --bs-btn-hover-border-color: #5D87FF;
+}
+
+.btn.bg-primary-subtle {
+    background-color: rgba(93, 135, 255, 0.1) !important;
+    color: #5D87FF !important;
+    border: 0;
+}
+
+.btn.bg-primary-subtle:hover {
+    background-color: #5D87FF !important;
+    color: #ffffff !important;
+}
+
+.badge {
+    padding: 5px 10px;
+    font-weight: 500;
+    border-radius: 7px;
 }
 
 .form-label {
@@ -398,9 +536,9 @@ body.sidebar-collapsed .body-wrapper {
 }
 
 .table tbody td {
-    padding: 14px 16px;
+    padding: 16px;
     vertical-align: middle;
-    color: #5A6A85;
+    color: #2A3547;
 }
 
 .dropdown-menu {
@@ -427,8 +565,8 @@ body.sidebar-collapsed .body-wrapper {
 }
 
 .avatar-circle {
-    width: 35px;
-    height: 35px;
+    width: 38px;
+    height: 38px;
     border-radius: 50%;
     background: #ECF2FF;
     color: #5D87FF;
@@ -437,6 +575,19 @@ body.sidebar-collapsed .body-wrapper {
     justify-content: center;
     font-weight: 700;
     font-size: 13px;
+    flex-shrink: 0;
+}
+
+.avatar-sm {
+    width: 30px;
+    height: 30px;
+    font-size: 11px;
+}
+
+.avatar-lg {
+    width: 64px;
+    height: 64px;
+    font-size: 20px;
 }
 
 .stat-icon-circle {
@@ -449,7 +600,7 @@ body.sidebar-collapsed .body-wrapper {
     font-size: 20px;
 }
 
-/* --- Modernize Dashboard & Utility Helpers -------------------------------- */
+/* --- Modernize Pro Dashboard & NFT Widgets -------------------------------- */
 .bg-light-primary { background-color: #ECF2FF !important; }
 .bg-light-secondary { background-color: #E8F7FF !important; }
 .bg-light-success { background-color: #E6FFFA !important; }
@@ -460,14 +611,85 @@ body.sidebar-collapsed .body-wrapper {
 .round-8 { width: 8px; height: 8px; }
 .round-16 { width: 16px; height: 16px; }
 .round-20 { width: 20px; height: 20px; }
+.round-40 { width: 40px; height: 40px; }
 .w-85 { min-width: 72px; }
 .p-6 { padding: 12px !important; }
 .mb-7 { margin-bottom: 24px !important; }
 .mb-9 { margin-bottom: 20px !important; }
 .my-8 { margin-top: 8px !important; margin-bottom: 8px !important; }
 .mt-n1 { margin-top: -4px !important; }
+.mt-n4 { margin-top: -32px !important; }
 .mb-n3 { margin-bottom: -14px !important; }
 .mb-n5 { margin-bottom: -12px !important; }
+
+.wallet-galaxy-card {
+    background:
+        radial-gradient(circle at 80% 30%, rgba(124, 58, 237, 0.55) 0%, transparent 45%),
+        radial-gradient(circle at 20% 80%, rgba(73, 190, 255, 0.4) 0%, transparent 45%),
+        linear-gradient(135deg, #0b132b 0%, #1d2d50 48%, #2e2968 100%);
+    color: #ffffff;
+    border-radius: 10px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+}
+
+.collectible-artwork {
+    height: 156px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.collectible-badge {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: rgba(42, 53, 71, 0.85);
+    color: #ffffff;
+    font-size: 11.5px;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 50rem;
+}
+
+.creator-cover-banner {
+    height: 165px;
+    background:
+        radial-gradient(circle at 55% 45%, rgba(255, 193, 7, 0.32) 0%, transparent 52%),
+        radial-gradient(circle at 30% 35%, rgba(255, 255, 255, 0.14) 0%, transparent 40%),
+        linear-gradient(135deg, #08090c 0%, #16181f 55%, #0c0d12 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+}
+
+.crypto-badge-icon {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #2A3547;
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    flex-shrink: 0;
+}
+
+.nft-thumb-box {
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+}
 
 .timeline-widget {
     list-style: none;

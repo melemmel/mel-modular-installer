@@ -12,6 +12,7 @@
         ->take(2)
         ->map(static fn (string $part): string => strtoupper(substr($part, 0, 1)))
         ->implode('') ?: 'U';
+    $uiActive = in_array($active, ['ui-buttons', 'ui-alerts', 'ui-cards', 'ui-forms', 'ui-typography'], true);
 @endphp
 <!doctype html>
 <html lang="en">
@@ -36,7 +37,7 @@
 <div class="page-wrapper" id="main-wrapper" data-layout="vertical" data-navbarbg="skin6" data-sidebartype="full">
     <div class="sidebar-backdrop" data-sidebar-close></div>
 
-    {{-- Sidebar Start --}}
+    {{-- Sidebar Start (Modernize Pro) --}}
     <aside class="left-sidebar">
         <div class="brand-logo">
             <a href="/dashboard">
@@ -55,13 +56,19 @@
                 </li>
                 <li class="sidebar-item">
                     <a class="sidebar-link {{ $active === 'dashboard' ? 'active' : '' }}" href="/dashboard">
-                        <i class="ti ti-layout-dashboard"></i>
-                        <span class="hide-menu">Dashboard</span>
+                        <i class="ti ti-currency-dollar"></i>
+                        <span class="hide-menu">Dashboard (NFT Pro)</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a class="sidebar-link {{ $active === 'analytics' ? 'active' : '' }}" href="/admin/analytics">
+                        <i class="ti ti-aperture"></i>
+                        <span class="hide-menu">Modern Analytics</span>
                     </a>
                 </li>
 
                 <li class="nav-small-cap">
-                    <span class="hide-menu">Management</span>
+                    <span class="hide-menu">Apps &amp; Management</span>
                 </li>
                 <li class="sidebar-item">
                     <a class="sidebar-link {{ $active === 'users' ? 'active' : '' }}" href="/users">
@@ -77,37 +84,50 @@
                 </li>
 
                 <li class="nav-small-cap">
-                    <span class="hide-menu">UI Components</span>
+                    <span class="hide-menu">UI Elements</span>
                 </li>
                 <li class="sidebar-item">
-                    <a class="sidebar-link {{ $active === 'ui-buttons' ? 'active' : '' }}" href="/admin/ui/buttons">
-                        <i class="ti ti-layers-subtract"></i>
-                        <span class="hide-menu">Buttons</span>
+                    <a class="sidebar-link has-arrow {{ $uiActive ? 'text-primary bg-light-primary fw-medium' : '' }}"
+                       data-bs-toggle="collapse"
+                       href="#sidebarUiMenu"
+                       role="button"
+                       aria-expanded="{{ $uiActive ? 'true' : 'false' }}"
+                       aria-controls="sidebarUiMenu">
+                        <i class="ti ti-layout-grid"></i>
+                        <span class="hide-menu">UI Components</span>
                     </a>
-                </li>
-                <li class="sidebar-item">
-                    <a class="sidebar-link {{ $active === 'ui-alerts' ? 'active' : '' }}" href="/admin/ui/alerts">
-                        <i class="ti ti-alert-circle"></i>
-                        <span class="hide-menu">Alerts</span>
-                    </a>
-                </li>
-                <li class="sidebar-item">
-                    <a class="sidebar-link {{ $active === 'ui-cards' ? 'active' : '' }}" href="/admin/ui/cards">
-                        <i class="ti ti-cards"></i>
-                        <span class="hide-menu">Card</span>
-                    </a>
-                </li>
-                <li class="sidebar-item">
-                    <a class="sidebar-link {{ $active === 'ui-forms' ? 'active' : '' }}" href="/admin/ui/forms">
-                        <i class="ti ti-file-description"></i>
-                        <span class="hide-menu">Forms</span>
-                    </a>
-                </li>
-                <li class="sidebar-item">
-                    <a class="sidebar-link {{ $active === 'ui-typography' ? 'active' : '' }}" href="/admin/ui/typography">
-                        <i class="ti ti-typography"></i>
-                        <span class="hide-menu">Typography</span>
-                    </a>
+                    <ul class="collapse first-level {{ $uiActive ? 'show' : '' }}" id="sidebarUiMenu">
+                        <li class="sidebar-item">
+                            <a class="sidebar-link {{ $active === 'ui-buttons' ? 'active' : '' }}" href="/admin/ui/buttons">
+                                <i class="ti ti-circle"></i>
+                                <span class="hide-menu">Buttons</span>
+                            </a>
+                        </li>
+                        <li class="sidebar-item">
+                            <a class="sidebar-link {{ $active === 'ui-alerts' ? 'active' : '' }}" href="/admin/ui/alerts">
+                                <i class="ti ti-circle"></i>
+                                <span class="hide-menu">Alerts</span>
+                            </a>
+                        </li>
+                        <li class="sidebar-item">
+                            <a class="sidebar-link {{ $active === 'ui-cards' ? 'active' : '' }}" href="/admin/ui/cards">
+                                <i class="ti ti-circle"></i>
+                                <span class="hide-menu">Cards</span>
+                            </a>
+                        </li>
+                        <li class="sidebar-item">
+                            <a class="sidebar-link {{ $active === 'ui-forms' ? 'active' : '' }}" href="/admin/ui/forms">
+                                <i class="ti ti-circle"></i>
+                                <span class="hide-menu">Forms</span>
+                            </a>
+                        </li>
+                        <li class="sidebar-item">
+                            <a class="sidebar-link {{ $active === 'ui-typography' ? 'active' : '' }}" href="/admin/ui/typography">
+                                <i class="ti ti-circle"></i>
+                                <span class="hide-menu">Typography</span>
+                            </a>
+                        </li>
+                    </ul>
                 </li>
 
                 <li class="nav-small-cap">
@@ -121,7 +141,7 @@
                 </li>
                 <li class="sidebar-item">
                     <a class="sidebar-link {{ $active === 'sample-page' ? 'active' : '' }}" href="/admin/sample-page">
-                        <i class="ti ti-aperture"></i>
+                        <i class="ti ti-file-description"></i>
                         <span class="hide-menu">Sample Page</span>
                     </a>
                 </li>
@@ -133,6 +153,20 @@
                 </li>
             </ul>
         </nav>
+
+        {{-- Modernize Pro Bottom Sticky Profile Card --}}
+        <div class="fixed-profile">
+            <div class="d-flex align-items-center gap-3">
+                <span class="avatar-circle bg-primary text-white">{{ $userInitials }}</span>
+                <div class="overflow-hidden">
+                    <h6 class="mb-0 fw-semibold text-truncate" style="font-size: 14px;">{{ $userName }}</h6>
+                    <span class="text-muted d-block text-truncate" style="font-size: 12px;">{{ $userEmail ?: 'Administrator' }}</span>
+                </div>
+                <button type="button" class="border-0 bg-transparent text-primary ms-auto p-1" data-admin-logout title="Sign out" aria-label="Sign out">
+                    <i class="ti ti-power fs-5"></i>
+                </button>
+            </div>
+        </div>
     </aside>
     {{-- Sidebar End --}}
 
@@ -140,46 +174,191 @@
     <div class="body-wrapper">
         <header class="app-header">
             <nav class="navbar navbar-expand-lg navbar-light">
-                <ul class="navbar-nav align-items-center">
+                {{-- Topbar Left: Toggle + Search + Apps Mega Menu + Quick Links --}}
+                <ul class="navbar-nav flex-row align-items-center gap-1">
                     <li class="nav-item">
                         <button type="button" class="btn btn-link nav-icon-hover p-0 border-0" data-sidebar-toggle aria-label="Toggle sidebar">
                             <i class="ti ti-menu-2 fs-5"></i>
                         </button>
                     </li>
-                    <li class="nav-item ms-2">
-                        <span class="fw-semibold text-dark">{{ $title }}</span>
+                    <li class="nav-item">
+                        <button type="button" class="btn btn-link nav-icon-hover p-0 border-0" data-bs-toggle="modal" data-bs-target="#quickSearchModal" aria-label="Search">
+                            <i class="ti ti-search fs-5"></i>
+                        </button>
+                    </li>
+                    <li class="nav-item dropdown d-none d-lg-block">
+                        <a class="topbar-link dropdown-toggle" href="javascript:void(0)" data-bs-toggle="dropdown" aria-expanded="false">
+                            Apps
+                        </a>
+                        <div class="dropdown-menu mega-dropdown-menu">
+                            <div class="row g-0">
+                                <div class="col-md-8 p-4 border-end">
+                                    <div class="row g-2">
+                                        <div class="col-6">
+                                            <a href="/dashboard" class="mega-app-link">
+                                                <span class="mega-app-icon"><i class="ti ti-currency-dollar"></i></span>
+                                                <div>
+                                                    <h6 class="mb-0 fw-semibold small">NFT Dashboard</h6>
+                                                    <span class="text-muted" style="font-size: 12px;">Collectibles &amp; Wallets</span>
+                                                </div>
+                                            </a>
+                                        </div>
+                                        <div class="col-6">
+                                            <a href="/admin/analytics" class="mega-app-link">
+                                                <span class="mega-app-icon"><i class="ti ti-chart-bar"></i></span>
+                                                <div>
+                                                    <h6 class="mb-0 fw-semibold small">Modern Analytics</h6>
+                                                    <span class="text-muted" style="font-size: 12px;">Sales &amp; ApexCharts</span>
+                                                </div>
+                                            </a>
+                                        </div>
+                                        <div class="col-6">
+                                            <a href="/users" class="mega-app-link">
+                                                <span class="mega-app-icon"><i class="ti ti-users"></i></span>
+                                                <div>
+                                                    <h6 class="mb-0 fw-semibold small">Users Management</h6>
+                                                    <span class="text-muted" style="font-size: 12px;">Accounts &amp; Roles</span>
+                                                </div>
+                                            </a>
+                                        </div>
+                                        <div class="col-6">
+                                            <a href="/rbac" class="mega-app-link">
+                                                <span class="mega-app-icon"><i class="ti ti-shield-lock"></i></span>
+                                                <div>
+                                                    <h6 class="mb-0 fw-semibold small">Access Control</h6>
+                                                    <span class="text-muted" style="font-size: 12px;">Roles &amp; Permissions</span>
+                                                </div>
+                                            </a>
+                                        </div>
+                                        <div class="col-6">
+                                            <a href="/admin/ui/forms" class="mega-app-link">
+                                                <span class="mega-app-icon"><i class="ti ti-file-description"></i></span>
+                                                <div>
+                                                    <h6 class="mb-0 fw-semibold small">Form Elements</h6>
+                                                    <span class="text-muted" style="font-size: 12px;">Inputs &amp; Controls</span>
+                                                </div>
+                                            </a>
+                                        </div>
+                                        <div class="col-6">
+                                            <a href="/admin/components" class="mega-app-link">
+                                                <span class="mega-app-icon"><i class="ti ti-components"></i></span>
+                                                <div>
+                                                    <h6 class="mb-0 fw-semibold small">UI Components</h6>
+                                                    <span class="text-muted" style="font-size: 12px;">Bootstrap 5.3 Kit</span>
+                                                </div>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 p-4">
+                                    <h6 class="fw-semibold mb-3">Quick Links</h6>
+                                    <ul class="list-unstyled mb-0 d-grid gap-2 small">
+                                        <li><a href="/admin/ui/buttons" class="text-decoration-none text-dark">Buttons</a></li>
+                                        <li><a href="/admin/ui/alerts" class="text-decoration-none text-dark">Alerts</a></li>
+                                        <li><a href="/admin/ui/cards" class="text-decoration-none text-dark">Cards</a></li>
+                                        <li><a href="/admin/ui/typography" class="text-decoration-none text-dark">Typography</a></li>
+                                        <li><a href="/admin/ui/icons" class="text-decoration-none text-dark">Tabler Icons</a></li>
+                                        <li><a href="/admin/sample-page" class="text-decoration-none text-dark">Sample Page</a></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </li>
+                    <li class="nav-item d-none d-lg-block">
+                        <a class="topbar-link" href="/users">Users</a>
+                    </li>
+                    <li class="nav-item d-none d-lg-block">
+                        <a class="topbar-link" href="/rbac">RBAC</a>
+                    </li>
+                    <li class="nav-item d-none d-lg-block">
+                        <a class="topbar-link" href="/admin/components">Components</a>
                     </li>
                 </ul>
 
+                {{-- Topbar Right: Notifications + Rich User Profile Dropdown --}}
                 <div class="navbar-collapse justify-content-end px-0">
                     <ul class="navbar-nav flex-row ms-auto align-items-center gap-2">
                         <li class="nav-item dropdown">
+                            <button type="button" class="btn btn-link nav-icon-hover p-0 border-0" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notifications">
+                                <i class="ti ti-bell-ringing fs-5"></i>
+                                <span class="notification-dot"></span>
+                            </button>
+                            <div class="dropdown-menu dropdown-menu-end p-0" style="width: 340px;">
+                                <div class="d-flex align-items-center justify-content-between px-4 py-3 border-bottom">
+                                    <h6 class="mb-0 fw-semibold">Notifications</h6>
+                                    <span class="badge bg-primary text-white rounded-pill">3 new</span>
+                                </div>
+                                <div class="p-2">
+                                    <a href="/users" class="dropdown-item d-flex align-items-center gap-3 py-2">
+                                        <span class="avatar-circle bg-light-primary text-primary">SJ</span>
+                                        <div>
+                                            <div class="fw-semibold text-dark small">New user registered</div>
+                                            <div class="text-muted" style="font-size: 12px;">Manage accounts in Users</div>
+                                        </div>
+                                    </a>
+                                    <a href="/rbac" class="dropdown-item d-flex align-items-center gap-3 py-2">
+                                        <span class="avatar-circle bg-light-success text-success">RB</span>
+                                        <div>
+                                            <div class="fw-semibold text-dark small">RBAC permissions synced</div>
+                                            <div class="text-muted" style="font-size: 12px;">Roles &amp; guards are active</div>
+                                        </div>
+                                    </a>
+                                    <a href="/dashboard" class="dropdown-item d-flex align-items-center gap-3 py-2">
+                                        <span class="avatar-circle bg-light-warning text-warning">NF</span>
+                                        <div>
+                                            <div class="fw-semibold text-dark small">New bid recorded</div>
+                                            <div class="text-muted" style="font-size: 12px;">Geo Runners · 10.1 ETH</div>
+                                        </div>
+                                    </a>
+                                </div>
+                                <div class="px-3 pb-3 pt-1">
+                                    <a href="/dashboard" class="btn btn-outline-primary btn-sm w-100">See All Notifications</a>
+                                </div>
+                            </div>
+                        </li>
+
+                        <li class="nav-item dropdown">
                             <button type="button" class="btn btn-link text-decoration-none d-flex align-items-center gap-2 p-1 border-0" data-bs-toggle="dropdown" aria-expanded="false">
                                 <span class="avatar-circle">{{ $userInitials }}</span>
-                                <span class="d-none d-sm-inline text-dark fw-medium small">{{ $userName }}</span>
                             </button>
-                            <div class="dropdown-menu dropdown-menu-end p-2" style="min-width: 220px;">
-                                <div class="px-3 py-2 border-bottom mb-1">
-                                    <div class="fw-semibold text-dark small">{{ $userName }}</div>
-                                    @if ($userEmail !== '')
-                                        <div class="text-muted" style="font-size: 12px;">{{ $userEmail }}</div>
-                                    @endif
+                            <div class="dropdown-menu dropdown-menu-end p-4" style="width: 320px;">
+                                <h6 class="fw-semibold mb-3">User Profile</h6>
+                                <div class="d-flex align-items-center gap-3 pb-3 mb-3 border-bottom">
+                                    <span class="avatar-circle avatar-lg bg-primary text-white">{{ $userInitials }}</span>
+                                    <div class="overflow-hidden">
+                                        <h6 class="mb-1 fw-semibold text-truncate">{{ $userName }}</h6>
+                                        <span class="text-muted small d-block">Administrator</span>
+                                        @if ($userEmail !== '')
+                                            <span class="text-muted d-flex align-items-center gap-1 text-truncate" style="font-size: 12px;">
+                                                <i class="ti ti-mail"></i> {{ $userEmail }}
+                                            </span>
+                                        @endif
+                                    </div>
                                 </div>
-                                <a href="/dashboard" class="dropdown-item d-flex align-items-center gap-2">
-                                    <i class="ti ti-layout-dashboard fs-5"></i>
-                                    <span>Dashboard</span>
-                                </a>
-                                <a href="/users" class="dropdown-item d-flex align-items-center gap-2">
-                                    <i class="ti ti-users fs-5"></i>
-                                    <span>Users</span>
-                                </a>
-                                <a href="/rbac" class="dropdown-item d-flex align-items-center gap-2">
-                                    <i class="ti ti-shield-lock fs-5"></i>
-                                    <span>Roles &amp; Permissions</span>
-                                </a>
-                                <div class="px-2 pt-2">
-                                    <button type="button" class="btn btn-outline-primary w-100 btn-sm" id="admin-logout-btn">Logout</button>
+                                <div class="d-grid gap-1 mb-3">
+                                    <a href="/users" class="mega-app-link">
+                                        <span class="mega-app-icon"><i class="ti ti-user-circle"></i></span>
+                                        <div>
+                                            <h6 class="mb-0 fw-semibold small">My Profile</h6>
+                                            <span class="text-muted" style="font-size: 12px;">Account Settings</span>
+                                        </div>
+                                    </a>
+                                    <a href="/rbac" class="mega-app-link">
+                                        <span class="mega-app-icon"><i class="ti ti-shield-lock"></i></span>
+                                        <div>
+                                            <h6 class="mb-0 fw-semibold small">Roles &amp; Access</h6>
+                                            <span class="text-muted" style="font-size: 12px;">Permissions &amp; Policies</span>
+                                        </div>
+                                    </a>
+                                    <a href="/admin/analytics" class="mega-app-link">
+                                        <span class="mega-app-icon"><i class="ti ti-chart-bar"></i></span>
+                                        <div>
+                                            <h6 class="mb-0 fw-semibold small">Analytics</h6>
+                                            <span class="text-muted" style="font-size: 12px;">Sales &amp; Activity Overview</span>
+                                        </div>
+                                    </a>
                                 </div>
+                                <button type="button" class="btn btn-outline-primary w-100" id="admin-logout-btn" data-admin-logout>Log Out</button>
                             </div>
                         </li>
                     </ul>
@@ -196,6 +375,34 @@
         <footer class="py-3 px-4 text-center small text-muted">
             &copy; {{ date('Y') }} {{ $appName }}. All rights reserved.
         </footer>
+    </div>
+</div>
+
+{{-- Modernize Pro Quick Search Modal --}}
+<div class="modal fade" id="quickSearchModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable modal-lg">
+        <div class="modal-content">
+            <div class="modal-header border-bottom">
+                <input type="search" class="form-control" id="quick-search-input" placeholder="Search here">
+                <button type="button" class="btn-close ms-2" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <h6 class="fw-semibold mb-3">Quick Page Links</h6>
+                <ul class="list-unstyled mb-0" id="quick-search-list">
+                    <li class="mb-1"><a href="/dashboard" class="d-block px-3 py-2 rounded text-decoration-none text-dark"><div class="fw-semibold small">Dashboard (NFT Pro)</div><div class="text-muted" style="font-size: 12px;">/dashboard</div></a></li>
+                    <li class="mb-1"><a href="/admin/analytics" class="d-block px-3 py-2 rounded text-decoration-none text-dark"><div class="fw-semibold small">Modern Analytics</div><div class="text-muted" style="font-size: 12px;">/admin/analytics</div></a></li>
+                    <li class="mb-1"><a href="/users" class="d-block px-3 py-2 rounded text-decoration-none text-dark"><div class="fw-semibold small">Users Management</div><div class="text-muted" style="font-size: 12px;">/users</div></a></li>
+                    <li class="mb-1"><a href="/rbac" class="d-block px-3 py-2 rounded text-decoration-none text-dark"><div class="fw-semibold small">Roles &amp; Permissions</div><div class="text-muted" style="font-size: 12px;">/rbac</div></a></li>
+                    <li class="mb-1"><a href="/admin/ui/buttons" class="d-block px-3 py-2 rounded text-decoration-none text-dark"><div class="fw-semibold small">Buttons</div><div class="text-muted" style="font-size: 12px;">/admin/ui/buttons</div></a></li>
+                    <li class="mb-1"><a href="/admin/ui/alerts" class="d-block px-3 py-2 rounded text-decoration-none text-dark"><div class="fw-semibold small">Alerts</div><div class="text-muted" style="font-size: 12px;">/admin/ui/alerts</div></a></li>
+                    <li class="mb-1"><a href="/admin/ui/cards" class="d-block px-3 py-2 rounded text-decoration-none text-dark"><div class="fw-semibold small">Cards</div><div class="text-muted" style="font-size: 12px;">/admin/ui/cards</div></a></li>
+                    <li class="mb-1"><a href="/admin/ui/forms" class="d-block px-3 py-2 rounded text-decoration-none text-dark"><div class="fw-semibold small">Forms</div><div class="text-muted" style="font-size: 12px;">/admin/ui/forms</div></a></li>
+                    <li class="mb-1"><a href="/admin/ui/typography" class="d-block px-3 py-2 rounded text-decoration-none text-dark"><div class="fw-semibold small">Typography</div><div class="text-muted" style="font-size: 12px;">/admin/ui/typography</div></a></li>
+                    <li class="mb-1"><a href="/admin/ui/icons" class="d-block px-3 py-2 rounded text-decoration-none text-dark"><div class="fw-semibold small">Tabler Icons</div><div class="text-muted" style="font-size: 12px;">/admin/ui/icons</div></a></li>
+                    <li><a href="/admin/components" class="d-block px-3 py-2 rounded text-decoration-none text-dark"><div class="fw-semibold small">All Components</div><div class="text-muted" style="font-size: 12px;">/admin/components</div></a></li>
+                </ul>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -218,6 +425,15 @@
             el.addEventListener('click', () => document.body.classList.remove('show-sidebar'));
         });
 
+        const searchInput = document.getElementById('quick-search-input');
+        const searchItems = document.querySelectorAll('#quick-search-list li');
+        searchInput?.addEventListener('input', () => {
+            const q = searchInput.value.trim().toLowerCase();
+            searchItems.forEach((item) => {
+                item.style.display = item.textContent.toLowerCase().includes(q) ? '' : 'none';
+            });
+        });
+
         window.adminToast = (title, message, variant = 'primary') => {
             const container = document.getElementById('admin-toast-container');
             if (!container) return;
@@ -230,13 +446,15 @@
             toastEl.addEventListener('hidden.bs.toast', () => toastEl.remove());
         };
 
-        document.getElementById('admin-logout-btn')?.addEventListener('click', async () => {
-            const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
-            await fetch('/logout', {
-                method: 'POST',
-                headers: { Accept: 'application/json', 'X-CSRF-TOKEN': csrf },
+        document.querySelectorAll('[data-admin-logout]').forEach((btn) => {
+            btn.addEventListener('click', async () => {
+                const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+                await fetch('/logout', {
+                    method: 'POST',
+                    headers: { Accept: 'application/json', 'X-CSRF-TOKEN': csrf },
+                });
+                window.location.href = '/login';
             });
-            window.location.href = '/login';
         });
     })();
 </script>
