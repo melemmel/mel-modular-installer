@@ -28,10 +28,20 @@
             <x-admin.input name="password" type="password" label="Password" required />
             <x-admin.select name="status" label="Status" :options="['active' => 'Active', 'inactive' => 'Inactive']" selected="active" />
             <div class="d-flex justify-content-end gap-2">
-                <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
                 <button type="submit" class="btn btn-primary btn-sm">Create</button>
             </div>
         </form>
+    </x-admin.modal>
+
+    <x-admin.modal id="deleteUserModal" title="Confirm Delete">
+        <p class="mb-0 small text-muted">
+            Are you sure you want to delete <strong class="text-dark" id="delete-user-name">this user</strong>? This action cannot be undone.
+        </p>
+        <x-slot:footer>
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+            <button type="button" class="btn btn-danger btn-sm" id="confirm-delete-user-btn">Delete</button>
+        </x-slot:footer>
     </x-admin.modal>
 
     @push('scripts')
@@ -41,6 +51,10 @@
             const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
             const tbody = document.getElementById('users-table-body');
             const searchInput = document.getElementById('users-search');
+            const deleteModalEl = document.getElementById('deleteUserModal');
+            const deleteNameEl = document.getElementById('delete-user-name');
+            const confirmDeleteBtn = document.getElementById('confirm-delete-user-btn');
+            let pendingDeleteId = null;
 
             async function loadUsers() {
                 const params = new URLSearchParams();
@@ -54,12 +68,13 @@
                     const status = u.status === 'active'
                         ? '<span class="badge bg-success-subtle text-success-emphasis rounded-pill">Active</span>'
                         : '<span class="badge bg-secondary-subtle text-secondary-emphasis rounded-pill">Inactive</span>';
+                    const safeName = String(u.name || '').replace(/"/g, '&quot;');
                     return `<tr>
                         <td class="fw-medium">${u.name}</td>
                         <td>${u.email}</td>
                         <td>${status}</td>
                         <td>${roles}</td>
-                        <td class="text-end"><button class="btn btn-outline-danger btn-sm" data-delete-user="${u.id}">Delete</button></td>
+                        <td class="text-end"><button type="button" class="btn btn-danger btn-sm" data-delete-user="${u.id}" data-user-name="${safeName}">Delete</button></td>
                     </tr>`;
                 }).join('') || '<tr><td colspan="5" class="text-center text-muted py-4">No users found.</td></tr>';
             }
@@ -82,14 +97,23 @@
                 loadUsers();
             });
 
-            tbody.addEventListener('click', async (e) => {
+            tbody.addEventListener('click', (e) => {
                 const btn = e.target.closest('[data-delete-user]');
                 if (!btn) return;
-                await fetch(`${endpoint}/${btn.dataset.deleteUser}`, {
+                pendingDeleteId = btn.dataset.deleteUser;
+                deleteNameEl.textContent = btn.dataset.userName || 'this user';
+                bootstrap.Modal.getOrCreateInstance(deleteModalEl).show();
+            });
+
+            confirmDeleteBtn.addEventListener('click', async () => {
+                if (!pendingDeleteId) return;
+                await fetch(`${endpoint}/${pendingDeleteId}`, {
                     method: 'DELETE',
                     headers: { Accept: 'application/json', 'X-CSRF-TOKEN': csrf },
                 });
-                window.adminToast('Users', 'User deleted.', 'warning');
+                pendingDeleteId = null;
+                bootstrap.Modal.getInstance(deleteModalEl)?.hide();
+                window.adminToast('Users', 'User deleted.', 'danger');
                 loadUsers();
             });
 

@@ -126,11 +126,19 @@ class SampleModulesTest extends TestCase
         $this->get('/users')
             ->assertOk()
             ->assertSee('Users List')
+            ->assertSee('deleteUserModal')
+            ->assertSee('Confirm Delete')
+            ->assertSee('btn-danger')
+            ->assertDontSee('btn-outline-danger')
             ->assertSee('/api/v1/users');
 
         $this->get('/rbac')
             ->assertOk()
             ->assertSee('Roles &amp; Permissions', false)
+            ->assertSee('deleteRbacModal')
+            ->assertSee('Confirm Delete')
+            ->assertSee('btn-danger')
+            ->assertDontSee('btn-outline-danger')
             ->assertSee('/api/v1/rbac/roles');
 
         // Logging out revokes dashboard access again
