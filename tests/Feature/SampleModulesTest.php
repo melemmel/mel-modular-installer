@@ -85,6 +85,13 @@ class SampleModulesTest extends TestCase
         // 1. Auth protection: guests are redirected to /login for all protected pages
         $this->get('/dashboard')->assertRedirect('/login');
         $this->get('/admin/components')->assertRedirect('/login');
+        $this->get('/admin/ui/buttons')->assertRedirect('/login');
+        $this->get('/admin/ui/alerts')->assertRedirect('/login');
+        $this->get('/admin/ui/cards')->assertRedirect('/login');
+        $this->get('/admin/ui/forms')->assertRedirect('/login');
+        $this->get('/admin/ui/typography')->assertRedirect('/login');
+        $this->get('/admin/ui/icons')->assertRedirect('/login');
+        $this->get('/admin/sample-page')->assertRedirect('/login');
         $this->get('/users')->assertRedirect('/login');
         $this->get('/rbac')->assertRedirect('/login');
 
@@ -111,12 +118,51 @@ class SampleModulesTest extends TestCase
 
         $this->get('/dashboard')
             ->assertOk()
-            ->assertSee('Workspace')
             ->assertSee('Plus Jakarta Sans')
             ->assertSee('left-sidebar')
-            ->assertSee("You're logged in!")
+            ->assertSee('Sales Overview')
+            ->assertSee('Yearly Breakup')
+            ->assertSee('Monthly Earnings')
+            ->assertSee('Recent Transactions')
+            ->assertSee('Top Performers')
+            ->assertSee('Boat Headphone')
+            ->assertSee('ApexCharts')
             ->assertDontSee('Use dark mode')
             ->assertDontSee('Mel Bootstrap Admin');
+
+        $this->get('/admin/ui/buttons')
+            ->assertOk()
+            ->assertSee('Buttons')
+            ->assertSee('Outline buttons');
+
+        $this->get('/admin/ui/alerts')
+            ->assertOk()
+            ->assertSee('Alerts')
+            ->assertSee('alert-primary');
+
+        $this->get('/admin/ui/cards')
+            ->assertOk()
+            ->assertSee('Header and footer')
+            ->assertSee('Card title');
+
+        $this->get('/admin/ui/forms')
+            ->assertOk()
+            ->assertSee('Forms')
+            ->assertSee('Disabled forms');
+
+        $this->get('/admin/ui/typography')
+            ->assertOk()
+            ->assertSee('Headings')
+            ->assertSee('Inline text elements');
+
+        $this->get('/admin/ui/icons')
+            ->assertOk()
+            ->assertSee('Tabler Icons')
+            ->assertSee('ti-layout-dashboard');
+
+        $this->get('/admin/sample-page')
+            ->assertOk()
+            ->assertSee('Sample Page');
 
         $this->get('/admin/components')
             ->assertOk()

@@ -80,9 +80,55 @@
                     <span class="hide-menu">UI Components</span>
                 </li>
                 <li class="sidebar-item">
+                    <a class="sidebar-link {{ $active === 'ui-buttons' ? 'active' : '' }}" href="/admin/ui/buttons">
+                        <i class="ti ti-layers-subtract"></i>
+                        <span class="hide-menu">Buttons</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a class="sidebar-link {{ $active === 'ui-alerts' ? 'active' : '' }}" href="/admin/ui/alerts">
+                        <i class="ti ti-alert-circle"></i>
+                        <span class="hide-menu">Alerts</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a class="sidebar-link {{ $active === 'ui-cards' ? 'active' : '' }}" href="/admin/ui/cards">
+                        <i class="ti ti-cards"></i>
+                        <span class="hide-menu">Card</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a class="sidebar-link {{ $active === 'ui-forms' ? 'active' : '' }}" href="/admin/ui/forms">
+                        <i class="ti ti-file-description"></i>
+                        <span class="hide-menu">Forms</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a class="sidebar-link {{ $active === 'ui-typography' ? 'active' : '' }}" href="/admin/ui/typography">
+                        <i class="ti ti-typography"></i>
+                        <span class="hide-menu">Typography</span>
+                    </a>
+                </li>
+
+                <li class="nav-small-cap">
+                    <span class="hide-menu">Extra</span>
+                </li>
+                <li class="sidebar-item">
+                    <a class="sidebar-link {{ $active === 'ui-icons' ? 'active' : '' }}" href="/admin/ui/icons">
+                        <i class="ti ti-mood-happy"></i>
+                        <span class="hide-menu">Icons</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a class="sidebar-link {{ $active === 'sample-page' ? 'active' : '' }}" href="/admin/sample-page">
+                        <i class="ti ti-aperture"></i>
+                        <span class="hide-menu">Sample Page</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
                     <a class="sidebar-link {{ $active === 'components' ? 'active' : '' }}" href="/admin/components">
                         <i class="ti ti-components"></i>
-                        <span class="hide-menu">Components</span>
+                        <span class="hide-menu">All Components</span>
                     </a>
                 </li>
             </ul>

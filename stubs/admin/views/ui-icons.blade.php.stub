@@ -1,0 +1,27 @@
+<x-admin.layout title="Icons" active="ui-icons">
+    @php
+        $icons = [
+            'ti-layout-dashboard', 'ti-users', 'ti-shield-lock', 'ti-key',
+            'ti-bell', 'ti-mail', 'ti-settings', 'ti-search',
+            'ti-plus', 'ti-edit', 'ti-trash', 'ti-check',
+            'ti-x', 'ti-alert-circle', 'ti-info-circle', 'ti-layers-subtract',
+            'ti-cards', 'ti-file-description', 'ti-typography', 'ti-mood-happy',
+            'ti-aperture', 'ti-shopping-cart', 'ti-currency-dollar', 'ti-basket',
+        ];
+    @endphp
+    <div class="card">
+        <div class="card-body">
+            <h5 class="card-title fw-semibold mb-4">Tabler Icons</h5>
+            <div class="row g-3">
+                @foreach ($icons as $icon)
+                    <div class="col-6 col-sm-4 col-md-3 col-lg-2">
+                        <div class="border rounded-2 p-3 text-center h-100">
+                            <i class="ti {{ $icon }} fs-3 text-primary d-block mb-2"></i>
+                            <code class="small text-muted">{{ $icon }}</code>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    </div>
+</x-admin.layout>

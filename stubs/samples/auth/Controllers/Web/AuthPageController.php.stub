@@ -34,4 +34,39 @@ class AuthPageController extends Controller
     {
         return view('admin.components');
     }
+
+    public function uiButtons(): View
+    {
+        return view('admin.ui-buttons');
+    }
+
+    public function uiAlerts(): View
+    {
+        return view('admin.ui-alerts');
+    }
+
+    public function uiCards(): View
+    {
+        return view('admin.ui-cards');
+    }
+
+    public function uiForms(): View
+    {
+        return view('admin.ui-forms');
+    }
+
+    public function uiTypography(): View
+    {
+        return view('admin.ui-typography');
+    }
+
+    public function uiIcons(): View
+    {
+        return view('admin.ui-icons');
+    }
+
+    public function samplePage(): View
+    {
+        return view('admin.sample-page');
+    }
 }

@@ -23,10 +23,11 @@ starter modules.
     `#FA896B` danger palette, white `270px` sidebar with Tabler icons,
     white-labeled via `config('app.name')`, with solid action buttons
     and delete confirmation modals.
--   **Auth-Protected Dashboard & Admin Pages**: `/dashboard`, `/users`,
-    `/rbac`, and `/admin/components` require authentication (`auth`
-    middleware -> redirects guests to `/login`), while `/login` and
-    `/register` use `guest` middleware.
+-   **Auth-Protected Dashboard & Modernize Pages**: `/dashboard`, `/users`,
+    `/rbac`, `/admin/ui/*` (`buttons`, `alerts`, `cards`, `forms`,
+    `typography`, `icons`), `/admin/sample-page`, and `/admin/components`
+    require authentication (`auth` middleware -> redirects guests to
+    `/login`), while `/login` and `/register` use `guest` middleware.
 -   **TypeScript frontend API layer** under `resources/js/modules/`
     (`shared/http.ts`, `{slug}/types.ts`, `{slug}/api.ts`,
     `{slug}/index.ts`).
@@ -58,11 +59,18 @@ php artisan mel:module:seed
 
 Start your app (`php artisan serve`) and visit:
 
--   `/dashboard` — Clean starter dashboard with live Users/Roles/Permissions counts
--   `/users` — Users management
--   `/rbac` — Roles & Permissions management
--   `/admin/components` — Starter Bootstrap 5.3 components
--   `/login` & `/register` — Authentication
+-   `/dashboard` — Full Modernize dashboard (live Users/Roles/Permissions metrics, Sales Overview / Yearly Breakup / Monthly Earnings ApexCharts, Recent Transactions timeline, Top Performers table, and Product cards)
+-   `/users` — Users management (solid actions & delete confirmation modal)
+-   `/rbac` — Roles & Permissions management (solid actions & delete confirmation modal)
+-   `/admin/ui/buttons` — Buttons & outline buttons
+-   `/admin/ui/alerts` — Bootstrap alerts
+-   `/admin/ui/cards` — Card layouts
+-   `/admin/ui/forms` — Standard & disabled forms
+-   `/admin/ui/typography` — Headings & inline text elements
+-   `/admin/ui/icons` — Tabler Icons gallery
+-   `/admin/sample-page` — Starter blank sample page
+-   `/admin/components` — Full Bootstrap 5.3 component showcase
+-   `/login` & `/register` — Modernize authentication pages
 
 Default seeded admin account (override via `MEL_ADMIN_EMAIL` / `MEL_ADMIN_PASSWORD`):
 
@@ -105,7 +113,7 @@ resources/                                  # Default Laravel frontend folder
 │       └── user-profiles/{types.ts,api.ts,index.ts}
 └── views/
     ├── components/admin/                   # Reusable <x-admin.*> Blade components
-    ├── admin/{dashboard,components}.blade.php
+    ├── admin/{dashboard,components,sample-page,ui-*}.blade.php
     └── modules/user-profiles/index.blade.php
 ```
 
