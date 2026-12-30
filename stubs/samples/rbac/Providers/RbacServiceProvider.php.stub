@@ -5,8 +5,8 @@ namespace {{ namespace }}\Rbac\Providers;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Gate;
 use Mel\ModularInstaller\Support\ModuleServiceProvider;
-use {{ namespace }}\Rbac\Http\Middleware\EnsureUserHasPermission;
-use {{ namespace }}\Rbac\Http\Middleware\EnsureUserHasRole;
+use {{ namespace }}\Rbac\Middleware\EnsureUserHasPermission;
+use {{ namespace }}\Rbac\Middleware\EnsureUserHasRole;
 use {{ namespace }}\Rbac\Services\PermissionService;
 use {{ namespace }}\Rbac\Services\RoleService;
 

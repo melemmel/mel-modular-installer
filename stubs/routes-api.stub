@@ -1,7 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use {{ namespace }}\{{ name }}\Http\Controllers\Api\{{ singular }}Controller;
+use {{ namespace }}\{{ name }}\Controllers\Api\{{ singular }}Controller;
 
 Route::prefix('{{ slug }}')
     ->name('api.{{ slug }}.')

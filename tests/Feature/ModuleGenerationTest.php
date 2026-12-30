@@ -7,24 +7,29 @@ use PHPUnit\Framework\Attributes\DataProvider;
 
 class ModuleGenerationTest extends TestCase
 {
-    public function test_module_command_generates_clean_backend_module_without_app_or_resources_folders(): void
+    public function test_module_command_generates_flat_backend_without_app_http_or_resources_and_typescript_frontend(): void
     {
         $this->artisan('mel:module', ['name' => 'user-profiles'])
             ->assertSuccessful();
 
         $moduleRoot = $this->tempModulesPath . DIRECTORY_SEPARATOR . 'user-profiles';
 
-        // No redundant app/ or resources/ directories inside backend modules/
+        // No redundant app/, Http/, or frontend views/js directories inside backend modules/
         $this->assertDirectoryExists($moduleRoot);
         $this->assertDirectoryDoesNotExist($moduleRoot . '/app');
-        $this->assertDirectoryDoesNotExist($moduleRoot . '/resources');
+        $this->assertDirectoryDoesNotExist($moduleRoot . '/Http');
+        $this->assertDirectoryDoesNotExist($moduleRoot . '/Resources/views');
+        $this->assertDirectoryDoesNotExist($moduleRoot . '/Resources/js');
+        $rootDirs = array_map('basename', glob($moduleRoot . DIRECTORY_SEPARATOR . '*', GLOB_ONLYDIR) ?: []);
+        $this->assertNotContains('resources', $rootDirs);
+        $this->assertContains('Resources', $rootDirs);
 
-        // Direct backend structure inside modules/user-profiles/
-        $this->assertDirectoryExists($moduleRoot . '/Http/Controllers/Api');
-        $this->assertDirectoryExists($moduleRoot . '/Http/Controllers/Web');
-        $this->assertDirectoryExists($moduleRoot . '/Http/Middleware');
-        $this->assertDirectoryExists($moduleRoot . '/Http/Requests');
-        $this->assertDirectoryExists($moduleRoot . '/Http/Resources');
+        // Direct flat backend structure inside modules/user-profiles/
+        $this->assertDirectoryExists($moduleRoot . '/Controllers/Api');
+        $this->assertDirectoryExists($moduleRoot . '/Controllers/Web');
+        $this->assertDirectoryExists($moduleRoot . '/Middleware');
+        $this->assertDirectoryExists($moduleRoot . '/Requests');
+        $this->assertDirectoryExists($moduleRoot . '/Resources');
         $this->assertDirectoryExists($moduleRoot . '/Models');
         $this->assertDirectoryExists($moduleRoot . '/Policies');
         $this->assertDirectoryExists($moduleRoot . '/Providers');
@@ -34,10 +39,10 @@ class ModuleGenerationTest extends TestCase
         $this->assertDirectoryExists($moduleRoot . '/database/seeders');
         $this->assertDirectoryExists($moduleRoot . '/routes');
 
-        $this->assertFileExists($moduleRoot . '/Http/Controllers/Api/UserProfileController.php');
-        $this->assertFileExists($moduleRoot . '/Http/Controllers/Web/UserProfilePageController.php');
-        $this->assertFileExists($moduleRoot . '/Http/Requests/StoreUserProfileRequest.php');
-        $this->assertFileExists($moduleRoot . '/Http/Resources/UserProfileResource.php');
+        $this->assertFileExists($moduleRoot . '/Controllers/Api/UserProfileController.php');
+        $this->assertFileExists($moduleRoot . '/Controllers/Web/UserProfilePageController.php');
+        $this->assertFileExists($moduleRoot . '/Requests/StoreUserProfileRequest.php');
+        $this->assertFileExists($moduleRoot . '/Resources/UserProfileResource.php');
         $this->assertFileExists($moduleRoot . '/Services/UserProfileService.php');
         $this->assertFileExists($moduleRoot . '/Providers/UserProfilesServiceProvider.php');
         $this->assertFileExists($moduleRoot . '/database/seeders/UserProfilesModuleSeeder.php');
@@ -45,9 +50,12 @@ class ModuleGenerationTest extends TestCase
         $this->assertFileExists($moduleRoot . '/routes/web.php');
         $this->assertFileExists($moduleRoot . '/module.json');
 
-        // Frontend assets placed in Laravel's default resources/ directory
+        // TypeScript + Blade frontend in Laravel's default resources/ directory
         $this->assertFileExists(resource_path('views/modules/user-profiles/index.blade.php'));
-        $this->assertFileExists(resource_path('js/modules/user-profiles.js'));
+        $this->assertFileExists(resource_path('js/modules/shared/http.ts'));
+        $this->assertFileExists(resource_path('js/modules/user-profiles/types.ts'));
+        $this->assertFileExists(resource_path('js/modules/user-profiles/api.ts'));
+        $this->assertFileExists(resource_path('js/modules/user-profiles/index.ts'));
 
         $manifest = json_decode((string) file_get_contents($moduleRoot . '/module.json'), true, 512, JSON_THROW_ON_ERROR);
 

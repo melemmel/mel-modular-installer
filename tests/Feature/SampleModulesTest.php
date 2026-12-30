@@ -18,32 +18,49 @@ class SampleModulesTest extends TestCase
             ->expectsOutputToContain('Unknown sample module');
     }
 
-    public function test_users_and_rbac_sample_modules_end_to_end_without_app_or_module_resources_and_non_conflicting_seeders(): void
+    public function test_users_and_rbac_sample_modules_end_to_end_flat_backend_typescript_frontend_and_non_conflicting_seeders(): void
     {
-        // Install both built-in sample modules (modules/rbac and modules/users)
         $this->artisan('mel:sample', ['--all' => true])
             ->assertSuccessful();
 
-        // Verify backend modules have NO nested app/ or resources/ folders
-        $this->assertDirectoryExists($this->tempModulesPath . '/rbac');
-        $this->assertDirectoryExists($this->tempModulesPath . '/users');
-        $this->assertDirectoryDoesNotExist($this->tempModulesPath . '/rbac/app');
-        $this->assertDirectoryDoesNotExist($this->tempModulesPath . '/rbac/resources');
-        $this->assertDirectoryDoesNotExist($this->tempModulesPath . '/users/app');
-        $this->assertDirectoryDoesNotExist($this->tempModulesPath . '/users/resources');
+        // Verify backend modules have NO nested app/, Http/, or frontend views/js folders
+        foreach (['rbac', 'users'] as $slug) {
+            $moduleRoot = $this->tempModulesPath . "/{$slug}";
+            $this->assertDirectoryExists($moduleRoot);
+            $this->assertDirectoryDoesNotExist($moduleRoot . '/app');
+            $this->assertDirectoryDoesNotExist($moduleRoot . '/Http');
+            $this->assertDirectoryDoesNotExist($moduleRoot . '/Resources/views');
+            $this->assertDirectoryDoesNotExist($moduleRoot . '/Resources/js');
+            $rootDirs = array_map('basename', glob($moduleRoot . DIRECTORY_SEPARATOR . '*', GLOB_ONLYDIR) ?: []);
+            $this->assertNotContains('resources', $rootDirs);
+            $this->assertDirectoryExists($moduleRoot . '/Controllers/Api');
+            $this->assertDirectoryExists($moduleRoot . '/Controllers/Web');
+            $this->assertDirectoryExists($moduleRoot . '/Requests');
+            $this->assertDirectoryExists($moduleRoot . '/Resources');
+            $this->assertDirectoryExists($moduleRoot . '/Services');
+        }
 
-        // Verify frontend assets live in default Laravel resources/ directory
+        // Verify TypeScript + Blade frontend files live in default Laravel resources/ directory
+        $this->assertFileExists(resource_path('js/modules/shared/http.ts'));
+        $this->assertFileExists(resource_path('js/modules/rbac/types.ts'));
+        $this->assertFileExists(resource_path('js/modules/rbac/api.ts'));
+        $this->assertFileExists(resource_path('js/modules/rbac/index.ts'));
+        $this->assertFileExists(resource_path('js/modules/users/types.ts'));
+        $this->assertFileExists(resource_path('js/modules/users/api.ts'));
+        $this->assertFileExists(resource_path('js/modules/users/index.ts'));
         $this->assertFileExists(resource_path('views/modules/rbac/index.blade.php'));
-        $this->assertFileExists(resource_path('js/modules/rbac.js'));
         $this->assertFileExists(resource_path('views/modules/users/index.blade.php'));
-        $this->assertFileExists(resource_path('js/modules/users.js'));
+
+        $this->assertStringContainsString('export interface User', (string) file_get_contents(resource_path('js/modules/users/types.ts')));
+        $this->assertStringContainsString('export function listUsers', (string) file_get_contents(resource_path('js/modules/users/api.ts')));
+        $this->assertStringContainsString('export interface Role', (string) file_get_contents(resource_path('js/modules/rbac/types.ts')));
+        $this->assertStringContainsString('export function listRoles', (string) file_get_contents(resource_path('js/modules/rbac/api.ts')));
 
         // Re-installing without --force fails safely
         $this->artisan('mel:sample', ['preset' => 'users'])
             ->assertFailed()
             ->expectsOutputToContain('already exists');
 
-        // Register providers and run migrations
         /** @var ModuleManager $manager */
         $manager = $this->app->make(ModuleManager::class);
         $registered = $manager->registerProviders();
@@ -57,7 +74,7 @@ class SampleModulesTest extends TestCase
         $this->assertTrue(Schema::hasTable('user_role'));
         $this->assertTrue(Schema::hasTable('users'));
 
-        // Pre-insert a default Laravel DatabaseSeeder user (test@example.com) to confirm zero conflicts
+        // Pre-insert default Laravel DatabaseSeeder user (test@example.com) to confirm zero conflicts
         DB::table('users')->insert([
             'name' => 'Laravel Default User',
             'email' => 'test@example.com',
@@ -67,18 +84,16 @@ class SampleModulesTest extends TestCase
             'updated_at' => now(),
         ]);
 
-        // Seed OUT OF ORDER first (users BEFORE rbac) — must NOT fail or conflict!
+        // Seed OUT OF ORDER (users before rbac), then run full seed twice — must remain idempotent
         $this->artisan('mel:module:seed', ['name' => 'users'])->assertSuccessful();
-
-        // Seed ALL enabled modules twice — must remain 100% idempotent with zero duplicate records!
         $this->artisan('mel:module:seed')->assertSuccessful();
         $this->artisan('mel:module:seed')->assertSuccessful();
 
-        $this->assertSame(2, DB::table('users')->count()); // test@example.com + superadmin@example.com
+        $this->assertSame(2, DB::table('users')->count());
         $this->assertSame(4, DB::table('roles')->count());
         $this->assertSame(8, DB::table('permissions')->count());
 
-        // 1. Separated Frontend Web Views (served from Laravel's default resources/views/modules/*)
+        // 1. Separated Frontend Web Views
         $this->get('/users')
             ->assertOk()
             ->assertSee('Users Management')
@@ -90,7 +105,7 @@ class SampleModulesTest extends TestCase
             ->assertSee('/api/v1/rbac/roles')
             ->assertSee('/api/v1/rbac/permissions');
 
-        // 2. RBAC Backend API (Permissions + Roles + FormRequest validation + JsonResource)
+        // 2. RBAC Backend API
         $this->postJson('/api/v1/rbac/permissions', [])
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['name']);
@@ -124,7 +139,7 @@ class SampleModulesTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.0.slug', 'auditor');
 
-        // 3. Users Management Backend API (CRUD + FormRequest + UserResource + Service + Role Sync)
+        // 3. Users Management Backend API
         $this->postJson('/api/v1/users', [
             'name' => 'Invalid User',
             'email' => 'not-an-email',
@@ -158,7 +173,7 @@ class SampleModulesTest extends TestCase
             ->assertJsonPath('data.name', 'Jane Updated')
             ->assertJsonPath('data.status', 'inactive');
 
-        // 4. RBAC Gates, UserPolicy, and Route Middleware (`role` and `permission`)
+        // 4. RBAC Gates, UserPolicy, and Route Middleware
         $userModelClass = 'Modules\\Users\\Models\\User';
         $jane = $userModelClass::query()->findOrFail($userId);
         $superAdmin = $userModelClass::query()->where('email', 'superadmin@example.com')->firstOrFail();

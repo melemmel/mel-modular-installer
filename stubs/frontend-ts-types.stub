@@ -1,0 +1,13 @@
+export interface {{ singular }}Status {
+    module: string;
+    slug: string;
+    status: string;
+}
+
+export interface Store{{ singular }}Payload {
+    name: string;
+}
+
+export interface Created{{ singular }} extends {{ singular }}Status {
+    name: string;
+}

@@ -1,0 +1,26 @@
+<?php
+
+namespace {{ namespace }}\Rbac\Requests;
+
+use Illuminate\Foundation\Http\FormRequest;
+
+class StorePermissionRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function rules(): array
+    {
+        return [
+            'name' => ['required', 'string', 'max:100'],
+            'slug' => ['nullable', 'string', 'max:120', 'unique:permissions,slug'],
+            'group' => ['nullable', 'string', 'max:60'],
+            'description' => ['nullable', 'string', 'max:255'],
+        ];
+    }
+}

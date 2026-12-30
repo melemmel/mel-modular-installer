@@ -1,0 +1,44 @@
+export type UserStatus = 'active' | 'inactive';
+
+export interface UserRoleSummary {
+    id: number;
+    name: string;
+    slug: string;
+}
+
+export interface User {
+    id: number;
+    name: string;
+    email: string;
+    status: UserStatus;
+    roles?: UserRoleSummary[];
+    created_at: string | null;
+    updated_at: string | null;
+}
+
+export interface UserFilters {
+    search?: string;
+    status?: UserStatus;
+    page?: number;
+    per_page?: number;
+}
+
+export interface StoreUserPayload {
+    name: string;
+    email: string;
+    password: string;
+    status?: UserStatus;
+    role_ids?: number[];
+}
+
+export interface UpdateUserPayload {
+    name?: string;
+    email?: string;
+    password?: string | null;
+    status?: UserStatus;
+    role_ids?: number[];
+}
+
+export interface SyncUserRolesPayload {
+    role_ids: number[];
+}

@@ -54,7 +54,7 @@ class AutoDiscoveryBootTest extends TestCase
         $slug = strtolower(preg_replace('/(?<!^)[A-Z]/', '-$0', $name) ?? $name);
         $modulePath = $this->tempModulesPath . DIRECTORY_SEPARATOR . $slug;
 
-        $files->ensureDirectoryExists($modulePath . '/Http/Controllers/Api');
+        $files->ensureDirectoryExists($modulePath . '/Controllers/Api');
         $files->ensureDirectoryExists($modulePath . '/Providers');
         $files->ensureDirectoryExists($modulePath . '/routes');
 
@@ -72,11 +72,11 @@ class AutoDiscoveryBootTest extends TestCase
         );
 
         $files->put(
-            $modulePath . '/Http/Controllers/Api/BootController.php',
+            $modulePath . '/Controllers/Api/BootController.php',
             <<<PHP
 <?php
 
-namespace Modules\\{$name}\\Http\\Controllers\\Api;
+namespace Modules\\{$name}\\Controllers\\Api;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Controller;
@@ -100,7 +100,7 @@ PHP
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Modules\\{$name}\\Http\\Controllers\\Api\\BootController;
+use Modules\\{$name}\\Controllers\\Api\\BootController;
 
 Route::get('{$slug}', [BootController::class, 'index']);
 PHP

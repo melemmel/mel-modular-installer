@@ -1,7 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use {{ namespace }}\{{ name }}\Http\Controllers\Web\{{ singular }}PageController;
+use {{ namespace }}\{{ name }}\Controllers\Web\{{ singular }}PageController;
 
 Route::prefix('{{ slug }}')
     ->name('{{ slug }}.')

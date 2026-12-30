@@ -1,0 +1,24 @@
+<?php
+
+namespace {{ namespace }}\Rbac\Controllers\Api;
+
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Routing\Controller;
+use {{ namespace }}\Rbac\Requests\AssignUserRolesRequest;
+use {{ namespace }}\Rbac\Resources\RoleResource;
+use {{ namespace }}\Rbac\Services\RoleService;
+
+class UserRoleController extends Controller
+{
+    public function __construct(
+        private readonly RoleService $roles,
+    ) {
+    }
+
+    public function sync(AssignUserRolesRequest $request, int $userId): AnonymousResourceCollection
+    {
+        $assigned = $this->roles->syncUserRoles($userId, $request->validated('role_ids'));
+
+        return RoleResource::collection($assigned);
+    }
+}

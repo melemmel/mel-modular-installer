@@ -1,7 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use {{ namespace }}\Users\Http\Controllers\Web\UserPageController;
+use {{ namespace }}\Users\Controllers\Web\UserPageController;
 
 Route::prefix('users')
     ->name('users.')

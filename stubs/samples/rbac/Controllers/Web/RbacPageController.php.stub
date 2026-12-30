@@ -1,0 +1,19 @@
+<?php
+
+namespace {{ namespace }}\Rbac\Controllers\Web;
+
+use Illuminate\Contracts\View\View;
+use Illuminate\Routing\Controller;
+
+class RbacPageController extends Controller
+{
+    public function index(): View
+    {
+        $apiPrefix = '/' . trim((string) config('modular.api_prefix', 'api/v1'), '/');
+
+        return view('modules.rbac.index', [
+            'rolesEndpoint' => $apiPrefix . '/rbac/roles',
+            'permissionsEndpoint' => $apiPrefix . '/rbac/permissions',
+        ]);
+    }
+}

@@ -42,13 +42,13 @@ class ServiceProviderAndConfigTest extends TestCase
         }
     }
 
-    public function test_default_configuration_uses_lowercase_modules_path_and_default_laravel_resources(): void
+    public function test_default_configuration_uses_lowercase_modules_path_and_typescript_frontend_paths(): void
     {
         $defaultConfig = require dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'config' . DIRECTORY_SEPARATOR . 'modular.php';
 
         $this->assertSame(base_path('modules'), $defaultConfig['modules_path']);
         $this->assertSame(resource_path('views/modules'), $defaultConfig['frontend_views_path']);
-        $this->assertSame(resource_path('js/modules'), $defaultConfig['frontend_js_path']);
+        $this->assertSame(resource_path('js/modules'), $defaultConfig['frontend_ts_path']);
         $this->assertSame('Modules', $defaultConfig['namespace']);
         $this->assertTrue($defaultConfig['auto_discover']);
         $this->assertSame('api/v1', $defaultConfig['api_prefix']);
@@ -93,22 +93,33 @@ class ServiceProviderAndConfigTest extends TestCase
         $this->assertSame('CustomModules', $preserved['namespace']);
     }
 
-    public function test_install_command_with_samples_installs_backend_modules_and_laravel_resources(): void
+    public function test_install_command_with_samples_installs_flat_backend_modules_and_typescript_frontend(): void
     {
         $this->artisan('mel:install', ['--with-samples' => true])
             ->assertSuccessful();
 
         $this->assertDirectoryExists($this->tempModulesPath . '/rbac');
         $this->assertDirectoryExists($this->tempModulesPath . '/users');
-        $this->assertDirectoryDoesNotExist($this->tempModulesPath . '/rbac/app');
-        $this->assertDirectoryDoesNotExist($this->tempModulesPath . '/rbac/resources');
-        $this->assertDirectoryDoesNotExist($this->tempModulesPath . '/users/app');
-        $this->assertDirectoryDoesNotExist($this->tempModulesPath . '/users/resources');
 
-        // Frontend assets live in default Laravel resources/ folder
+        foreach (['rbac', 'users'] as $slug) {
+            $moduleRoot = $this->tempModulesPath . "/{$slug}";
+            $this->assertDirectoryDoesNotExist($moduleRoot . '/app');
+            $this->assertDirectoryDoesNotExist($moduleRoot . '/Http');
+            $this->assertDirectoryDoesNotExist($moduleRoot . '/Resources/views');
+            $this->assertDirectoryDoesNotExist($moduleRoot . '/Resources/js');
+            $rootDirs = array_map('basename', glob($moduleRoot . DIRECTORY_SEPARATOR . '*', GLOB_ONLYDIR) ?: []);
+            $this->assertNotContains('resources', $rootDirs);
+        }
+
+        // TypeScript + Blade frontend in Laravel's default resources/ directory
+        $this->assertFileExists(resource_path('js/modules/shared/http.ts'));
+        $this->assertFileExists(resource_path('js/modules/rbac/types.ts'));
+        $this->assertFileExists(resource_path('js/modules/rbac/api.ts'));
+        $this->assertFileExists(resource_path('js/modules/rbac/index.ts'));
+        $this->assertFileExists(resource_path('js/modules/users/types.ts'));
+        $this->assertFileExists(resource_path('js/modules/users/api.ts'));
+        $this->assertFileExists(resource_path('js/modules/users/index.ts'));
         $this->assertFileExists(resource_path('views/modules/rbac/index.blade.php'));
-        $this->assertFileExists(resource_path('js/modules/rbac.js'));
         $this->assertFileExists(resource_path('views/modules/users/index.blade.php'));
-        $this->assertFileExists(resource_path('js/modules/users.js'));
     }
 }

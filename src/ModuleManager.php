@@ -22,8 +22,8 @@ class ModuleManager
      * @var array<string, string>
      */
     public const AVAILABLE_SAMPLES = [
-        'users' => 'Users management module (API, Services, FormRequests, Resources, Policy + frontend in resources/)',
-        'rbac' => 'Role-Based Access Control module (roles, permissions, middleware, gates + frontend in resources/)',
+        'users' => 'Users management module (API, Services, Requests, Resources, Policy + TypeScript frontend)',
+        'rbac' => 'Role-Based Access Control module (roles, permissions, middleware, gates + TypeScript frontend)',
     ];
 
     /**
@@ -58,9 +58,12 @@ class ModuleManager
         return rtrim($configured, '/\\');
     }
 
-    public function frontendJsPath(): string
+    public function frontendTsPath(): string
     {
-        $configured = (string) $this->app['config']->get('modular.frontend_js_path', resource_path('js/modules'));
+        $configured = (string) $this->app['config']->get(
+            'modular.frontend_ts_path',
+            $this->app['config']->get('modular.frontend_js_path', resource_path('js/modules'))
+        );
 
         return rtrim($configured, '/\\');
     }
@@ -274,13 +277,13 @@ class ModuleManager
         $singular = Str::singular($name);
         $providerClass = "{$namespace}\\{$name}\\Providers\\{$name}ServiceProvider";
 
-        // Backend module directories directly under modules/{slug}/ (no nested app/ or resources/)
+        // Clean flat backend module structure (no app/, no Http/, no resources/ inside modules/)
         $backendDirectories = [
-            'Http/Controllers/Api',
-            'Http/Controllers/Web',
-            'Http/Middleware',
-            'Http/Requests',
-            'Http/Resources',
+            'Controllers/Api',
+            'Controllers/Web',
+            'Middleware',
+            'Requests',
+            'Resources',
             'Models',
             'Policies',
             'Providers',
@@ -298,7 +301,7 @@ class ModuleManager
         }
 
         $gitkeepDirectories = [
-            'Http/Middleware',
+            'Middleware',
             'Models',
             'Policies',
             'database/factories',
@@ -323,10 +326,10 @@ class ModuleManager
         ];
 
         $backendFiles = [
-            "Http/Controllers/Api/{$singular}Controller.php" => 'ApiController.stub',
-            "Http/Controllers/Web/{$singular}PageController.php" => 'WebController.stub',
-            "Http/Requests/Store{$singular}Request.php" => 'StoreRequest.stub',
-            "Http/Resources/{$singular}Resource.php" => 'Resource.stub',
+            "Controllers/Api/{$singular}Controller.php" => 'ApiController.stub',
+            "Controllers/Web/{$singular}PageController.php" => 'WebController.stub',
+            "Requests/Store{$singular}Request.php" => 'StoreRequest.stub',
+            "Resources/{$singular}Resource.php" => 'Resource.stub',
             "Services/{$singular}Service.php" => 'Service.stub',
             "Providers/{$name}ServiceProvider.php" => 'ModuleServiceProvider.stub',
             "database/seeders/{$name}ModuleSeeder.php" => 'Seeder.stub',
@@ -340,12 +343,14 @@ class ModuleManager
             $this->files->put($targetPath, $this->stubs->render($stub, $replacements));
         }
 
-        // Frontend assets live in Laravel's default resources/ directory (not inside backend modules/)
+        // TypeScript + Blade frontend inside Laravel's default resources/ directory
+        $this->ensureSharedTypeScriptHttpClient();
+
         $frontendViewDir = $this->frontendViewsPath() . DIRECTORY_SEPARATOR . $slug;
-        $frontendJsDir = $this->frontendJsPath();
+        $frontendTsModuleDir = $this->frontendTsPath() . DIRECTORY_SEPARATOR . $slug;
 
         $this->files->ensureDirectoryExists($frontendViewDir);
-        $this->files->ensureDirectoryExists($frontendJsDir);
+        $this->files->ensureDirectoryExists($frontendTsModuleDir);
 
         $this->files->put(
             $frontendViewDir . DIRECTORY_SEPARATOR . 'index.blade.php',
@@ -353,8 +358,18 @@ class ModuleManager
         );
 
         $this->files->put(
-            $frontendJsDir . DIRECTORY_SEPARATOR . "{$slug}.js",
-            $this->stubs->render('frontend-script.stub', $replacements)
+            $frontendTsModuleDir . DIRECTORY_SEPARATOR . 'types.ts',
+            $this->stubs->render('frontend-ts-types.stub', $replacements)
+        );
+
+        $this->files->put(
+            $frontendTsModuleDir . DIRECTORY_SEPARATOR . 'api.ts',
+            $this->stubs->render('frontend-ts-api.stub', $replacements)
+        );
+
+        $this->files->put(
+            $frontendTsModuleDir . DIRECTORY_SEPARATOR . 'index.ts',
+            $this->stubs->render('frontend-ts-index.stub', $replacements)
         );
 
         return $this->parseManifest($modulePath . DIRECTORY_SEPARATOR . 'module.json');
@@ -362,7 +377,7 @@ class ModuleManager
 
     /**
      * Install a built-in sample module ("users" or "rbac") with backend code in modules/{slug}/
-     * and frontend assets in Laravel's default resources/ directory.
+     * and TypeScript + Blade frontend in Laravel's default resources/ directory.
      */
     public function installSample(string $preset, bool $force = false): Module
     {
@@ -405,12 +420,11 @@ class ModuleManager
             'api_prefix' => trim((string) $this->app['config']->get('modular.api_prefix', 'api/v1'), '/'),
         ];
 
-        // 1. Copy backend module files into modules/{key}/
+        // 1. Copy backend module files directly into modules/{key}/
         foreach ($this->files->allFiles($sampleStubRoot, true) as $file) {
             $relativePath = $file->getRelativePathname();
             $normalizedRelative = str_replace('\\', '/', $relativePath);
 
-            // Skip frontend/ sub-directory — those go into Laravel's default resources/ folder
             if (str_starts_with($normalizedRelative, 'frontend/')) {
                 continue;
             }
@@ -428,7 +442,10 @@ class ModuleManager
             );
         }
 
-        // 2. Copy frontend assets into Laravel's default resources/views/modules/{key}/ and resources/js/modules/
+        // 2. Ensure shared TypeScript HTTP client exists in resources/js/modules/shared/http.ts
+        $this->ensureSharedTypeScriptHttpClient($force);
+
+        // 3. Copy frontend Blade views into resources/views/modules/{key}/
         $frontendViewsStubDir = $sampleStubRoot . DIRECTORY_SEPARATOR . 'frontend' . DIRECTORY_SEPARATOR . 'views';
         if ($this->files->isDirectory($frontendViewsStubDir)) {
             $targetViewDir = $this->frontendViewsPath() . DIRECTORY_SEPARATOR . $key;
@@ -447,15 +464,16 @@ class ModuleManager
             }
         }
 
-        $frontendJsStubDir = $sampleStubRoot . DIRECTORY_SEPARATOR . 'frontend' . DIRECTORY_SEPARATOR . 'js';
-        if ($this->files->isDirectory($frontendJsStubDir)) {
-            $targetJsDir = $this->frontendJsPath();
-            $this->files->ensureDirectoryExists($targetJsDir);
+        // 4. Copy TypeScript frontend files into resources/js/modules/{key}/
+        $frontendTsStubDir = $sampleStubRoot . DIRECTORY_SEPARATOR . 'frontend' . DIRECTORY_SEPARATOR . 'ts';
+        if ($this->files->isDirectory($frontendTsStubDir)) {
+            $targetTsDir = $this->frontendTsPath() . DIRECTORY_SEPARATOR . $key;
+            $this->files->ensureDirectoryExists($targetTsDir);
 
-            foreach ($this->files->allFiles($frontendJsStubDir, true) as $file) {
+            foreach ($this->files->allFiles($frontendTsStubDir, true) as $file) {
                 $relative = $file->getRelativePathname();
                 $targetRelative = str_ends_with($relative, '.stub') ? substr($relative, 0, -5) : $relative;
-                $destination = $targetJsDir . DIRECTORY_SEPARATOR . $targetRelative;
+                $destination = $targetTsDir . DIRECTORY_SEPARATOR . $targetRelative;
                 $this->files->ensureDirectoryExists(dirname($destination));
 
                 $this->files->put(
@@ -466,6 +484,24 @@ class ModuleManager
         }
 
         return $this->parseManifest($targetPath . DIRECTORY_SEPARATOR . 'module.json');
+    }
+
+    /**
+     * Ensure the shared TypeScript HTTP helper exists in resources/js/modules/shared/http.ts.
+     */
+    public function ensureSharedTypeScriptHttpClient(bool $force = false): void
+    {
+        $sharedDir = $this->frontendTsPath() . DIRECTORY_SEPARATOR . 'shared';
+        $httpPath = $sharedDir . DIRECTORY_SEPARATOR . 'http.ts';
+
+        if ($this->files->isFile($httpPath) && ! $force) {
+            return;
+        }
+
+        $this->files->ensureDirectoryExists($sharedDir);
+        $this->files->put($httpPath, $this->stubs->render('frontend-ts-http.stub', [
+            'api_prefix' => trim((string) $this->app['config']->get('modular.api_prefix', 'api/v1'), '/'),
+        ]));
     }
 
     /**

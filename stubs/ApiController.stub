@@ -1,11 +1,11 @@
 <?php
 
-namespace {{ namespace }}\{{ name }}\Http\Controllers\Api;
+namespace {{ namespace }}\{{ name }}\Controllers\Api;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Controller;
-use {{ namespace }}\{{ name }}\Http\Requests\Store{{ singular }}Request;
-use {{ namespace }}\{{ name }}\Http\Resources\{{ singular }}Resource;
+use {{ namespace }}\{{ name }}\Requests\Store{{ singular }}Request;
+use {{ namespace }}\{{ name }}\Resources\{{ singular }}Resource;
 use {{ namespace }}\{{ name }}\Services\{{ singular }}Service;
 
 class {{ singular }}Controller extends Controller

@@ -1,34 +1,28 @@
 # Mel Modular Installer
 
 A Laravel package for building **modular monolith** applications with
-Artisan commands following clean Laravel conventions. Backend modules live
-directly in lowercase `modules/{slug}/` (with **no redundant `app/` or
-`resources/` folder inside modules**), while Frontend views and JS live in
-Laravel's default `resources/` directory (`resources/views/modules/` and
-`resources/js/modules/`).
-
-> **Project status:** Early development / MVP (`v0.3.0`). Review the
-> implementation and run the test suite in your target Laravel version
-> before using it in production.
+Artisan commands. Backend modules live cleanly in lowercase
+`modules/{slug}/` (**no redundant `app/`, `Http/`, or frontend
+`resources/` folders inside modules**), while the **TypeScript + Blade
+frontend** lives in Laravel's default `resources/` directory
+(`resources/js/modules/` and `resources/views/modules/`).
 
 ## Features
 
--   Clean backend modules directly under lowercase `modules/{slug}/`
-    (`Http/`, `Models/`, `Policies/`, `Providers/`, `Services/`,
-    `database/`, `routes/`, `module.json` — no nested `app/` or
-    `resources/`).
--   True Frontend / Backend separation: frontend Blade views and JS API
-    clients are generated in Laravel's default `resources/views/modules/`
-    and `resources/js/modules/`.
--   Scaffolds **Services**, **Form Requests**, **Eloquent API Resources**,
-    **Policies**, **Middleware**, and idempotent **Module Seeders** out of
-    the box.
+-   Flat, clean backend modules directly under lowercase `modules/{slug}/`
+    (`Controllers/Api`, `Controllers/Web`, `Middleware`, `Requests`,
+    `Resources`, `Models`, `Policies`, `Providers`, `Services`,
+    `database/`, `routes/`, `module.json`).
+-   Separated **TypeScript frontend** in Laravel's default
+    `resources/js/modules/` (`shared/http.ts`, `{slug}/types.ts`,
+    `{slug}/api.ts`, `{slug}/index.ts`) and Blade views in
+    `resources/views/modules/{slug}/`.
 -   Built-in **Users Management** (`modules/users`) and **Role-Based
     Access Control** (`modules/rbac`) sample modules via `mel:sample` or
     `mel:install --with-samples`.
 -   Non-conflicting, idempotent module seeders (`php artisan
     mel:module:seed`) that never collide with Laravel's `DatabaseSeeder`
-    or duplicate records on re-runs.
+    or duplicate records on repeated runs.
 -   Automatic `module.json` discovery and `Modules\*` PSR-4 autoloading.
 -   Deployment preparation command (`mel:deploy`) with production
     safeguards.
@@ -66,7 +60,7 @@ php artisan mel:module:seed
 
 ## Quick start
 
-Generate a new module (folders are always lowercase kebab-case under
+Generate a new module (folder names are always lowercase kebab-case under
 `modules/`, while PHP namespaces stay PSR-4 StudlyCase):
 
 ```bash
@@ -98,30 +92,29 @@ php artisan mel:module:disable orders
 php artisan mel:module:enable orders
 ```
 
-## Generated structure (Backend vs Frontend separation)
+## Generated structure (Backend vs TypeScript Frontend)
 
-Running `php artisan mel:module user-profiles` generates backend code
-directly in `modules/user-profiles/` and frontend assets in Laravel's
-default `resources/` directory:
+Running `php artisan mel:module user-profiles` generates flat backend
+code in `modules/user-profiles/` and TypeScript + Blade frontend files in
+Laravel's default `resources/` directory:
 
 ```text
 modules/
 └── user-profiles/
-    ├── Http/
-    │   ├── Controllers/
-    │   │   ├── Api/
-    │   │   │   └── UserProfileController.php
-    │   │   └── Web/
-    │   │       └── UserProfilePageController.php
-    │   ├── Middleware/
-    │   ├── Requests/
-    │   │   └── StoreUserProfileRequest.php
-    │   └── Resources/
-    │       └── UserProfileResource.php
+    ├── Controllers/
+    │   ├── Api/
+    │   │   └── UserProfileController.php
+    │   └── Web/
+    │       └── UserProfilePageController.php
+    ├── Middleware/
     ├── Models/
     ├── Policies/
     ├── Providers/
     │   └── UserProfilesServiceProvider.php
+    ├── Requests/
+    │   └── StoreUserProfileRequest.php
+    ├── Resources/
+    │   └── UserProfileResource.php
     ├── Services/
     │   └── UserProfileService.php
     ├── database/
@@ -137,11 +130,32 @@ modules/
 resources/                                  # Default Laravel frontend folder
 ├── js/
 │   └── modules/
-│       └── user-profiles.js
+│       ├── shared/
+│       │   └── http.ts                     # Typed fetch wrapper, CSRF, pagination & errors
+│       └── user-profiles/
+│           ├── types.ts                    # TypeScript interfaces
+│           ├── api.ts                      # Typed API client functions
+│           └── index.ts                    # Barrel export
 └── views/
     └── modules/
         └── user-profiles/
             └── index.blade.php
+```
+
+### Using the TypeScript frontend
+
+Import typed module APIs directly in React, Vue, Inertia, or vanilla
+TypeScript inside `resources/js/`:
+
+```ts
+import { listUsers, createUser, type User } from './modules/users';
+import { listRoles, assignUserRoles } from './modules/rbac';
+
+const page = await listUsers({ status: 'active', search: 'jane' });
+const users: User[] = page.data;
+
+const roles = await listRoles();
+await assignUserRoles(users[0].id, { role_ids: [roles.data[0].id] });
 ```
 
 ### Module manifest
@@ -168,7 +182,7 @@ Each module has a `module.json` file:
 -   **Models & Trait**: `Role`, `Permission`, and `HasRoles` (reusable on
     `App\Models\User`)
 -   **Services**: `RoleService`, `PermissionService`
--   **Form Requests & Resources**: `StoreRoleRequest`, `UpdateRoleRequest`,
+-   **Requests & Resources**: `StoreRoleRequest`, `UpdateRoleRequest`,
     `SyncRolePermissionsRequest`, `StorePermissionRequest`,
     `AssignUserRolesRequest`, `RoleResource`, `PermissionResource`
 -   **Middleware aliases** (auto-registered): `role:admin,super-admin` and
@@ -176,14 +190,13 @@ Each module has a `module.json` file:
 -   **Laravel Gate integration**: `Gate::before` automatically grants
     `super-admin` and resolves permission slugs via `$user->hasPermission()`
 -   **Non-conflicting seeder**: `RbacModuleSeeder` uses `firstOrCreate` +
-    `syncWithoutDetaching` (safe to run repeatedly without truncating or
-    touching custom roles)
--   **Backend API endpoints** (`/api/v1/rbac/...`):
+    `syncWithoutDetaching`
+-   **Backend API** (`/api/v1/rbac/...`):
     -   `GET|POST /api/v1/rbac/roles`, `GET|PUT|DELETE /api/v1/rbac/roles/{role}`
     -   `POST /api/v1/rbac/roles/{role}/permissions`
     -   `GET|POST /api/v1/rbac/permissions`, `DELETE /api/v1/rbac/permissions/{permission}`
     -   `POST /api/v1/rbac/users/{userId}/roles`
--   **Frontend**: `resources/views/modules/rbac/index.blade.php` + `resources/js/modules/rbac.js` (`GET /rbac`)
+-   **TypeScript Frontend**: `resources/js/modules/rbac/{types.ts,api.ts,index.ts}` + `resources/views/modules/rbac/index.blade.php` (`GET /rbac`)
 
 ### 2. Users Management (`modules/users`)
 
@@ -191,18 +204,16 @@ Each module has a `module.json` file:
     `users` table), `UserPolicy` (registered via `Gate::policy`)
 -   **Service**: `UserService` (paginated search/status filtering,
     transactional create/update/delete, role syncing)
--   **Form Requests & Resource**: `StoreUserRequest`, `UpdateUserRequest`,
+-   **Requests & Resource**: `StoreUserRequest`, `UpdateUserRequest`,
     `SyncUserRolesRequest`, `UserResource`
 -   **Non-conflicting seeder**: `UsersModuleSeeder` seeds
     `superadmin@example.com` (configurable via `MEL_ADMIN_EMAIL` /
-    `MEL_ADMIN_PASSWORD`) using `firstOrCreate` + `syncWithoutDetaching`
-    so it never conflicts with Laravel's default `DatabaseSeeder`
-    (`test@example.com`), runs safely in any order (even before
-    `RbacModuleSeeder`), and never duplicates rows
--   **Backend API endpoints** (`/api/v1/users/...`):
+    `MEL_ADMIN_PASSWORD`) using `firstOrCreate` + `syncWithoutDetaching`,
+    coexisting cleanly with Laravel's `DatabaseSeeder` (`test@example.com`)
+-   **Backend API** (`/api/v1/users/...`):
     -   `GET|POST /api/v1/users`, `GET|PUT|PATCH|DELETE /api/v1/users/{user}`
     -   `POST /api/v1/users/{user}/roles`
--   **Frontend**: `resources/views/modules/users/index.blade.php` + `resources/js/modules/users.js` (`GET /users`)
+-   **TypeScript Frontend**: `resources/js/modules/users/{types.ts,api.ts,index.ts}` + `resources/views/modules/users/index.blade.php` (`GET /users`)
 
 ## Configuration
 
@@ -220,7 +231,7 @@ This creates `config/modular.php`:
 return [
     'modules_path' => base_path('modules'),
     'frontend_views_path' => resource_path('views/modules'),
-    'frontend_js_path' => resource_path('js/modules'),
+    'frontend_ts_path' => resource_path('js/modules'),
     'namespace' => 'Modules',
     'auto_discover' => true,
     'api_prefix' => 'api/v1',
@@ -236,7 +247,7 @@ return [
 | --- | --- |
 | `php artisan mel:install` | Initialize `modules/` and publish `config/modular.php`. |
 | `php artisan mel:install --with-samples` | Initialize and install both `rbac` and `users` sample modules. |
-| `php artisan mel:module {name}` | Generate a backend module in `modules/{slug}/` and frontend files in `resources/`. |
+| `php artisan mel:module {name}` | Generate a flat backend module in `modules/{slug}/` and TypeScript + Blade frontend in `resources/`. |
 | `php artisan mel:sample [preset]` | Install built-in sample modules (`users`, `rbac`, or `--all`). |
 | `php artisan mel:module:list` | List discovered modules, folders, status, and providers. |
 | `php artisan mel:module:enable {name}` | Enable a module by name or folder slug. |

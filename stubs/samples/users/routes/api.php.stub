@@ -1,7 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use {{ namespace }}\Users\Http\Controllers\Api\UserController;
+use {{ namespace }}\Users\Controllers\Api\UserController;
 
 Route::name('api.')->group(function () {
     Route::apiResource('users', UserController::class);

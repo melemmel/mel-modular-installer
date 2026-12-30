@@ -1,9 +1,9 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use {{ namespace }}\Rbac\Http\Controllers\Api\PermissionController;
-use {{ namespace }}\Rbac\Http\Controllers\Api\RoleController;
-use {{ namespace }}\Rbac\Http\Controllers\Api\UserRoleController;
+use {{ namespace }}\Rbac\Controllers\Api\PermissionController;
+use {{ namespace }}\Rbac\Controllers\Api\RoleController;
+use {{ namespace }}\Rbac\Controllers\Api\UserRoleController;
 
 Route::prefix('rbac')
     ->name('api.rbac.')

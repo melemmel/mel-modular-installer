@@ -6,24 +6,24 @@ return [
     | Backend Modules Directory
     |--------------------------------------------------------------------------
     |
-    | Lowercase base directory where backend modules live (no nested app/ or
-    | frontend resources/ folders inside modules).
+    | Lowercase base directory where backend modules live directly without
+    | nested app/, Http/, or frontend resources/ folders.
     |
     */
     'modules_path' => base_path('modules'),
 
     /*
     |--------------------------------------------------------------------------
-    | Frontend Paths (Default Laravel resources/ Directory)
+    | Frontend Paths (Default Laravel resources/ Directory — TypeScript + Blade)
     |--------------------------------------------------------------------------
     |
-    | Frontend Blade views and JS API clients are generated inside Laravel's
-    | default resources/ folder so frontend assets stay separated from backend
-    | module code.
+    | Frontend Blade views and TypeScript API clients/types are generated
+    | inside Laravel's default resources/ directory to keep frontend and
+    | backend cleanly separated.
     |
     */
     'frontend_views_path' => resource_path('views/modules'),
-    'frontend_js_path' => resource_path('js/modules'),
+    'frontend_ts_path' => resource_path('js/modules'),
 
     /*
     |--------------------------------------------------------------------------

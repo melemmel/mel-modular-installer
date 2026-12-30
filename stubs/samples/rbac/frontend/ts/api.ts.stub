@@ -1,0 +1,89 @@
+import {
+    API_BASE_URL,
+    type ApiResource,
+    type PaginatedResponse,
+    buildQuery,
+    requestJson,
+} from '../shared/http';
+import type {
+    AssignUserRolesPayload,
+    Permission,
+    PermissionFilters,
+    Role,
+    RoleFilters,
+    StorePermissionPayload,
+    StoreRolePayload,
+    SyncRolePermissionsPayload,
+    UpdateRolePayload,
+} from './types';
+
+const RBAC_BASE = `${API_BASE_URL}/rbac`;
+
+export function listRoles(filters: RoleFilters = {}): Promise<PaginatedResponse<Role>> {
+    return requestJson<PaginatedResponse<Role>>(`${RBAC_BASE}/roles${buildQuery({ ...filters })}`);
+}
+
+export function getRole(roleId: number): Promise<ApiResource<Role>> {
+    return requestJson<ApiResource<Role>>(`${RBAC_BASE}/roles/${roleId}`);
+}
+
+export function createRole(payload: StoreRolePayload): Promise<ApiResource<Role>> {
+    return requestJson<ApiResource<Role>>(`${RBAC_BASE}/roles`, {
+        method: 'POST',
+        body: JSON.stringify(payload),
+    });
+}
+
+export function updateRole(roleId: number, payload: UpdateRolePayload): Promise<ApiResource<Role>> {
+    return requestJson<ApiResource<Role>>(`${RBAC_BASE}/roles/${roleId}`, {
+        method: 'PUT',
+        body: JSON.stringify(payload),
+    });
+}
+
+export function deleteRole(roleId: number): Promise<void> {
+    return requestJson<void>(`${RBAC_BASE}/roles/${roleId}`, {
+        method: 'DELETE',
+    });
+}
+
+export function syncRolePermissions(
+    roleId: number,
+    payload: SyncRolePermissionsPayload,
+): Promise<ApiResource<Role>> {
+    return requestJson<ApiResource<Role>>(`${RBAC_BASE}/roles/${roleId}/permissions`, {
+        method: 'POST',
+        body: JSON.stringify(payload),
+    });
+}
+
+export function listPermissions(
+    filters: PermissionFilters = {},
+): Promise<PaginatedResponse<Permission>> {
+    return requestJson<PaginatedResponse<Permission>>(
+        `${RBAC_BASE}/permissions${buildQuery({ ...filters })}`,
+    );
+}
+
+export function createPermission(payload: StorePermissionPayload): Promise<ApiResource<Permission>> {
+    return requestJson<ApiResource<Permission>>(`${RBAC_BASE}/permissions`, {
+        method: 'POST',
+        body: JSON.stringify(payload),
+    });
+}
+
+export function deletePermission(permissionId: number): Promise<void> {
+    return requestJson<void>(`${RBAC_BASE}/permissions/${permissionId}`, {
+        method: 'DELETE',
+    });
+}
+
+export function assignUserRoles(
+    userId: number,
+    payload: AssignUserRolesPayload,
+): Promise<ApiResource<Role[]>> {
+    return requestJson<ApiResource<Role[]>>(`${RBAC_BASE}/users/${userId}/roles`, {
+        method: 'POST',
+        body: JSON.stringify(payload),
+    });
+}

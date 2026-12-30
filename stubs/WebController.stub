@@ -1,6 +1,6 @@
 <?php
 
-namespace {{ namespace }}\{{ name }}\Http\Controllers\Web;
+namespace {{ namespace }}\{{ name }}\Controllers\Web;
 
 use Illuminate\Contracts\View\View;
 use Illuminate\Routing\Controller;
