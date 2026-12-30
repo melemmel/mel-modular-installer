@@ -55,16 +55,6 @@
                 <i class="bi bi-ui-checks-grid"></i>
                 <span>Components</span>
             </a>
-
-            <div class="app-nav-label">Account</div>
-            <a href="/login" class="app-nav-link {{ $active === 'login' ? 'active' : '' }}">
-                <i class="bi bi-box-arrow-in-right"></i>
-                <span>Log in</span>
-            </a>
-            <a href="/register" class="app-nav-link {{ $active === 'register' ? 'active' : '' }}">
-                <i class="bi bi-person-plus"></i>
-                <span>Register</span>
-            </a>
         </nav>
     </aside>
 
@@ -90,7 +80,7 @@
                     <li><a class="dropdown-item small" href="/users">Users</a></li>
                     <li><a class="dropdown-item small" href="/rbac">Roles &amp; Permissions</a></li>
                     <li><hr class="dropdown-divider"></li>
-                    <li><button type="button" class="dropdown-item small text-danger" id="admin-logout-btn">Log out</button></li>
+                    <li><button type="button" class="dropdown-item small" id="admin-logout-btn">Log out</button></li>
                 </ul>
             </div>
         </header>
@@ -124,11 +114,11 @@
             el.addEventListener('click', () => document.body.classList.remove('sidebar-mobile-open'));
         });
 
-        window.adminToast = (title, message, variant = 'primary') => {
+        window.adminToast = (title, message) => {
             const container = document.getElementById('admin-toast-container');
             if (!container) return;
             const toastEl = document.createElement('div');
-            toastEl.className = `toast align-items-center text-bg-${variant} border-0`;
+            toastEl.className = 'toast align-items-center text-bg-dark border-0';
             toastEl.setAttribute('role', 'status');
             toastEl.innerHTML = `<div class="d-flex"><div class="toast-body"><strong class="me-1">${title}</strong> ${message}</div><button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button></div>`;
             container.appendChild(toastEl);
@@ -138,7 +128,7 @@
 
         document.getElementById('admin-logout-btn')?.addEventListener('click', async () => {
             const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
-            await fetch('/{{ api_prefix }}/auth/logout', {
+            await fetch('/logout', {
                 method: 'POST',
                 headers: { Accept: 'application/json', 'X-CSRF-TOKEN': csrf },
             });

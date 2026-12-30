@@ -82,7 +82,33 @@ class SampleModulesTest extends TestCase
         $this->assertSame(4, DB::table('roles')->count());
         $this->assertSame(8, DB::table('permissions')->count());
 
-        // 1. Simple Light Montserrat Breeze-style Pages (no dark mode, no Mel branding, no fake clutter)
+        // 1. Auth protection: guests are redirected to /login for all protected pages
+        $this->get('/dashboard')->assertRedirect('/login');
+        $this->get('/admin/components')->assertRedirect('/login');
+        $this->get('/users')->assertRedirect('/login');
+        $this->get('/rbac')->assertRedirect('/login');
+
+        // Guests can view /login and /register (Montserrat monochrome theme, no dark mode)
+        $this->get('/login')
+            ->assertOk()
+            ->assertSee('Log in')
+            ->assertSee('Montserrat')
+            ->assertDontSee('auth-dark-switch');
+
+        $this->get('/register')
+            ->assertOk()
+            ->assertSee('Register');
+
+        // Sign in via session-backed web POST /login -> unlocks dashboard & admin pages
+        $this->postJson('/login', [
+            'email' => 'superadmin@example.com',
+            'password' => 'password123',
+        ])->assertOk()
+            ->assertJsonPath('data.email', 'superadmin@example.com');
+
+        // Authenticated user visiting /login is redirected away to /dashboard
+        $this->get('/login')->assertRedirect('/dashboard');
+
         $this->get('/dashboard')
             ->assertOk()
             ->assertSee('Workspace')
@@ -97,18 +123,6 @@ class SampleModulesTest extends TestCase
             ->assertSee('Open Modal')
             ->assertDontSee('Use dark mode');
 
-        $this->get('/login')
-            ->assertOk()
-            ->assertSee('Log in')
-            ->assertSee('Montserrat')
-            ->assertSee('/api/v1/auth/login')
-            ->assertDontSee('auth-dark-switch');
-
-        $this->get('/register')
-            ->assertOk()
-            ->assertSee('Register')
-            ->assertSee('/api/v1/auth/register');
-
         $this->get('/users')
             ->assertOk()
             ->assertSee('Users List')
@@ -118,6 +132,10 @@ class SampleModulesTest extends TestCase
             ->assertOk()
             ->assertSee('Roles &amp; Permissions', false)
             ->assertSee('/api/v1/rbac/roles');
+
+        // Logging out revokes dashboard access again
+        $this->postJson('/logout')->assertNoContent();
+        $this->get('/dashboard')->assertRedirect('/login');
 
         // 2. Authentication API
         $this->getJson('/api/v1/auth/me')->assertUnauthorized();

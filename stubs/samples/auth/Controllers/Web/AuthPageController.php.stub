@@ -9,19 +9,15 @@ class AuthPageController extends Controller
 {
     public function login(): View
     {
-        $apiPrefix = '/' . trim((string) config('modular.api_prefix', 'api/v1'), '/');
-
         return view('modules.auth.login', [
-            'loginEndpoint' => $apiPrefix . '/auth/login',
+            'loginEndpoint' => route('login.store'),
         ]);
     }
 
     public function register(): View
     {
-        $apiPrefix = '/' . trim((string) config('modular.api_prefix', 'api/v1'), '/');
-
         return view('modules.auth.register', [
-            'registerEndpoint' => $apiPrefix . '/auth/register',
+            'registerEndpoint' => route('register.store'),
         ]);
     }
 

@@ -1,9 +1,19 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use {{ namespace }}\Auth\Controllers\Api\AuthController;
 use {{ namespace }}\Auth\Controllers\Web\AuthPageController;
 
-Route::get('login', [AuthPageController::class, 'login'])->name('login');
-Route::get('register', [AuthPageController::class, 'register'])->name('register');
-Route::get('dashboard', [AuthPageController::class, 'dashboard'])->name('admin.dashboard');
-Route::get('admin/components', [AuthPageController::class, 'components'])->name('admin.components');
+Route::middleware('guest')->group(function () {
+    Route::get('login', [AuthPageController::class, 'login'])->name('login');
+    Route::post('login', [AuthController::class, 'login'])->name('login.store');
+
+    Route::get('register', [AuthPageController::class, 'register'])->name('register');
+    Route::post('register', [AuthController::class, 'register'])->name('register.store');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::post('logout', [AuthController::class, 'logout'])->name('logout');
+    Route::get('dashboard', [AuthPageController::class, 'dashboard'])->name('dashboard');
+    Route::get('admin/components', [AuthPageController::class, 'components'])->name('admin.components');
+});

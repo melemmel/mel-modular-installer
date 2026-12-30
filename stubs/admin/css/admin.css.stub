@@ -1,30 +1,53 @@
 /* ==========================================================================
-   Clean Light Admin Theme — Montserrat + Bootstrap 5.3 (Light Sidebar)
-   Minimal, Breeze-inspired light UI without dark-mode or theme bloat.
+   Monochrome Light Theme — Montserrat + Bootstrap 5.3 (Light Sidebar)
+   Pure black, charcoal, neutral grays, and crisp white surfaces.
    ========================================================================== */
 
 :root {
-    --app-bg: #f8fafc;
+    --app-bg: #fafafa;
     --app-surface: #ffffff;
-    --app-surface-subtle: #f1f5f9;
-    --app-border: #e5e7eb;
-    --app-divider: #f1f5f9;
-    --app-text: #111827;
-    --app-text-muted: #6b7280;
-    --app-primary: #4f46e5;
-    --app-primary-hover: #4338ca;
-    --app-primary-soft: #eef2ff;
+    --app-surface-subtle: #f4f4f5;
+    --app-border: #e4e4e7;
+    --app-divider: #f4f4f5;
+    --app-text: #09090b;
+    --app-text-muted: #71717a;
+    --app-primary: #18181b;
+    --app-primary-hover: #27272a;
+    --app-primary-soft: #f4f4f5;
     --app-sidebar-width: 240px;
     --app-topbar-height: 60px;
 
-    --bs-primary: var(--app-primary);
-    --bs-primary-rgb: 79, 70, 229;
+    /* Bootstrap 5.3 monochrome semantic overrides */
+    --bs-primary: #18181b;
+    --bs-primary-rgb: 24, 24, 27;
+    --bs-secondary: #52525b;
+    --bs-secondary-rgb: 82, 82, 91;
+    --bs-success: #27272a;
+    --bs-success-rgb: 39, 39, 42;
+    --bs-info: #3f3f46;
+    --bs-info-rgb: 63, 63, 70;
+    --bs-warning: #52525b;
+    --bs-warning-rgb: 82, 82, 91;
+    --bs-danger: #18181b;
+    --bs-danger-rgb: 24, 24, 27;
+    --bs-primary-bg-subtle: #f4f4f5;
+    --bs-primary-text-emphasis: #09090b;
+    --bs-primary-border-subtle: #d4d4d8;
+    --bs-success-bg-subtle: #f4f4f5;
+    --bs-success-text-emphasis: #18181b;
+    --bs-success-border-subtle: #d4d4d8;
+    --bs-warning-bg-subtle: #f4f4f5;
+    --bs-warning-text-emphasis: #3f3f46;
+    --bs-warning-border-subtle: #d4d4d8;
+    --bs-danger-bg-subtle: #f4f4f5;
+    --bs-danger-text-emphasis: #09090b;
+    --bs-danger-border-subtle: #a1a1aa;
     --bs-body-bg: var(--app-bg);
     --bs-body-color: var(--app-text);
     --bs-border-color: var(--app-border);
     --bs-border-radius: 0.5rem;
-    --bs-link-color: var(--app-primary);
-    --bs-link-hover-color: var(--app-primary-hover);
+    --bs-link-color: #18181b;
+    --bs-link-hover-color: #52525b;
 }
 
 body.app {
@@ -35,7 +58,7 @@ body.app {
     margin: 0;
 }
 
-/* --- Light Shell Layout --------------------------------------------------- */
+/* --- Monochrome Light Shell ----------------------------------------------- */
 .app-shell {
     display: flex;
     min-height: 100vh;
@@ -65,13 +88,13 @@ body.app {
     color: var(--app-text);
     font-weight: 700;
     font-size: 0.95rem;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.015em;
 }
 
 .app-brand-mark {
     width: 30px;
     height: 30px;
-    border-radius: 8px;
+    border-radius: 7px;
     background: var(--app-primary);
     color: #ffffff;
     display: inline-flex;
@@ -103,17 +126,17 @@ body.app {
     gap: 0.65rem;
     padding: 0.55rem 0.75rem;
     margin-bottom: 0.15rem;
-    border-radius: 0.5rem;
-    font-size: 0.875rem;
+    border-radius: 0.45rem;
+    font-size: 0.86rem;
     font-weight: 500;
-    color: #374151;
+    color: #52525b;
     text-decoration: none;
     transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .app-nav-link i {
-    font-size: 1rem;
-    color: var(--app-text-muted);
+    font-size: 0.95rem;
+    color: #71717a;
     width: 1.15rem;
     text-align: center;
 }
@@ -124,16 +147,15 @@ body.app {
 }
 
 .app-nav-link.active {
-    background: var(--app-primary-soft);
-    color: var(--app-primary);
+    background: var(--app-primary);
+    color: #ffffff;
     font-weight: 600;
 }
 
 .app-nav-link.active i {
-    color: var(--app-primary);
+    color: #ffffff;
 }
 
-/* Main Content Area */
 .app-content {
     flex: 1;
     padding-inline-start: var(--app-sidebar-width);
@@ -159,7 +181,7 @@ body.app {
 .app-main {
     padding: 1.75rem 1.5rem;
     flex: 1;
-    max-width: 1200px;
+    max-width: 1160px;
     width: 100%;
     margin-inline: auto;
 }
@@ -167,11 +189,10 @@ body.app {
 .app-footer {
     text-align: center;
     padding: 1.25rem;
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     color: var(--app-text-muted);
 }
 
-/* Collapsed Desktop Sidebar */
 body.app.sidebar-collapsed .app-sidebar {
     width: 0;
     overflow: hidden;
@@ -182,31 +203,22 @@ body.app.sidebar-collapsed .app-content {
     padding-inline-start: 0;
 }
 
-/* Mobile Sidebar */
 .sidebar-backdrop {
     display: none;
     position: fixed;
     inset: 0;
-    background: rgba(17, 24, 39, 0.35);
+    background: rgba(9, 9, 11, 0.35);
     z-index: 1025;
 }
 
 @media (max-width: 991.98px) {
-    .app-sidebar {
-        transform: translateX(-100%);
-    }
-    body.app.sidebar-mobile-open .app-sidebar {
-        transform: translateX(0);
-    }
-    body.app.sidebar-mobile-open .sidebar-backdrop {
-        display: block;
-    }
-    .app-content {
-        padding-inline-start: 0;
-    }
+    .app-sidebar { transform: translateX(-100%); }
+    body.app.sidebar-mobile-open .app-sidebar { transform: translateX(0); }
+    body.app.sidebar-mobile-open .sidebar-backdrop { display: block; }
+    .app-content { padding-inline-start: 0; }
 }
 
-/* --- Simple Auth Layout (Breeze Style) ------------------------------------ */
+/* --- Auth Layout (Breeze Style) ------------------------------------------- */
 .auth-wrapper {
     min-height: 100vh;
     display: flex;
@@ -219,14 +231,14 @@ body.app.sidebar-collapsed .app-content {
 
 .auth-card {
     width: 100%;
-    max-width: 420px;
+    max-width: 410px;
     background: var(--app-surface);
     border: 1px solid var(--app-border);
     border-radius: 0.75rem;
-    box-shadow: 0 1px 3px rgba(17, 24, 39, 0.06);
+    box-shadow: 0 1px 3px rgba(9, 9, 11, 0.05);
 }
 
-/* --- Clean Bootstrap Component Styling ------------------------------------ */
+/* --- Monochrome Component Primitives -------------------------------------- */
 .page-header {
     display: flex;
     align-items: center;
@@ -237,16 +249,16 @@ body.app.sidebar-collapsed .app-content {
 }
 
 .page-header h1 {
-    font-size: 1.35rem;
+    font-size: 1.3rem;
     font-weight: 600;
     margin: 0;
-    letter-spacing: -0.015em;
+    letter-spacing: -0.02em;
 }
 
 .page-header .subtitle {
-    font-size: 0.85rem;
+    font-size: 0.84rem;
     color: var(--app-text-muted);
-    margin: 0.25rem 0 0;
+    margin: 0.2rem 0 0;
 }
 
 .card,
@@ -254,12 +266,10 @@ body.app.sidebar-collapsed .app-content {
     background: var(--app-surface);
     border: 1px solid var(--app-border);
     border-radius: 0.75rem;
-    box-shadow: 0 1px 2px rgba(17, 24, 39, 0.04);
+    box-shadow: 0 1px 2px rgba(9, 9, 11, 0.03);
 }
 
-.m-card {
-    padding: 1.25rem;
-}
+.m-card { padding: 1.25rem; }
 
 .m-card__header {
     display: flex;
@@ -270,13 +280,13 @@ body.app.sidebar-collapsed .app-content {
 }
 
 .m-card__title {
-    font-size: 0.95rem;
+    font-size: 0.92rem;
     font-weight: 600;
     margin: 0;
 }
 
 .m-card__subtitle {
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     color: var(--app-text-muted);
     margin: 0.15rem 0 0;
 }
@@ -287,11 +297,10 @@ body.app.sidebar-collapsed .app-content {
     border-radius: 0.75rem;
     padding: 1.25rem;
     height: 100%;
-    box-shadow: 0 1px 2px rgba(17, 24, 39, 0.04);
 }
 
 .stat-card__label {
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     font-weight: 500;
     color: var(--app-text-muted);
 }
@@ -300,6 +309,7 @@ body.app.sidebar-collapsed .app-content {
     font-size: 1.6rem;
     font-weight: 700;
     margin-top: 0.35rem;
+    color: var(--app-text);
     font-variant-numeric: tabular-nums;
 }
 
@@ -311,49 +321,81 @@ body.app.sidebar-collapsed .app-content {
 
 .btn {
     font-weight: 500;
-    font-size: 0.875rem;
-    border-radius: 0.5rem;
+    font-size: 0.85rem;
+    border-radius: 0.45rem;
 }
 
-.btn-primary {
-    --bs-btn-bg: var(--app-primary);
-    --bs-btn-border-color: var(--app-primary);
-    --bs-btn-hover-bg: var(--app-primary-hover);
-    --bs-btn-hover-border-color: var(--app-primary-hover);
-    --bs-btn-active-bg: var(--app-primary-hover);
-    --bs-btn-active-border-color: var(--app-primary-hover);
+.btn-primary,
+.btn-success,
+.btn-danger {
+    --bs-btn-bg: #18181b;
+    --bs-btn-border-color: #18181b;
+    --bs-btn-color: #ffffff;
+    --bs-btn-hover-bg: #27272a;
+    --bs-btn-hover-border-color: #27272a;
+    --bs-btn-active-bg: #09090b;
+    --bs-btn-active-border-color: #09090b;
 }
 
-.btn-outline-primary {
-    --bs-btn-color: var(--app-primary);
-    --bs-btn-border-color: var(--app-primary);
-    --bs-btn-hover-bg: var(--app-primary);
-    --bs-btn-hover-border-color: var(--app-primary);
+.btn-secondary {
+    --bs-btn-bg: #52525b;
+    --bs-btn-border-color: #52525b;
+    --bs-btn-hover-bg: #3f3f46;
+    --bs-btn-hover-border-color: #3f3f46;
+}
+
+.btn-outline-primary,
+.btn-outline-danger,
+.btn-outline-secondary {
+    --bs-btn-color: #18181b;
+    --bs-btn-border-color: #d4d4d8;
+    --bs-btn-hover-bg: #18181b;
+    --bs-btn-hover-border-color: #18181b;
+    --bs-btn-hover-color: #ffffff;
+}
+
+.alert {
+    background-color: #f4f4f5;
+    border-color: #d4d4d8;
+    color: #18181b;
 }
 
 .form-control,
 .form-select {
-    font-size: 0.875rem;
+    font-size: 0.85rem;
     border-color: var(--app-border);
-    border-radius: 0.5rem;
+    border-radius: 0.45rem;
 }
 
 .form-control:focus,
 .form-select:focus {
-    border-color: var(--app-primary);
-    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+    border-color: #18181b;
+    box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.12);
+}
+
+.form-check-input:checked {
+    background-color: #18181b;
+    border-color: #18181b;
+}
+
+.progress {
+    background-color: #e4e4e7;
+}
+
+.progress-bar {
+    background-color: #18181b !important;
 }
 
 .table {
     margin-bottom: 0;
-    font-size: 0.875rem;
+    font-size: 0.85rem;
 }
 
 .table thead th {
-    font-size: 0.72rem;
+    font-size: 0.7rem;
     font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.06em;
     color: var(--app-text-muted);
     border-bottom-color: var(--app-border);
     padding: 0.75rem 1rem;
@@ -362,4 +404,15 @@ body.app.sidebar-collapsed .app-content {
 .table tbody td {
     padding: 0.8rem 1rem;
     vertical-align: middle;
+}
+
+.dropdown-item.active,
+.dropdown-item:active {
+    background-color: #18181b;
+    color: #ffffff;
+}
+
+.toast {
+    --bs-toast-bg: #18181b;
+    --bs-toast-color: #ffffff;
 }

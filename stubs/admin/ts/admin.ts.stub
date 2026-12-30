@@ -1,15 +1,11 @@
-export function showAdminToast(
-    title: string,
-    message: string,
-    variant: 'primary' | 'success' | 'danger' | 'warning' | 'info' = 'primary',
-): void {
+export function showAdminToast(title: string, message: string): void {
     const container = document.getElementById('admin-toast-container');
     if (!container) {
         return;
     }
 
     const toastEl = document.createElement('div');
-    toastEl.className = `toast align-items-center text-bg-${variant} border-0`;
+    toastEl.className = 'toast align-items-center text-bg-dark border-0';
     toastEl.setAttribute('role', 'status');
     toastEl.setAttribute('aria-live', 'polite');
     toastEl.setAttribute('aria-atomic', 'true');

@@ -1,7 +1,7 @@
 # Mel Modular Installer
 
 A Laravel package for building **modular monolith** applications with
-Artisan commands, a clean light-themed Bootstrap 5.3 starter UI
+Artisan commands, a clean **monochrome** light Bootstrap 5.3 starter UI
 (**Montserrat** font, light sidebar, Laravel Breeze-style simplicity), a
 **TypeScript frontend**, and built-in **Auth + Users + RBAC** starter
 modules.
@@ -15,12 +15,16 @@ modules.
     `Policies`, `Providers`, `Requests`, `Resources`, `Routes`, and
     `Services` (no nested `app/`, `Http/`, or frontend `resources/`
     folders inside backend modules).
--   **Simple Light Bootstrap 5.3 Starter UI** in Laravel's default
+-   **Monochrome Light Bootstrap 5.3 Starter UI** in Laravel's default
     `resources/` directory (`resources/css/admin.css`,
     `resources/js/admin.ts`, `resources/views/admin/`, and reusable
-    `<x-admin.*>` Blade components): **Montserrat** typography, clean
-    light sidebar, white-labeled via `config('app.name')`, zero dark-mode
-    or template bloat.
+    `<x-admin.*>` Blade components): **Montserrat** typography, crisp
+    monochrome light sidebar, white-labeled via `config('app.name')`,
+    zero dark-mode or template bloat.
+-   **Auth-Protected Dashboard & Admin Pages**: `/dashboard`, `/users`,
+    `/rbac`, and `/admin/components` require authentication (`auth`
+    middleware -> redirects guests to `/login`), while `/login` and
+    `/register` use `guest` middleware.
 -   **TypeScript frontend API layer** under `resources/js/modules/`
     (`shared/http.ts`, `{slug}/types.ts`, `{slug}/api.ts`,
     `{slug}/index.ts`).

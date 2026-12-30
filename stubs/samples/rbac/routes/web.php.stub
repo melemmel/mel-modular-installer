@@ -3,7 +3,8 @@
 use Illuminate\Support\Facades\Route;
 use {{ namespace }}\Rbac\Controllers\Web\RbacPageController;
 
-Route::prefix('rbac')
+Route::middleware('auth')
+    ->prefix('rbac')
     ->name('rbac.')
     ->group(function () {
         Route::get('/', [RbacPageController::class, 'index'])->name('index');
