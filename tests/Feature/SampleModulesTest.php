@@ -18,7 +18,7 @@ class SampleModulesTest extends TestCase
             ->expectsOutputToContain('Unknown sample module');
     }
 
-    public function test_auth_users_rbac_and_white_labeled_admin_dashboard_end_to_end(): void
+    public function test_auth_users_rbac_and_simple_light_breeze_style_ui_end_to_end(): void
     {
         $this->artisan('mel:sample', ['--all' => true])
             ->assertSuccessful();
@@ -47,13 +47,6 @@ class SampleModulesTest extends TestCase
             $this->assertContains('Database', $dirs);
             $this->assertNotContains('database', $dirs);
         }
-
-        $this->assertFileExists(resource_path('css/admin.css'));
-        $this->assertFileExists(resource_path('js/admin.ts'));
-        $this->assertFileExists(resource_path('js/modules/shared/http.ts'));
-        $this->assertFileExists(resource_path('js/modules/auth/api.ts'));
-        $this->assertFileExists(resource_path('js/modules/rbac/api.ts'));
-        $this->assertFileExists(resource_path('js/modules/users/api.ts'));
 
         $this->artisan('mel:sample', ['preset' => 'users'])
             ->assertFailed()
@@ -89,37 +82,36 @@ class SampleModulesTest extends TestCase
         $this->assertSame(4, DB::table('roles')->count());
         $this->assertSame(8, DB::table('permissions')->count());
 
-        // 1. White-labeled CoolAdmin-style Dashboard & Pages (must use config('app.name') = 'Workspace', NOT 'Mel')
+        // 1. Simple Light Montserrat Breeze-style Pages (no dark mode, no Mel branding, no fake clutter)
         $this->get('/dashboard')
             ->assertOk()
             ->assertSee('Workspace')
-            ->assertSee('Active projects')
-            ->assertSee('Upcoming deadlines')
-            ->assertSee('Recent activity')
-            ->assertSee('Team availability')
+            ->assertSee('Montserrat')
+            ->assertSee("You're logged in!")
+            ->assertDontSee('Use dark mode')
             ->assertDontSee('Mel Bootstrap Admin');
 
         $this->get('/admin/components')
             ->assertOk()
-            ->assertSee('UI Components')
-            ->assertSee('Offcanvas')
-            ->assertDontSee('Mel Bootstrap Admin');
+            ->assertSee('Components')
+            ->assertSee('Open Modal')
+            ->assertDontSee('Use dark mode');
 
         $this->get('/login')
             ->assertOk()
-            ->assertSee('Sign in')
+            ->assertSee('Log in')
+            ->assertSee('Montserrat')
             ->assertSee('/api/v1/auth/login')
-            ->assertDontSee('Mel Bootstrap Admin');
+            ->assertDontSee('auth-dark-switch');
 
         $this->get('/register')
             ->assertOk()
-            ->assertSee('Create account')
-            ->assertSee('/api/v1/auth/register')
-            ->assertDontSee('Mel Bootstrap Admin');
+            ->assertSee('Register')
+            ->assertSee('/api/v1/auth/register');
 
         $this->get('/users')
             ->assertOk()
-            ->assertSee('Users Directory')
+            ->assertSee('Users List')
             ->assertSee('/api/v1/users');
 
         $this->get('/rbac')

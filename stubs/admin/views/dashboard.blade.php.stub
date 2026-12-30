@@ -1,444 +1,50 @@
-<x-admin.layout title="Projects" active="dashboard">
-    {{-- Section 1: Page Header Toolbar --}}
+<x-admin.layout title="Dashboard" active="dashboard">
     <div class="page-header">
         <div>
-            <h1>Projects</h1>
-            <p class="subtitle">Active work, upcoming deadlines, and team availability.</p>
-        </div>
-
-        <div class="page-header__actions">
-            <div class="dropdown">
-                <button type="button" class="date-chip" data-bs-toggle="dropdown" aria-expanded="false">
-                    <i class="bi bi-people"></i>
-                    <span id="selected-team-label">All teams</span>
-                    <i class="bi bi-chevron-down" style="font-size:11px;color:var(--m-text-faint);"></i>
-                </button>
-                <ul class="dropdown-menu dropdown-menu-end p-1">
-                    <li><button type="button" class="dropdown-item" data-team-filter="All teams">All teams</button></li>
-                    <li><button type="button" class="dropdown-item" data-team-filter="Design">Design</button></li>
-                    <li><button type="button" class="dropdown-item" data-team-filter="Engineering">Engineering</button></li>
-                    <li><button type="button" class="dropdown-item" data-team-filter="Marketing">Marketing</button></li>
-                </ul>
-            </div>
-
-            <button type="button" class="m-btn" id="dashboard-refresh-btn">
-                <i class="bi bi-arrow-clockwise"></i>
-                <span>Refresh</span>
-            </button>
-
-            <button type="button" class="m-btn m-btn--primary" data-bs-toggle="modal" data-bs-target="#newProjectModal">
-                <i class="bi bi-plus-lg"></i>
-                <span>New project</span>
-            </button>
+            <h1>Dashboard</h1>
+            <p class="subtitle">Welcome back to {{ config('app.name', 'Laravel') }}.</p>
         </div>
     </div>
 
-    {{-- Section 2: 4-Column KPI Stat Strip --}}
-    <div class="row row-tight mb-3">
-        <div class="col-12 col-sm-6 col-xl-3">
-            <x-admin.stat-card
-                label="Active projects"
-                value="12"
-                value-id="kpi-projects"
-                delta="2"
-                delta-type="up"
-                comparison="since last week"
-                icon="bi-folder-fill"
-                color="c1"
-            />
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-md-4">
+            <x-admin.stat-card label="Users" value="0" value-id="stat-users" />
         </div>
-        <div class="col-12 col-sm-6 col-xl-3">
-            <x-admin.stat-card
-                label="Team members"
-                value="—"
-                value-id="kpi-users"
-                delta="12%"
-                delta-type="up"
-                comparison="vs last month"
-                icon="bi-check-circle-fill"
-                color="c2"
-            />
+        <div class="col-12 col-md-4">
+            <x-admin.stat-card label="Roles" value="0" value-id="stat-roles" />
         </div>
-        <div class="col-12 col-sm-6 col-xl-3">
-            <x-admin.stat-card
-                label="Active roles"
-                value="—"
-                value-id="kpi-roles"
-                delta="5pp"
-                delta-type="up"
-                comparison="RBAC configured"
-                icon="bi-shield-check"
-                color="c3"
-            />
-        </div>
-        <div class="col-12 col-sm-6 col-xl-3">
-            <x-admin.stat-card
-                label="Permissions"
-                value="—"
-                value-id="kpi-permissions"
-                delta="4%"
-                delta-type="down"
-                comparison="vs last week"
-                icon="bi-clock-fill"
-                color="c4"
-            />
+        <div class="col-12 col-md-4">
+            <x-admin.stat-card label="Permissions" value="0" value-id="stat-permissions" />
         </div>
     </div>
 
-    {{-- Section 3: Primary 8/4 Split — Active Projects + Upcoming Deadlines --}}
-    <div class="row row-tight mb-3">
-        <div class="col-12 col-lg-8">
-            <x-admin.card title="Active projects" subtitle="Currently in progress, by completion.">
-                <x-slot:actions>
-                    <a href="/users" class="m-btn m-btn--sm">View all</a>
-                </x-slot:actions>
-
-                <ul class="project-list" id="active-projects-list">
-                    <li class="project-list__item" data-team="Design">
-                        <div class="project-list__head">
-                            <div>
-                                <div class="project-list__name">Workspace dashboard redesign</div>
-                                <div class="project-list__meta">
-                                    <span>Due May 18</span><span>&middot;</span><span>12 tasks</span><span>&middot;</span>
-                                    <span class="status-pill status-pill--success">on track</span>
-                                </div>
-                            </div>
-                            <div class="avatar-stack">
-                                <span class="avatar-circle avatar-sm">JD</span>
-                                <span class="avatar-circle avatar-sm" style="background:#11998e;">DM</span>
-                                <span class="avatar-circle avatar-sm" style="background:#f97316;">MM</span>
-                            </div>
-                        </div>
-                        <div class="project-progress"><div class="project-progress__bar" style="width:75%;"></div></div>
-                    </li>
-
-                    <li class="project-list__item" data-team="Marketing">
-                        <div class="project-list__head">
-                            <div>
-                                <div class="project-list__name">Q2 marketing campaign</div>
-                                <div class="project-list__meta">
-                                    <span>Due May 24</span><span>&middot;</span><span>8 tasks</span><span>&middot;</span>
-                                    <span class="status-pill status-pill--success">on track</span>
-                                </div>
-                            </div>
-                            <div class="avatar-stack">
-                                <span class="avatar-circle avatar-sm" style="background:#7c3aed;">CH</span>
-                                <span class="avatar-circle avatar-sm" style="background:#0d9488;">EC</span>
-                            </div>
-                        </div>
-                        <div class="project-progress"><div class="project-progress__bar" style="width:62%;background:var(--m-success);"></div></div>
-                    </li>
-
-                    <li class="project-list__item" data-team="Engineering">
-                        <div class="project-list__head">
-                            <div>
-                                <div class="project-list__name">Mobile app v3 release</div>
-                                <div class="project-list__meta">
-                                    <span>Due Jun 02</span><span>&middot;</span><span>24 tasks</span><span>&middot;</span>
-                                    <span class="status-pill status-pill--info">in review</span>
-                                </div>
-                            </div>
-                            <div class="avatar-stack">
-                                <span class="avatar-circle avatar-sm">JD</span>
-                                <span class="avatar-circle avatar-sm" style="background:#e11d48;">RT</span>
-                                <span class="avatar-circle avatar-sm" style="background:#11998e;">DM</span>
-                                <span class="avatar-circle avatar-sm" style="background:#334155;">EC</span>
-                            </div>
-                        </div>
-                        <div class="project-progress"><div class="project-progress__bar" style="width:50%;"></div></div>
-                    </li>
-
-                    <li class="project-list__item" data-team="Engineering">
-                        <div class="project-list__head">
-                            <div>
-                                <div class="project-list__name">API v2 documentation</div>
-                                <div class="project-list__meta">
-                                    <span>Due May 20</span><span>&middot;</span><span>6 tasks</span><span>&middot;</span>
-                                    <span class="status-pill status-pill--success">on track</span>
-                                </div>
-                            </div>
-                            <div class="avatar-stack">
-                                <span class="avatar-circle avatar-sm" style="background:#e11d48;">RT</span>
-                            </div>
-                        </div>
-                        <div class="project-progress"><div class="project-progress__bar" style="width:85%;background:var(--m-success);"></div></div>
-                    </li>
-
-                    <li class="project-list__item" data-team="Design">
-                        <div class="project-list__head">
-                            <div>
-                                <div class="project-list__name">Customer onboarding flow</div>
-                                <div class="project-list__meta">
-                                    <span>Due May 28</span><span>&middot;</span><span>14 tasks</span><span>&middot;</span>
-                                    <span class="status-pill status-pill--danger">at risk</span>
-                                </div>
-                            </div>
-                            <div class="avatar-stack">
-                                <span class="avatar-circle avatar-sm" style="background:#f97316;">MM</span>
-                                <span class="avatar-circle avatar-sm" style="background:#7c3aed;">CH</span>
-                            </div>
-                        </div>
-                        <div class="project-progress"><div class="project-progress__bar" style="width:31%;background:var(--m-warning);"></div></div>
-                    </li>
-
-                    <li class="project-list__item" data-team="Marketing">
-                        <div class="project-list__head">
-                            <div>
-                                <div class="project-list__name">Pricing page A/B test</div>
-                                <div class="project-list__meta">
-                                    <span>Due Jun 10</span><span>&middot;</span><span>4 tasks</span><span>&middot;</span>
-                                    <span class="status-pill status-pill--muted">planning</span>
-                                </div>
-                            </div>
-                            <div class="avatar-stack">
-                                <span class="avatar-circle avatar-sm" style="background:#0d9488;">EC</span>
-                                <span class="avatar-circle avatar-sm">JD</span>
-                            </div>
-                        </div>
-                        <div class="project-progress"><div class="project-progress__bar" style="width:18%;"></div></div>
-                    </li>
-                </ul>
-            </x-admin.card>
+    <x-admin.card title="You're logged in!" subtitle="Simple starter overview connected to your modular APIs.">
+        <p class="small text-muted mb-3">
+            Use the sidebar to manage users, roles, and permissions, or inspect the reusable Bootstrap components.
+        </p>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="/users" class="btn btn-primary btn-sm">Manage Users</a>
+            <a href="/rbac" class="btn btn-outline-secondary btn-sm">Roles &amp; Permissions</a>
+            <a href="/admin/components" class="btn btn-outline-secondary btn-sm">Components</a>
         </div>
-
-        <div class="col-12 col-lg-4">
-            <x-admin.card title="Upcoming deadlines" subtitle="Next two weeks.">
-                <ul class="deadline-list">
-                    <li class="deadline-list__item">
-                        <div class="deadline-list__date"><span class="deadline-list__day">16</span><span class="deadline-list__month">MAY</span></div>
-                        <div>
-                            <div class="deadline-list__title">Design review with stakeholders</div>
-                            <div class="deadline-list__sub">Workspace dashboard redesign</div>
-                        </div>
-                    </li>
-                    <li class="deadline-list__item">
-                        <div class="deadline-list__date"><span class="deadline-list__day">18</span><span class="deadline-list__month">MAY</span></div>
-                        <div>
-                            <div class="deadline-list__title">Hand-off final designs</div>
-                            <div class="deadline-list__sub">Workspace dashboard redesign</div>
-                        </div>
-                    </li>
-                    <li class="deadline-list__item">
-                        <div class="deadline-list__date"><span class="deadline-list__day">20</span><span class="deadline-list__month">MAY</span></div>
-                        <div>
-                            <div class="deadline-list__title">Publish API v2 docs</div>
-                            <div class="deadline-list__sub">API v2 documentation</div>
-                        </div>
-                    </li>
-                    <li class="deadline-list__item">
-                        <div class="deadline-list__date"><span class="deadline-list__day">24</span><span class="deadline-list__month">MAY</span></div>
-                        <div>
-                            <div class="deadline-list__title">Campaign launch</div>
-                            <div class="deadline-list__sub">Q2 marketing campaign</div>
-                        </div>
-                    </li>
-                    <li class="deadline-list__item">
-                        <div class="deadline-list__date"><span class="deadline-list__day">28</span><span class="deadline-list__month">MAY</span></div>
-                        <div>
-                            <div class="deadline-list__title">Onboarding flow QA</div>
-                            <div class="deadline-list__sub">Customer onboarding flow</div>
-                        </div>
-                    </li>
-                    <li class="deadline-list__item">
-                        <div class="deadline-list__date"><span class="deadline-list__day">02</span><span class="deadline-list__month">JUN</span></div>
-                        <div>
-                            <div class="deadline-list__title">Mobile app v3 ship</div>
-                            <div class="deadline-list__sub">Mobile app v3 release</div>
-                        </div>
-                    </li>
-                </ul>
-            </x-admin.card>
-        </div>
-    </div>
-
-    {{-- Section 4: Secondary 8/4 Split — Recent Activity + Team Availability --}}
-    <div class="row row-tight">
-        <div class="col-12 col-lg-8">
-            <x-admin.card title="Recent activity" subtitle="Latest team updates.">
-                <x-slot:actions>
-                    <a href="/rbac" class="m-btn m-btn--sm">View all</a>
-                </x-slot:actions>
-
-                <ul class="activity-list">
-                    <li class="activity-list__item">
-                        <span class="avatar-circle">JD</span>
-                        <div>
-                            <p class="activity-list__text"><strong>John Doe</strong> moved 3 tasks to "In review" on <strong>Mobile app v3 release</strong>.</p>
-                            <div class="activity-list__time">12 minutes ago</div>
-                        </div>
-                    </li>
-                    <li class="activity-list__item">
-                        <span class="avatar-circle" style="background:#11998e;">DM</span>
-                        <div>
-                            <p class="activity-list__text"><strong>Diane Myers</strong> shipped <strong>"Auth flow refactor"</strong>.</p>
-                            <div class="activity-list__time">1 hour ago</div>
-                        </div>
-                    </li>
-                    <li class="activity-list__item">
-                        <span class="avatar-circle" style="background:#f97316;">MM</span>
-                        <div>
-                            <p class="activity-list__text"><strong>Michelle Moreno</strong> commented on <strong>"Pricing page A/B test"</strong>.</p>
-                            <div class="activity-list__time">3 hours ago</div>
-                        </div>
-                    </li>
-                    <li class="activity-list__item">
-                        <span class="avatar-circle" style="background:#7c3aed;">CH</span>
-                        <div>
-                            <p class="activity-list__text"><strong>Cynthia Harvey</strong> created <strong>"Customer onboarding flow"</strong>.</p>
-                            <div class="activity-list__time">Yesterday</div>
-                        </div>
-                    </li>
-                    <li class="activity-list__item">
-                        <span class="avatar-circle" style="background:#0d9488;">EC</span>
-                        <div>
-                            <p class="activity-list__text"><strong>Emma Carter</strong> assigned 5 tasks to <strong>Robert Taylor</strong>.</p>
-                            <div class="activity-list__time">Yesterday</div>
-                        </div>
-                    </li>
-                    <li class="activity-list__item">
-                        <span class="avatar-circle" style="background:#e11d48;">RT</span>
-                        <div>
-                            <p class="activity-list__text"><strong>Robert Taylor</strong> resolved 2 issues on <strong>API v2 documentation</strong>.</p>
-                            <div class="activity-list__time">2 days ago</div>
-                        </div>
-                    </li>
-                </ul>
-            </x-admin.card>
-        </div>
-
-        <div class="col-12 col-lg-4">
-            <x-admin.card title="Team availability" subtitle="Right now.">
-                <ul class="team-list" id="team-availability-list">
-                    <li class="team-list__item">
-                        <div class="team-avatar-wrap"><span class="avatar-circle">JD</span><span class="presence-dot presence-dot--online"></span></div>
-                        <div><div class="team-list__name">John Doe</div><div class="team-list__role">Engineering lead</div></div>
-                        <span class="team-list__badge">Available</span>
-                    </li>
-                    <li class="team-list__item">
-                        <div class="team-avatar-wrap"><span class="avatar-circle" style="background:#11998e;">DM</span><span class="presence-dot presence-dot--busy"></span></div>
-                        <div><div class="team-list__name">Diane Myers</div><div class="team-list__role">Senior engineer</div></div>
-                        <span class="team-list__badge">In Meeting</span>
-                    </li>
-                    <li class="team-list__item">
-                        <div class="team-avatar-wrap"><span class="avatar-circle" style="background:#f97316;">MM</span><span class="presence-dot presence-dot--online"></span></div>
-                        <div><div class="team-list__name">Michelle Moreno</div><div class="team-list__role">Product designer</div></div>
-                        <span class="team-list__badge">Available</span>
-                    </li>
-                    <li class="team-list__item">
-                        <div class="team-avatar-wrap"><span class="avatar-circle" style="background:#7c3aed;">CH</span><span class="presence-dot presence-dot--away"></span></div>
-                        <div><div class="team-list__name">Cynthia Harvey</div><div class="team-list__role">Product manager</div></div>
-                        <span class="team-list__badge">Away</span>
-                    </li>
-                    <li class="team-list__item">
-                        <div class="team-avatar-wrap"><span class="avatar-circle" style="background:#0d9488;">EC</span><span class="presence-dot presence-dot--online"></span></div>
-                        <div><div class="team-list__name">Emma Carter</div><div class="team-list__role">Engineering manager</div></div>
-                        <span class="team-list__badge">Available</span>
-                    </li>
-                    <li class="team-list__item">
-                        <div class="team-avatar-wrap"><span class="avatar-circle" style="background:#e11d48;">RT</span><span class="presence-dot presence-dot--offline"></span></div>
-                        <div><div class="team-list__name">Robert Taylor</div><div class="team-list__role">Engineer</div></div>
-                        <span class="team-list__badge">Off Today</span>
-                    </li>
-                </ul>
-            </x-admin.card>
-        </div>
-    </div>
-
-    <x-admin.modal id="newProjectModal" title="New project">
-        <form id="new-project-form">
-            <x-admin.input name="project_name" label="Project name" placeholder="Q3 Platform Upgrade" required />
-            <x-admin.select name="project_team" label="Team" :options="['Engineering' => 'Engineering', 'Design' => 'Design', 'Marketing' => 'Marketing']" selected="Engineering" />
-            <x-admin.input name="project_due" label="Due date" placeholder="Jun 15" value="Jun 15" />
-            <div class="d-flex justify-content-end gap-2">
-                <button type="button" class="m-btn" data-bs-dismiss="modal">Cancel</button>
-                <button type="submit" class="m-btn m-btn--primary">Create project</button>
-            </div>
-        </form>
-    </x-admin.modal>
+    </x-admin.card>
 
     @push('scripts')
     <script>
-        (() => {
+        (async () => {
             const headers = { Accept: 'application/json' };
-            const palette = ['#4272d7', '#11998e', '#f97316', '#7c3aed', '#0d9488', '#e11d48'];
-
-            async function loadLiveMetrics() {
-                try {
-                    const [usersRes, rolesRes, permsRes] = await Promise.all([
-                        fetch('{{ $apiPrefix }}/users?per_page=6', { headers }).then((r) => r.json()),
-                        fetch('{{ $apiPrefix }}/rbac/roles?per_page=50', { headers }).then((r) => r.json()),
-                        fetch('{{ $apiPrefix }}/rbac/permissions?per_page=50', { headers }).then((r) => r.json()),
-                    ]);
-
-                    document.getElementById('kpi-users').textContent = usersRes.meta?.total ?? (usersRes.data?.length || 0);
-                    document.getElementById('kpi-roles').textContent = rolesRes.meta?.total ?? (rolesRes.data?.length || 0);
-                    document.getElementById('kpi-permissions').textContent = permsRes.meta?.total ?? (permsRes.data?.length || 0);
-
-                    if (Array.isArray(usersRes.data) && usersRes.data.length > 0) {
-                        const teamList = document.getElementById('team-availability-list');
-                        teamList.innerHTML = usersRes.data.map((u, idx) => {
-                            const initials = u.name.split(' ').filter(Boolean).slice(0, 2).map((s) => s[0].toUpperCase()).join('') || 'U';
-                            const roleName = u.roles?.[0]?.name || u.email;
-                            const online = u.status === 'active';
-                            return `<li class="team-list__item">
-                                <div class="team-avatar-wrap">
-                                    <span class="avatar-circle" style="background:${palette[idx % palette.length]};">${initials}</span>
-                                    <span class="presence-dot ${online ? 'presence-dot--online' : 'presence-dot--offline'}"></span>
-                                </div>
-                                <div>
-                                    <div class="team-list__name">${u.name}</div>
-                                    <div class="team-list__role">${roleName}</div>
-                                </div>
-                                <span class="team-list__badge">${online ? 'Available' : 'Inactive'}</span>
-                            </li>`;
-                        }).join('');
-                    }
-                } catch (_) {
-                    // Keep placeholder metrics if migrations have not been run yet.
-                }
+            try {
+                const [users, roles, perms] = await Promise.all([
+                    fetch('{{ $apiPrefix }}/users?per_page=1', { headers }).then((r) => r.json()),
+                    fetch('{{ $apiPrefix }}/rbac/roles?per_page=1', { headers }).then((r) => r.json()),
+                    fetch('{{ $apiPrefix }}/rbac/permissions?per_page=1', { headers }).then((r) => r.json()),
+                ]);
+                document.getElementById('stat-users').textContent = users.meta?.total ?? (users.data?.length || 0);
+                document.getElementById('stat-roles').textContent = roles.meta?.total ?? (roles.data?.length || 0);
+                document.getElementById('stat-permissions').textContent = perms.meta?.total ?? (perms.data?.length || 0);
+            } catch (_) {
+                // Keep zero defaults until migrations run.
             }
-
-            document.querySelectorAll('[data-team-filter]').forEach((btn) => {
-                btn.addEventListener('click', () => {
-                    const team = btn.dataset.teamFilter;
-                    document.getElementById('selected-team-label').textContent = team;
-                    document.querySelectorAll('#active-projects-list .project-list__item').forEach((item) => {
-                        item.style.display = (team === 'All teams' || item.dataset.team === team) ? '' : 'none';
-                    });
-                });
-            });
-
-            document.getElementById('dashboard-refresh-btn')?.addEventListener('click', () => {
-                loadLiveMetrics();
-                window.adminToast('Dashboard', 'Metrics refreshed.', 'primary');
-            });
-
-            document.getElementById('new-project-form')?.addEventListener('submit', (e) => {
-                e.preventDefault();
-                const data = new FormData(e.target);
-                const name = String(data.get('project_name') || '').trim();
-                const team = String(data.get('project_team') || 'Engineering');
-                const due = String(data.get('project_due') || 'Jun 15');
-                if (!name) return;
-
-                const li = document.createElement('li');
-                li.className = 'project-list__item';
-                li.dataset.team = team;
-                li.innerHTML = `<div class="project-list__head">
-                    <div>
-                        <div class="project-list__name">${name}</div>
-                        <div class="project-list__meta"><span>Due ${due}</span><span>&middot;</span><span>0 tasks</span><span>&middot;</span><span class="status-pill status-pill--muted">planning</span></div>
-                    </div>
-                    <div class="avatar-stack"><span class="avatar-circle avatar-sm">${team[0]}</span></div>
-                </div>
-                <div class="project-progress"><div class="project-progress__bar" style="width:10%;"></div></div>`;
-                document.getElementById('active-projects-list')?.prepend(li);
-                bootstrap.Modal.getInstance(document.getElementById('newProjectModal'))?.hide();
-                e.target.reset();
-                window.adminToast('Projects', `"${name}" added to active projects.`, 'success');
-            });
-
-            loadLiveMetrics();
         })();
     </script>
     @endpush

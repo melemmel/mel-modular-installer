@@ -1,18 +1,16 @@
-<x-admin.auth-layout title="Create account" subtitle="Get started with a new workspace account.">
+<x-admin.auth-layout title="Register" subtitle="Create a new account.">
     <div id="register-alert" class="d-none"></div>
 
     <form id="admin-register-form">
-        <x-admin.input name="name" label="Full name" placeholder="Jane Doe" required />
-        <x-admin.input name="email" type="email" label="Email address" placeholder="jane@example.com" required />
-        <x-admin.input name="password" type="password" label="Password" placeholder="Minimum 8 characters" required />
-        <x-admin.input name="password_confirmation" type="password" label="Confirm password" placeholder="Re-enter password" required />
+        <x-admin.input name="name" label="Name" required />
+        <x-admin.input name="email" type="email" label="Email" required />
+        <x-admin.input name="password" type="password" label="Password" required />
+        <x-admin.input name="password_confirmation" type="password" label="Confirm Password" required />
 
-        <button type="submit" class="m-btn m-btn--primary w-100 justify-content-center mb-3" style="height:40px;">
-            Create account
-        </button>
+        <button type="submit" class="btn btn-primary w-100 mb-3">Register</button>
 
-        <p class="text-center small mb-0" style="color:var(--m-text-muted);">
-            Already have an account? <a href="/login" class="text-decoration-none">Sign in</a>
+        <p class="text-center small text-muted mb-0">
+            Already registered? <a href="/login" class="text-decoration-none">Log in</a>
         </p>
     </form>
 

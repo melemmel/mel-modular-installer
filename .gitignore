@@ -4,5 +4,7 @@
 /.phpunit.result.cache
 /.idea/
 /.vscode/
+/.agents/
+/skills-lock.json
 .DS_Store
 Thumbs.db

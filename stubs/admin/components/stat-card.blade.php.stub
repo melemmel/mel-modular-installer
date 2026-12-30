@@ -1,31 +1,9 @@
 @props([
     'label' => 'Metric',
     'value' => '0',
-    'delta' => null,
-    'deltaType' => 'up',
-    'comparison' => null,
-    'icon' => 'bi-folder',
-    'color' => 'c1',
     'valueId' => null,
 ])
 <div {{ $attributes->merge(['class' => 'stat-card']) }}>
-    <div class="stat-card__top">
-        <span class="stat-card__label">{{ $label }}</span>
-        <span class="stat-card__icon stat-card__icon--{{ $color }}">
-            <i class="bi {{ $icon }}"></i>
-        </span>
-    </div>
+    <div class="stat-card__label">{{ $label }}</div>
     <div class="stat-card__value" @if ($valueId) id="{{ $valueId }}" @endif>{{ $value }}</div>
-    @if ($delta || $comparison)
-        <div class="stat-card__meta">
-            @if ($delta)
-                <span class="{{ $deltaType === 'down' ? 'delta-down' : 'delta-up' }}">
-                    {{ $deltaType === 'down' ? '↓' : '↑' }} {{ $delta }}
-                </span>
-            @endif
-            @if ($comparison)
-                <span>{{ $comparison }}</span>
-            @endif
-        </div>
-    @endif
 </div>

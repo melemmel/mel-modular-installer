@@ -2,60 +2,56 @@
     <div class="page-header">
         <div>
             <h1>Roles &amp; Permissions</h1>
-            <p class="subtitle">Configure role-based access control, permissions, and middleware policies.</p>
+            <p class="subtitle">Manage access control roles and permissions.</p>
         </div>
-        <div class="page-header__actions">
-            <button type="button" class="m-btn" data-bs-toggle="modal" data-bs-target="#createPermissionModal">
-                <i class="bi bi-key"></i> Add permission
-            </button>
-            <button type="button" class="m-btn m-btn--primary" data-bs-toggle="modal" data-bs-target="#createRoleModal">
-                <i class="bi bi-plus-lg"></i> Add role
-            </button>
+        <div class="d-flex gap-2">
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#createPermissionModal">Add Permission</button>
+            <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#createRoleModal">Add Role</button>
         </div>
     </div>
 
-    <div class="row row-tight">
+    <div class="row g-3">
         <div class="col-12 col-lg-7">
-            <x-admin.card title="Roles" subtitle="API: {{ $rolesEndpoint }}" :flush="true">
-                <x-admin.table :headers="['Role', 'Slug', 'Permissions', '']">
+            <x-admin.card title="Roles" :flush="true">
+                <x-admin.table :headers="['Name', 'Slug', 'Permissions', '']">
                     <tbody id="roles-table-body">
-                        <tr><td colspan="4" class="text-center py-4" style="color:var(--m-text-faint);"><x-admin.spinner size="sm" /> Loading roles...</td></tr>
+                        <tr><td colspan="4" class="text-center text-muted py-4">Loading...</td></tr>
                     </tbody>
                 </x-admin.table>
             </x-admin.card>
         </div>
 
         <div class="col-12 col-lg-5">
-            <x-admin.card title="Permissions" subtitle="API: {{ $permissionsEndpoint }}" :flush="true">
-                <x-admin.table :headers="['Permission', 'Slug', 'Group', '']">
+            <x-admin.card title="Permissions" :flush="true">
+                <x-admin.table :headers="['Name', 'Slug', '']">
                     <tbody id="permissions-table-body">
-                        <tr><td colspan="4" class="text-center py-4" style="color:var(--m-text-faint);"><x-admin.spinner size="sm" /> Loading permissions...</td></tr>
+                        <tr><td colspan="3" class="text-center text-muted py-4">Loading...</td></tr>
                     </tbody>
                 </x-admin.table>
             </x-admin.card>
         </div>
     </div>
 
-    <x-admin.modal id="createRoleModal" title="Add role">
+    <x-admin.modal id="createRoleModal" title="Add Role">
         <form id="create-role-form">
-            <x-admin.input name="name" label="Role name" placeholder="Moderator" required />
-            <x-admin.input name="slug" label="Slug (optional)" placeholder="moderator" />
-            <x-admin.input name="description" label="Description" placeholder="Can moderate content" />
+            <x-admin.input name="name" label="Name" required />
+            <x-admin.input name="slug" label="Slug (optional)" />
+            <x-admin.input name="description" label="Description" />
             <div class="d-flex justify-content-end gap-2">
-                <button type="button" class="m-btn" data-bs-dismiss="modal">Cancel</button>
-                <button type="submit" class="m-btn m-btn--primary">Create role</button>
+                <button type="button" class="btn btn-light border btn-sm" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-primary btn-sm">Create</button>
             </div>
         </form>
     </x-admin.modal>
 
-    <x-admin.modal id="createPermissionModal" title="Add permission">
+    <x-admin.modal id="createPermissionModal" title="Add Permission">
         <form id="create-permission-form">
-            <x-admin.input name="name" label="Permission name" placeholder="Export Reports" required />
-            <x-admin.input name="slug" label="Slug" placeholder="reports.export" />
-            <x-admin.input name="group" label="Group" placeholder="reports" />
+            <x-admin.input name="name" label="Name" required />
+            <x-admin.input name="slug" label="Slug" />
+            <x-admin.input name="group" label="Group" />
             <div class="d-flex justify-content-end gap-2">
-                <button type="button" class="m-btn" data-bs-dismiss="modal">Cancel</button>
-                <button type="submit" class="m-btn m-btn--primary">Create permission</button>
+                <button type="button" class="btn btn-light border btn-sm" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-primary btn-sm">Create</button>
             </div>
         </form>
     </x-admin.modal>
@@ -74,21 +70,20 @@
                 ]);
 
                 document.getElementById('roles-table-body').innerHTML = (rolesRes.data || []).map((r) => {
-                    const perms = (r.permissions || []).map((p) => `<span class="status-pill status-pill--info me-1">${p.slug}</span>`).join('') || '<span style="color:var(--m-text-faint);">None</span>';
+                    const perms = (r.permissions || []).map((p) => `<span class="badge bg-primary-subtle text-primary-emphasis rounded-pill me-1">${p.slug}</span>`).join('') || '—';
                     return `<tr>
                         <td class="fw-medium">${r.name}</td>
                         <td><code>${r.slug}</code></td>
                         <td>${perms}</td>
-                        <td class="text-end"><button class="btn btn-outline-danger btn-sm" data-delete-role="${r.id}"><i class="bi bi-trash"></i></button></td>
+                        <td class="text-end"><button class="btn btn-outline-danger btn-sm" data-delete-role="${r.id}">Delete</button></td>
                     </tr>`;
-                }).join('') || '<tr><td colspan="4" class="text-center py-4" style="color:var(--m-text-faint);">No roles found.</td></tr>';
+                }).join('') || '<tr><td colspan="4" class="text-center text-muted py-4">No roles found.</td></tr>';
 
                 document.getElementById('permissions-table-body').innerHTML = (permsRes.data || []).map((p) => `<tr>
                     <td class="fw-medium">${p.name}</td>
                     <td><code>${p.slug}</code></td>
-                    <td><span class="status-pill status-pill--muted">${p.group || 'general'}</span></td>
-                    <td class="text-end"><button class="btn btn-outline-danger btn-sm" data-delete-perm="${p.id}"><i class="bi bi-trash"></i></button></td>
-                </tr>`).join('') || '<tr><td colspan="4" class="text-center py-4" style="color:var(--m-text-faint);">No permissions found.</td></tr>';
+                    <td class="text-end"><button class="btn btn-outline-danger btn-sm" data-delete-perm="${p.id}">Delete</button></td>
+                </tr>`).join('') || '<tr><td colspan="3" class="text-center text-muted py-4">No permissions found.</td></tr>';
             }
 
             document.getElementById('create-role-form').addEventListener('submit', async (e) => {

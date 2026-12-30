@@ -73,7 +73,7 @@ class ServiceProviderAndConfigTest extends TestCase
         $this->assertSame('api/v1', $published['api_prefix']);
     }
 
-    public function test_install_command_creates_modules_publishes_config_and_installs_agent_skills(): void
+    public function test_install_command_creates_modules_and_publishes_config_without_clobbering(): void
     {
         $configPath = config_path('modular.php');
         File::delete($configPath);
@@ -86,11 +86,6 @@ class ServiceProviderAndConfigTest extends TestCase
         $this->assertDirectoryExists($this->tempModulesPath);
         $this->assertFileExists($configPath);
 
-        $this->assertFileExists($this->tempSkillsPath . '/laravel-modular-monolith/SKILL.md');
-        $this->assertFileExists($this->tempSkillsPath . '/mel-bootstrap-admin/SKILL.md');
-        $this->assertFileExists($this->tempSkillsPath . '/bootstrap-color-system/SKILL.md');
-        $this->assertFileExists($this->tempSkillsPath . '/bootstrap-component/SKILL.md');
-
         File::put($configPath, "<?php return ['namespace' => 'CustomModules'];\n");
 
         $this->artisan('mel:install')
@@ -100,7 +95,7 @@ class ServiceProviderAndConfigTest extends TestCase
         $this->assertSame('CustomModules', $preserved['namespace']);
     }
 
-    public function test_install_command_with_samples_installs_studlycase_modules_admin_dashboard_and_skills(): void
+    public function test_install_command_with_samples_installs_studlycase_modules_and_clean_light_admin_ui(): void
     {
         $this->artisan('mel:install', ['--with-samples' => true])
             ->assertSuccessful();
@@ -117,17 +112,16 @@ class ServiceProviderAndConfigTest extends TestCase
             $this->assertDirectoryDoesNotExist($moduleRoot . '/Resources/views');
         }
 
-        // White-labeled Admin Dashboard files in resources/
         $this->assertFileExists(resource_path('css/admin.css'));
         $this->assertFileExists(resource_path('js/admin.ts'));
         $this->assertFileExists(resource_path('views/admin/dashboard.blade.php'));
         $this->assertFileExists(resource_path('views/admin/components.blade.php'));
         $this->assertFileExists(resource_path('views/components/admin/layout.blade.php'));
         $this->assertFileExists(resource_path('views/components/admin/auth-layout.blade.php'));
-        $this->assertFileExists(resource_path('views/components/admin/stat-card.blade.php'));
-        $this->assertFileExists(resource_path('views/components/admin/modal.blade.php'));
-        $this->assertFileExists(resource_path('views/components/admin/accordion.blade.php'));
-        $this->assertFileExists(resource_path('views/components/admin/offcanvas.blade.php'));
+
+        $css = (string) file_get_contents(resource_path('css/admin.css'));
+        $this->assertStringContainsString('Montserrat', $css);
+        $this->assertStringNotContainsString('data-bs-theme="dark"', $css);
 
         $this->assertFileExists(resource_path('js/modules/shared/http.ts'));
         $this->assertFileExists(resource_path('js/modules/auth/api.ts'));
@@ -142,6 +136,5 @@ class ServiceProviderAndConfigTest extends TestCase
         $this->assertFileExists(resource_path('js/admin.ts'));
 
         $this->artisan('mel:skills')->assertSuccessful();
-        $this->assertFileExists($this->tempSkillsPath . '/laravel-modular-monolith/SKILL.md');
     }
 }

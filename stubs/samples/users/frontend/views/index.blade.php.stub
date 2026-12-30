@@ -2,45 +2,34 @@
     <div class="page-header">
         <div>
             <h1>Users</h1>
-            <p class="subtitle">Manage workspace accounts, status, and assigned roles.</p>
+            <p class="subtitle">Manage user accounts.</p>
         </div>
-        <div class="page-header__actions">
-            <button type="button" class="m-btn m-btn--primary" data-bs-toggle="modal" data-bs-target="#createUserModal">
-                <i class="bi bi-plus-lg"></i> Add user
-            </button>
-        </div>
+        <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#createUserModal">
+            Add User
+        </button>
     </div>
 
-    <x-admin.card title="Users Directory" subtitle="REST API: {{ $apiEndpoint }}" :flush="true">
+    <x-admin.card title="Users List" :flush="true">
         <x-slot:actions>
-            <input type="search" id="users-search" class="form-control form-control-sm" placeholder="Search name or email..." style="width: 220px;">
-            <select id="users-status-filter" class="form-select form-select-sm" style="width: 130px;">
-                <option value="">All status</option>
-                <option value="active">Active</option>
-                <option value="inactive">Inactive</option>
-            </select>
+            <input type="search" id="users-search" class="form-control form-control-sm" placeholder="Search..." style="width: 200px;">
         </x-slot:actions>
 
-        <x-admin.table :headers="['ID', 'Name', 'Email', 'Status', 'Roles', 'Actions']">
+        <x-admin.table :headers="['Name', 'Email', 'Status', 'Roles', '']">
             <tbody id="users-table-body">
-                <tr>
-                    <td colspan="6" class="text-center py-4" style="color:var(--m-text-faint);">
-                        <x-admin.spinner size="sm" /> Loading users...
-                    </td>
-                </tr>
+                <tr><td colspan="5" class="text-center text-muted py-4">Loading...</td></tr>
             </tbody>
         </x-admin.table>
     </x-admin.card>
 
-    <x-admin.modal id="createUserModal" title="Add user">
+    <x-admin.modal id="createUserModal" title="Add User">
         <form id="create-user-form">
-            <x-admin.input name="name" label="Full name" required />
+            <x-admin.input name="name" label="Name" required />
             <x-admin.input name="email" type="email" label="Email" required />
             <x-admin.input name="password" type="password" label="Password" required />
             <x-admin.select name="status" label="Status" :options="['active' => 'Active', 'inactive' => 'Inactive']" selected="active" />
             <div class="d-flex justify-content-end gap-2">
-                <button type="button" class="m-btn" data-bs-dismiss="modal">Cancel</button>
-                <button type="submit" class="m-btn m-btn--primary">Create user</button>
+                <button type="button" class="btn btn-light border btn-sm" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-primary btn-sm">Create</button>
             </div>
         </form>
     </x-admin.modal>
@@ -52,30 +41,27 @@
             const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
             const tbody = document.getElementById('users-table-body');
             const searchInput = document.getElementById('users-search');
-            const statusSelect = document.getElementById('users-status-filter');
 
             async function loadUsers() {
                 const params = new URLSearchParams();
                 if (searchInput.value) params.set('search', searchInput.value);
-                if (statusSelect.value) params.set('status', statusSelect.value);
                 const res = await fetch(`${endpoint}?${params}`, { headers: { Accept: 'application/json' } });
                 const json = await res.json();
                 const items = json.data || [];
 
                 tbody.innerHTML = items.map((u) => {
-                    const roles = (u.roles || []).map((r) => `<span class="status-pill status-pill--info me-1">${r.name}</span>`).join('') || '<span style="color:var(--m-text-faint);">—</span>';
-                    const badge = u.status === 'active'
-                        ? '<span class="status-pill status-pill--success">active</span>'
-                        : '<span class="status-pill status-pill--muted">inactive</span>';
+                    const roles = (u.roles || []).map((r) => `<span class="badge bg-primary-subtle text-primary-emphasis rounded-pill me-1">${r.name}</span>`).join('') || '—';
+                    const status = u.status === 'active'
+                        ? '<span class="badge bg-success-subtle text-success-emphasis rounded-pill">Active</span>'
+                        : '<span class="badge bg-secondary-subtle text-secondary-emphasis rounded-pill">Inactive</span>';
                     return `<tr>
-                        <td>#${u.id}</td>
                         <td class="fw-medium">${u.name}</td>
                         <td>${u.email}</td>
-                        <td>${badge}</td>
+                        <td>${status}</td>
                         <td>${roles}</td>
-                        <td><button class="btn btn-outline-danger btn-sm" data-delete-user="${u.id}"><i class="bi bi-trash"></i></button></td>
+                        <td class="text-end"><button class="btn btn-outline-danger btn-sm" data-delete-user="${u.id}">Delete</button></td>
                     </tr>`;
-                }).join('') || '<tr><td colspan="6" class="text-center py-4" style="color:var(--m-text-faint);">No users found.</td></tr>';
+                }).join('') || '<tr><td colspan="5" class="text-center text-muted py-4">No users found.</td></tr>';
             }
 
             document.getElementById('create-user-form').addEventListener('submit', async (e) => {
@@ -92,7 +78,7 @@
                 }
                 bootstrap.Modal.getInstance(document.getElementById('createUserModal'))?.hide();
                 e.target.reset();
-                window.adminToast('Users', 'User created successfully.', 'success');
+                window.adminToast('Users', 'User created.', 'success');
                 loadUsers();
             });
 
@@ -108,7 +94,6 @@
             });
 
             searchInput.addEventListener('input', loadUsers);
-            statusSelect.addEventListener('change', loadUsers);
             loadUsers();
         })();
     </script>

@@ -1,222 +1,81 @@
-<x-admin.layout title="UI Components" active="components">
+<x-admin.layout title="Components" active="components">
     <div class="page-header">
         <div>
-            <h1>UI Components</h1>
-            <p class="subtitle">Complete Bootstrap 5.3 component system synced with all 6 accent presets and light/dark modes.</p>
+            <h1>Components</h1>
+            <p class="subtitle">Clean light Bootstrap 5.3 starter components.</p>
         </div>
-        <div class="page-header__actions">
-            <button type="button" class="m-btn" data-bs-toggle="offcanvas" data-bs-target="#demo-offcanvas">
-                <i class="bi bi-layout-sidebar-inset-reverse"></i> Offcanvas
-            </button>
-            <button type="button" class="m-btn" data-bs-toggle="modal" data-bs-target="#demo-modal">
-                <i class="bi bi-window"></i> Modal
-            </button>
-            <button type="button" class="m-btn m-btn--primary" onclick="window.adminToast('Notification', 'Themed toast triggered cleanly.', 'success')">
-                <i class="bi bi-bell"></i> Show Toast
-            </button>
+        <div class="d-flex gap-2">
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#sampleModal">Open Modal</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="window.adminToast('Saved', 'Sample notification triggered.', 'success')">Show Toast</button>
         </div>
     </div>
 
-    <div class="row row-tight">
-        {{-- Alerts --}}
+    <div class="row g-3">
         <div class="col-12 col-lg-6">
-            <x-admin.card title="Alerts" subtitle="Contextual status banners.">
-                <x-admin.alert variant="primary" icon="bi-info-circle-fill" dismissible>Primary alert message.</x-admin.alert>
-                <x-admin.alert variant="success" icon="bi-check-circle-fill">Success alert message.</x-admin.alert>
-                <x-admin.alert variant="warning" icon="bi-exclamation-triangle-fill">Warning alert message.</x-admin.alert>
-                <x-admin.alert variant="danger" icon="bi-x-octagon-fill" class="mb-0">Danger alert message.</x-admin.alert>
-            </x-admin.card>
-        </div>
-
-        {{-- Buttons, Groups & Dropdowns --}}
-        <div class="col-12 col-lg-6" id="section-buttons">
-            <x-admin.card title="Buttons, Groups &amp; Dropdowns" subtitle="Solid, outline, sizes, and menus.">
+            <x-admin.card title="Buttons &amp; Badges">
                 <div class="d-flex flex-wrap gap-2 mb-3">
                     <x-admin.button variant="primary">Primary</x-admin.button>
                     <x-admin.button variant="secondary">Secondary</x-admin.button>
                     <x-admin.button variant="success">Success</x-admin.button>
                     <x-admin.button variant="danger">Danger</x-admin.button>
-                    <x-admin.button variant="warning">Warning</x-admin.button>
-                    <x-admin.button variant="info">Info</x-admin.button>
-                </div>
-                <div class="d-flex flex-wrap gap-2 mb-3">
                     <x-admin.button variant="primary" outline>Outline</x-admin.button>
-                    <x-admin.button variant="success" outline size="sm">Small</x-admin.button>
-                    <x-admin.button variant="danger" outline size="lg">Large</x-admin.button>
                 </div>
-                <div class="d-flex flex-wrap align-items-center gap-3">
-                    <div class="btn-group" role="group" aria-label="Button group">
-                        <button type="button" class="btn btn-outline-primary btn-sm">Left</button>
-                        <button type="button" class="btn btn-outline-primary btn-sm active">Middle</button>
-                        <button type="button" class="btn btn-outline-primary btn-sm">Right</button>
-                    </div>
-                    <x-admin.dropdown label="Dropdown" variant="primary" size="sm">
-                        <li><a class="dropdown-item" href="#">Action</a></li>
-                        <li><a class="dropdown-item" href="#">Another action</a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item text-danger" href="#">Delete</a></li>
-                    </x-admin.dropdown>
-                </div>
-            </x-admin.card>
-        </div>
-
-        {{-- Badges, Tooltips, Popovers & Collapse --}}
-        <div class="col-12 col-lg-6">
-            <x-admin.card title="Badges, Tooltips, Popovers &amp; Collapse" subtitle="Status indicators and disclosures.">
-                <div class="d-flex flex-wrap gap-2 mb-3">
-                    <span class="status-pill status-pill--success">on track</span>
-                    <span class="status-pill status-pill--info">in review</span>
-                    <span class="status-pill status-pill--danger">at risk</span>
-                    <span class="status-pill status-pill--warning">pending</span>
-                    <span class="status-pill status-pill--muted">planning</span>
+                <div class="d-flex flex-wrap gap-2">
                     <x-admin.badge variant="primary" pill>Primary</x-admin.badge>
-                </div>
-                <div class="d-flex flex-wrap gap-2 mb-3">
-                    <button type="button" class="m-btn m-btn--sm" data-bs-toggle="tooltip" data-bs-title="Bootstrap 5.3 Tooltip">Tooltip</button>
-                    <button type="button" class="m-btn m-btn--sm" data-bs-toggle="popover" data-bs-title="Popover" data-bs-content="Supports light/dark mode and all accent themes.">Popover</button>
-                    <button type="button" class="m-btn m-btn--sm" data-bs-toggle="collapse" data-bs-target="#collapse-demo">Collapse</button>
-                </div>
-                <div class="collapse show" id="collapse-demo">
-                    <div class="p-3 rounded border bg-body-tertiary small">Collapsible panel styled with theme surface tokens.</div>
+                    <x-admin.badge variant="success" pill subtle>Active</x-admin.badge>
+                    <x-admin.badge variant="warning" pill subtle>Pending</x-admin.badge>
+                    <x-admin.badge variant="danger" pill subtle>Inactive</x-admin.badge>
                 </div>
             </x-admin.card>
         </div>
 
-        {{-- Progress, Spinners & Placeholders --}}
         <div class="col-12 col-lg-6">
-            <x-admin.card title="Progress, Spinners &amp; Placeholders" subtitle="Loading and completion states.">
-                <div class="d-flex flex-column gap-2 mb-3">
-                    <x-admin.progress :value="35" variant="primary" />
-                    <x-admin.progress :value="68" variant="success" striped />
-                    <x-admin.progress :value="85" variant="info" striped animated />
-                </div>
-                <div class="d-flex align-items-center gap-3 mb-3">
-                    <x-admin.spinner variant="primary" />
-                    <x-admin.spinner variant="success" type="grow" />
-                    <x-admin.spinner variant="danger" size="sm" />
-                    <x-admin.spinner variant="warning" type="grow" size="sm" />
-                </div>
-                <p class="placeholder-glow mb-0">
-                    <span class="placeholder col-7 rounded"></span>
-                    <span class="placeholder col-4 rounded"></span>
-                    <span class="placeholder col-6 rounded"></span>
-                </p>
+            <x-admin.card title="Alerts">
+                <x-admin.alert variant="primary" dismissible>Primary informational message.</x-admin.alert>
+                <x-admin.alert variant="success">Changes saved successfully.</x-admin.alert>
+                <x-admin.alert variant="danger" class="mb-0">Something went wrong.</x-admin.alert>
             </x-admin.card>
         </div>
 
-        {{-- Forms --}}
-        <div class="col-12 col-lg-6" id="section-forms">
-            <x-admin.card title="Forms &amp; Controls" subtitle="Inputs, floating labels, input groups, switches, and range.">
-                <form onsubmit="event.preventDefault(); window.adminToast('Form', 'Form submitted successfully.', 'primary');">
-                    <x-admin.input name="demo_name" label="Full Name" placeholder="Jane Doe" />
-                    <div class="input-group mb-3">
-                        <span class="input-group-text">@</span>
-                        <input type="text" class="form-control" placeholder="Username" aria-label="Username">
-                        <button class="btn btn-outline-primary" type="button">Verify</button>
-                    </div>
-                    <div class="form-floating mb-3">
-                        <input type="email" class="form-control" id="floatingEmail" placeholder="name@example.com">
-                        <label for="floatingEmail">Email address</label>
-                    </div>
-                    <x-admin.select name="demo_role" label="Role" :options="['admin' => 'Administrator', 'editor' => 'Editor', 'viewer' => 'Viewer']" selected="admin" />
+        <div class="col-12 col-lg-6">
+            <x-admin.card title="Form Controls">
+                <form onsubmit="event.preventDefault(); window.adminToast('Form', 'Submitted cleanly.', 'primary');">
+                    <x-admin.input name="name" label="Name" placeholder="Jane Doe" />
+                    <x-admin.select name="role" label="Role" :options="['admin' => 'Administrator', 'viewer' => 'Viewer']" selected="admin" />
                     <div class="mb-3">
-                        <label for="demoRange" class="form-label small fw-medium">Range</label>
-                        <input type="range" class="form-range" id="demoRange" value="70">
+                        <x-admin.switch id="activeSwitch" label="Active status" :checked="true" />
                     </div>
-                    <div class="d-flex flex-wrap gap-4 mb-3">
-                        <x-admin.switch id="demoSwitch" label="Email notifications" :checked="true" />
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox" id="demoCheck" checked>
-                            <label class="form-check-label small" for="demoCheck">Active</label>
-                        </div>
-                    </div>
-                    <button type="submit" class="m-btn m-btn--primary">Save changes</button>
+                    <x-admin.button type="submit" variant="primary">Save</x-admin.button>
                 </form>
             </x-admin.card>
         </div>
 
-        {{-- Accordion, Tabs, List Group, Carousel --}}
         <div class="col-12 col-lg-6">
-            <x-admin.card title="Accordion, Tabs, List Group &amp; Carousel" subtitle="Organized content panels.">
-                <x-admin.tabs id="demo-tabs" :tabs="[['id' => 'acc', 'label' => 'Accordion'], ['id' => 'list', 'label' => 'List Group'], ['id' => 'car', 'label' => 'Carousel']]">
-                    <div class="tab-pane fade show active" id="demo-tabs-acc-pane" role="tabpanel">
-                        <x-admin.accordion id="demo-accordion" :items="[
-                            ['title' => 'Clean Modular Architecture', 'body' => 'Backend modules live in modules/{Name}/ and frontend assets live in resources/.'],
-                            ['title' => 'Theme Presets & Dark Mode', 'body' => 'Use the topbar palette menu or the bottom-right preferences button to switch accent colors and light/dark mode.'],
-                        ]" />
-                    </div>
-                    <div class="tab-pane fade" id="demo-tabs-list-pane" role="tabpanel">
-                        <x-admin.list-group>
-                            <li class="list-group-item active">Active item</li>
-                            <li class="list-group-item d-flex justify-content-between align-items-center">Notifications <span class="status-pill status-pill--info">14</span></li>
-                            <li class="list-group-item">Default item</li>
-                        </x-admin.list-group>
-                    </div>
-                    <div class="tab-pane fade" id="demo-tabs-car-pane" role="tabpanel">
-                        <div id="demoCarousel" class="carousel slide rounded overflow-hidden border" data-bs-ride="carousel">
-                            <div class="carousel-inner">
-                                <div class="carousel-item active p-5 text-center bg-primary-subtle text-primary-emphasis">
-                                    <h3 class="h6 fw-semibold mb-1">Slide 1</h3>
-                                    <p class="mb-0 small">Bootstrap 5.3 Carousel component.</p>
-                                </div>
-                                <div class="carousel-item p-5 text-center bg-success-subtle text-success-emphasis">
-                                    <h3 class="h6 fw-semibold mb-1">Slide 2</h3>
-                                    <p class="mb-0 small">Adapts automatically to light and dark modes.</p>
-                                </div>
-                            </div>
-                            <button class="carousel-control-prev" type="button" data-bs-target="#demoCarousel" data-bs-slide="prev"><span class="carousel-control-prev-icon"></span></button>
-                            <button class="carousel-control-next" type="button" data-bs-target="#demoCarousel" data-bs-slide="next"><span class="carousel-control-next-icon"></span></button>
-                        </div>
-                    </div>
-                </x-admin.tabs>
-            </x-admin.card>
-        </div>
-
-        {{-- Table & Pagination --}}
-        <div class="col-12" id="section-tables">
-            <x-admin.card title="Tables &amp; Pagination" subtitle="Responsive data tables with hairline dividers." :flush="true">
-                <x-admin.table :headers="['Component', 'Category', 'Theme Support', 'Status']">
+            <x-admin.card title="Table &amp; Progress" :flush="true">
+                <x-admin.table :headers="['Name', 'Status']">
                     <tbody>
                         <tr>
-                            <td class="fw-medium">x-admin.layout</td>
-                            <td>Shell &amp; Navigation</td>
-                            <td>6 Accents + Light/Dark</td>
-                            <td><span class="status-pill status-pill--success">ready</span></td>
+                            <td>Users</td>
+                            <td><x-admin.badge variant="success" pill subtle>Enabled</x-admin.badge></td>
                         </tr>
                         <tr>
-                            <td class="fw-medium">x-admin.stat-card</td>
-                            <td>KPI Metrics</td>
-                            <td>4 KPI Color Tokens</td>
-                            <td><span class="status-pill status-pill--success">ready</span></td>
-                        </tr>
-                        <tr>
-                            <td class="fw-medium">x-admin.modal &amp; offcanvas</td>
-                            <td>Overlays</td>
-                            <td>Light &amp; Dark</td>
-                            <td><span class="status-pill status-pill--success">ready</span></td>
+                            <td>Rbac</td>
+                            <td><x-admin.badge variant="success" pill subtle>Enabled</x-admin.badge></td>
                         </tr>
                     </tbody>
                 </x-admin.table>
                 <x-slot:footer>
-                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-                        <small style="color:var(--m-text-faint);">Showing 1 to 3 of 3 entries</small>
-                        <x-admin.pagination :pages="3" :current="1" />
-                    </div>
+                    <x-admin.progress :value="75" variant="primary" />
                 </x-slot:footer>
             </x-admin.card>
         </div>
     </div>
 
-    <x-admin.modal id="demo-modal" title="Sample Modal">
-        <p class="mb-0 small" style="color:var(--m-text-muted);">Clean dialog inheriting surface, border, and shadow design tokens.</p>
+    <x-admin.modal id="sampleModal" title="Sample Modal">
+        <p class="small text-muted mb-0">Simple Bootstrap 5.3 modal component.</p>
         <x-slot:footer>
-            <button type="button" class="m-btn" data-bs-dismiss="modal">Close</button>
-            <button type="button" class="m-btn m-btn--primary" data-bs-dismiss="modal">Confirm</button>
+            <button type="button" class="btn btn-light border btn-sm" data-bs-dismiss="modal">Close</button>
+            <button type="button" class="btn btn-primary btn-sm" data-bs-dismiss="modal">Confirm</button>
         </x-slot:footer>
     </x-admin.modal>
-
-    <x-admin.offcanvas id="demo-offcanvas" title="Quick Drawer">
-        <p class="small" style="color:var(--m-text-muted);">Use offcanvas drawers for secondary details or filters.</p>
-        <x-admin.alert variant="info" icon="bi-info-circle">All Bootstrap components share one token system.</x-admin.alert>
-    </x-admin.offcanvas>
 </x-admin.layout>
