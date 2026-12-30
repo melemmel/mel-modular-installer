@@ -1,26 +1,36 @@
 # Mel Modular Installer
 
 A Laravel package for building **modular monolith** applications with
-Artisan commands. Mel Modular Installer provides a consistent module
-structure and a starting point for discovering and managing application
-modules.
+Artisan commands following official Laravel directory and architecture
+conventions. Mel Modular Installer uses lowercase `modules/` directories,
+separates **Backend JSON APIs** from **Frontend Web views**, and scaffolds
+**Services**, **Form Requests**, **API Resources**, **Policies**, and
+**Middleware** out of the box—plus ready-to-use **Users Management** and
+**Role-Based Access Control (RBAC)** sample modules.
 
-> **Project status:** Early development / MVP. Review the implementation
-> and run the test suite in your target Laravel version before using it
-> in production.
+> **Project status:** Early development / MVP (`v0.2.0`). Review the
+> implementation and run the test suite in your target Laravel version
+> before using it in production.
 
 ## Features
 
--   Initialize a `Modules/` directory in an existing Laravel
-    application.
--   Generate modules from package stubs.
--   Discover modules through their `module.json` manifests.
--   Enable and disable modules.
--   Display registered modules.
--   Load module service providers.
--   Load module routes, migrations, and views through each module\'s
-    service provider.
--   Provide a basic deployment-preparation command.
+-   Initialize a lowercase `modules/` directory in an existing Laravel
+    application (matching Laravel's `app/`, `config/`, `database/`,
+    `resources/`, `routes/` convention).
+-   Generate Laravel-docs-aligned modules with separated **Backend API**
+    (`app/Http/Controllers/Api`, `routes/api.php`) and **Frontend Web**
+    (`app/Http/Controllers/Web`, `resources/views`, `resources/js`,
+    `routes/web.php`) layers.
+-   Include **Services**, **Form Requests**, **Eloquent API Resources**,
+    **Policies**, and **Middleware** directories in every module.
+-   Install built-in **Users Management** (`modules/users`) and
+    **Role-Based Access Control** (`modules/rbac`) sample modules with a
+    single Artisan command.
+-   Discover modules automatically through their `module.json` manifests
+    and autoload `Modules\*` namespaces without manual setup.
+-   Enable, disable, and list registered modules.
+-   Provide a deployment-preparation command (`mel:deploy`) with
+    production safeguards.
 
 ## Requirements
 
@@ -30,312 +40,236 @@ modules.
 -   A database supported by your Laravel application (for example, MySQL
     or SQLite)
 
-The package\'s Laravel compatibility is defined by the constraints in
-`composer.json`.
-
 ## Installation
 
 Install the package through Composer:
 
-``` bash
+```bash
 composer require mel/modular-installer
 ```
 
 Initialize the modular architecture:
 
-``` bash
+```bash
 php artisan mel:install
 ```
 
-The installer creates the configured module directory (by default,
-`Modules/`) and publishes the package configuration when it is not
-already present.
+Or initialize **and** install the sample Users Management + RBAC modules
+in one step:
+
+```bash
+php artisan mel:install --with-samples
+php artisan migrate
+php artisan db:seed --class="Modules\Rbac\Database\Seeders\RbacModuleSeeder"
+php artisan db:seed --class="Modules\Users\Database\Seeders\UsersModuleSeeder"
+```
 
 ## Quick start
 
-Generate a module:
+Generate a new module (folder names are always normalized to lowercase
+kebab-case under `modules/`, while PHP namespaces stay PSR-4 StudlyCase):
 
-``` bash
-php artisan mel:module Users
+```bash
+php artisan mel:module orders
+php artisan mel:module user-profiles
 ```
 
-Generate more modules:
+Install built-in sample modules at any time:
 
-``` bash
-php artisan mel:module Reports
-php artisan mel:module Settings
+```bash
+php artisan mel:sample           # installs both rbac and users
+php artisan mel:sample rbac      # installs modules/rbac only
+php artisan mel:sample users     # installs modules/users only
 ```
 
-List modules:
+List, enable, or disable modules:
 
-``` bash
+```bash
 php artisan mel:module:list
+php artisan mel:module:disable orders
+php artisan mel:module:enable orders
 ```
 
-Enable or disable a module:
+## Generated module structure (Laravel docs layout)
 
-``` bash
-php artisan mel:module:enable Users
-php artisan mel:module:disable Users
-```
+Running `php artisan mel:module user-profiles` generates:
 
-A generated module includes a manifest, service provider, web and API
-route files, controller, and directories for models, migrations,
-seeders, and views.
-
-## Generated module structure
-
-A generated `Users` module follows this structure:
-
-``` text
-Modules/
-└── Users/
-    ├── Database/
-    │   ├── Migrations/
-    │   └── Seeders/
-    ├── Controllers/
-    │   └── ModuleController.php
-    ├── Models/
-    ├── Providers/
-    │   └── ModuleServiceProvider.php
-    ├── Resources/
-    │   └── Views/
-    ├── Routes/
+```text
+modules/
+└── user-profiles/
+    ├── app/
+    │   ├── Http/
+    │   │   ├── Controllers/
+    │   │   │   ├── Api/
+    │   │   │   │   └── UserProfileController.php
+    │   │   │   └── Web/
+    │   │   │       └── UserProfilePageController.php
+    │   │   ├── Middleware/
+    │   │   ├── Requests/
+    │   │   │   └── StoreUserProfileRequest.php
+    │   │   └── Resources/
+    │   │       └── UserProfileResource.php
+    │   ├── Models/
+    │   ├── Policies/
+    │   ├── Providers/
+    │   │   └── UserProfilesServiceProvider.php
+    │   └── Services/
+    │       └── UserProfileService.php
+    ├── database/
+    │   ├── factories/
+    │   ├── migrations/
+    │   └── seeders/
+    ├── resources/
+    │   ├── js/
+    │   │   └── user-profiles.js
+    │   └── views/
+    │       └── index.blade.php
+    ├── routes/
     │   ├── api.php
     │   └── web.php
     └── module.json
 ```
 
+### Frontend & Backend separation
+
+-   **Backend API** (`routes/api.php`): Loaded automatically with the
+    configured `api_middleware` (`['api']`) and `api_prefix` (`api/v1`),
+    backed by `Http/Controllers/Api`, `Http/Requests` (Form Requests),
+    `Http/Resources` (Eloquent API Resources), and `Services`.
+-   **Frontend Web** (`routes/web.php`): Loaded automatically with the
+    configured `web_middleware` (`['web']`), serving decoupled views
+    (`resources/views`) and JS API client modules (`resources/js`) that
+    consume the JSON API endpoints.
+
 ### Module manifest
 
-Each module has a `module.json` file. A generated manifest looks similar
-to:
+Each module has a `module.json` file:
 
-``` json
+```json
 {
-    "name": "Users",
-    "description": "Users module",
+    "name": "UserProfiles",
+    "slug": "user-profiles",
+    "description": "UserProfiles module",
     "version": "1.0.0",
     "enabled": true,
-    "provider": "Modules\\Users\\Providers\\ModuleServiceProvider",
+    "provider": "Modules\\UserProfiles\\Providers\\UserProfilesServiceProvider",
     "dependencies": []
 }
 ```
 
--   `name`: module name.
--   `description`: short module description.
--   `version`: module version.
--   `enabled`: whether the module should be loaded.
--   `provider`: fully qualified module service-provider class.
--   `dependencies`: other modules required by this module. Dependency
-    enforcement is planned and is not yet implemented in the MVP.
+## Built-in sample modules
 
-Only load modules whose code you trust. A module service provider
-executes PHP code inside your Laravel application.
+### 1. Role-Based Access Control (`modules/rbac`)
 
-## Routes
+Provides a complete, clean RBAC module following Laravel Authorization
+conventions:
 
-The generated `Routes/web.php` file registers a basic web route under
-the module prefix. For the `Users` module, the generated example route
-is:
+-   **Tables**: `roles`, `permissions`, `role_permission`, `user_role`
+-   **Models & Trait**: `Role`, `Permission`, and `HasRoles` (reusable on
+    `App\Models\User`)
+-   **Services**: `RoleService`, `PermissionService`
+-   **Form Requests & Resources**: `StoreRoleRequest`, `UpdateRoleRequest`,
+    `SyncRolePermissionsRequest`, `StorePermissionRequest`,
+    `AssignUserRolesRequest`, `RoleResource`, `PermissionResource`
+-   **Middleware aliases** (auto-registered): `role:admin,super-admin` and
+    `permission:users.delete`
+-   **Laravel Gate integration**: `Gate::before` automatically grants
+    `super-admin` and resolves permission slugs via `$user->hasPermission()`
+-   **Backend API endpoints** (`/api/v1/rbac/...`):
+    -   `GET|POST /api/v1/rbac/roles`, `GET|PUT|DELETE /api/v1/rbac/roles/{role}`
+    -   `POST /api/v1/rbac/roles/{role}/permissions`
+    -   `GET|POST /api/v1/rbac/permissions`, `DELETE /api/v1/rbac/permissions/{permission}`
+    -   `POST /api/v1/rbac/users/{userId}/roles`
+-   **Frontend Web view**: `GET /rbac` (`resources/views/index.blade.php` + `resources/js/rbac.js`)
 
-``` php
-use Illuminate\Support\Facades\Route;
-use Modules\Users\Controllers\ModuleController;
+### 2. Users Management (`modules/users`)
 
-Route::prefix('users')
-    ->name('users.')
-    ->group(function () {
-        Route::get('/', [ModuleController::class, 'index'])
-            ->name('index');
-    });
-```
+Provides a clean CRUD Users Management module that works standalone or
+integrated with `modules/rbac`:
 
-The generated controller returns a JSON response as a simple smoke test.
-You can replace it with a view or application logic.
-
-The generated `Routes/api.php` file is a place for API routes. The
-package\'s module service provider loads the route file; configure the
-API prefix and middleware to match your application\'s Laravel routing
-setup.
+-   **Model & Policy**: `User` (with `status` column and RBAC helpers),
+    `UserPolicy` (registered via `Gate::policy`)
+-   **Service**: `UserService` (paginated search/status filtering,
+    transactional create/update/delete, role syncing)
+-   **Form Requests & Resource**: `StoreUserRequest`, `UpdateUserRequest`,
+    `SyncUserRolesRequest`, `UserResource`
+-   **Backend API endpoints** (`/api/v1/users/...`):
+    -   `GET|POST /api/v1/users`, `GET|PUT|PATCH|DELETE /api/v1/users/{user}`
+    -   `POST /api/v1/users/{user}/roles`
+-   **Frontend Web view**: `GET /users` (`resources/views/index.blade.php` + `resources/js/users.js`)
 
 ## Configuration
 
 Publish the package configuration:
 
-``` bash
+```bash
 php artisan vendor:publish --tag=modular-config
 ```
 
 This creates `config/modular.php`:
 
-``` php
+```php
 <?php
 
 return [
-    'modules_path' => base_path('Modules'),
+    'modules_path' => base_path('modules'),
     'namespace' => 'Modules',
     'auto_discover' => true,
+    'api_prefix' => 'api/v1',
+    'api_middleware' => ['api'],
+    'web_middleware' => ['web'],
     'modules' => [],
 ];
 ```
 
-  Option            Description
-  ----------------- ------------------------------------------------------
-  `modules_path`    Directory containing application modules.
-  `namespace`       Base namespace intended for modules.
-  `auto_discover`   Enables automatic module discovery and loading.
-  `modules`         Reserved configuration for explicit module settings.
-
-After changing configuration or module status, clear relevant Laravel
-caches where necessary:
-
-``` bash
-php artisan optimize:clear
-```
+| Option | Description |
+| --- | --- |
+| `modules_path` | Lowercase directory containing application modules (`base_path('modules')`). |
+| `namespace` | Base PSR-4 namespace for modules (`Modules`). |
+| `auto_discover` | Enables automatic module discovery and provider registration. |
+| `api_prefix` | URL prefix applied to module `routes/api.php` files (`api/v1`). |
+| `api_middleware` | Middleware group applied to module API routes (`['api']`). |
+| `web_middleware` | Middleware group applied to module web routes (`['web']`). |
+| `modules` | Optional per-module overrides (e.g. `['users' => ['enabled' => false]]`). |
 
 ## Artisan commands
 
-  Command                                      Description
-  -------------------------------------------- ---------------------------------------------------------
-  `php artisan mel:install`                    Initialize the modular architecture.
-  `php artisan mel:module {name}`              Generate a module.
-  `php artisan mel:module:list`                List discovered modules.
-  `php artisan mel:module:enable {name}`       Enable a module.
-  `php artisan mel:module:disable {name}`      Disable a module.
-  `php artisan mel:deploy`                     Run deployment-preparation tasks.
-  `php artisan mel:deploy --migrate`           Prepare deployment and run migrations.
-  `php artisan mel:deploy --migrate --force`   Run migrations with Laravel\'s production force option.
-
-The deployment command is a convenience for preparing a Laravel
-application. It does **not** upload files to a server, create backups,
-perform health checks, or provide rollback. Review its behavior before
-running it in production.
-
-## Local package development
-
-To develop the package locally, clone or create two sibling directories:
-
-``` text
-GitHub/
-├── mel-modular-installer/
-└── demo-modular-app/
-```
-
-In the demo application\'s `composer.json`, add a path repository:
-
-``` json
-{
-    "repositories": [
-        {
-            "type": "path",
-            "url": "../mel-modular-installer",
-            "options": {
-                "symlink": true
-            }
-        }
-    ]
-}
-```
-
-If a `repositories` array already exists, add the path repository to it
-rather than replacing the existing entries.
-
-Then install the local package:
-
-``` bash
-composer require mel/modular-installer:@dev
-```
-
-Verify that Laravel discovers the commands:
-
-``` bash
-php artisan list mel
-```
-
-Initialize and generate a module:
-
-``` bash
-php artisan mel:install
-php artisan mel:module Users
-php artisan mel:module:list
-```
+| Command | Description |
+| --- | --- |
+| `php artisan mel:install` | Initialize `modules/` and publish `config/modular.php`. |
+| `php artisan mel:install --with-samples` | Initialize and install both `rbac` and `users` sample modules. |
+| `php artisan mel:module {name}` | Generate a new module in lowercase `modules/{slug}/`. |
+| `php artisan mel:sample [preset]` | Install built-in sample modules (`users`, `rbac`, or `--all`). |
+| `php artisan mel:module:list` | List discovered modules, folders, status, and providers. |
+| `php artisan mel:module:enable {name}` | Enable a module by name or folder slug. |
+| `php artisan mel:module:disable {name}` | Disable a module by name or folder slug. |
+| `php artisan mel:deploy` | Run deployment-preparation tasks (`optimize:clear`, manifest check, `optimize`). |
+| `php artisan mel:deploy --migrate` | Prepare deployment and run migrations. |
+| `php artisan mel:deploy --migrate --force` | Run migrations with Laravel's production `--force` safeguard. |
 
 ## Testing
 
-Add package tests using PHPUnit or Pest and Laravel\'s package-testing
-tooling. At minimum, test:
+Run the package test suite:
 
--   Package service-provider auto-discovery.
--   Configuration publishing and defaults.
--   Module generation and invalid module names.
--   Duplicate module handling.
--   Manifest parsing and malformed manifests.
--   Module enable/disable behavior.
--   Route, migration, and view loading.
--   Deployment command failures and production safeguards.
-
-Do not treat a successful command registration as proof that the package
-is production-ready.
-
-## Deployment
-
-A basic preparation command is available:
-
-``` bash
-php artisan mel:deploy
+```bash
+composer test
 ```
-
-To include database migrations:
-
-``` bash
-php artisan mel:deploy --migrate
-```
-
-For production, Laravel may require the force option:
-
-``` bash
-php artisan mel:deploy --migrate --force
-```
-
-Before using this in a production pipeline, ensure that you have a
-verified database backup, reviewed pending migrations, configured
-environment variables, and a tested recovery procedure. The current MVP
-does not implement automated rollback.
 
 ## Roadmap
 
+-   [x] Automated package test suite
+-   [x] Separated backend API & frontend module scaffolding with Services, Form Requests, and Resources
+-   [x] Built-in Users Management and RBAC sample modules
 -   [ ] Module dependency validation and ordering
 -   [ ] Module-specific migration and seeder commands
--   [ ] Model, controller, request, and migration generators
 -   [ ] Module removal command with confirmation
--   [ ] Module diagnostics and manifest validation
--   [x] Automated package test suite
 -   [ ] Deployment failure handling and rollback strategy
--   [ ] Module lifecycle hooks and versioning
--   [ ] Documentation for supported Laravel versions
-
-## Contributing
-
-Contributions, bug reports, and feature requests are welcome.
-
-1.  Fork the repository.
-2.  Create a feature branch.
-3.  Add or update tests.
-4.  Run the test suite.
-5.  Submit a pull request describing the change.
-
-Please include your PHP and Laravel versions when reporting an issue.
 
 ## License
 
-Mel Modular Installer is open-sourced software licensed under the [MIT
-license](LICENSE).
+Mel Modular Installer is open-sourced software licensed under the [MIT license](LICENSE).
 
 ## Links
 
 -   GitHub: `https://github.com/melemmel/mel-modular-installer`
 -   Packagist: `https://packagist.org/packages/mel/modular-installer`
-
-The Packagist page will be available after the package is submitted and
-indexed.

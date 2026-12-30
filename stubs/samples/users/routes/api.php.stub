@@ -1,0 +1,11 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use {{ namespace }}\Users\Http\Controllers\Api\UserController;
+
+Route::name('api.')->group(function () {
+    Route::apiResource('users', UserController::class);
+
+    Route::post('users/{user}/roles', [UserController::class, 'syncRoles'])
+        ->name('users.roles.sync');
+});

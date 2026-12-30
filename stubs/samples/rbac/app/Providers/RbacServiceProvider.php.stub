@@ -1,0 +1,51 @@
+<?php
+
+namespace {{ namespace }}\Rbac\Providers;
+
+use Illuminate\Routing\Router;
+use Illuminate\Support\Facades\Gate;
+use Mel\ModularInstaller\Support\ModuleServiceProvider;
+use {{ namespace }}\Rbac\Http\Middleware\EnsureUserHasPermission;
+use {{ namespace }}\Rbac\Http\Middleware\EnsureUserHasRole;
+use {{ namespace }}\Rbac\Services\PermissionService;
+use {{ namespace }}\Rbac\Services\RoleService;
+
+class RbacServiceProvider extends ModuleServiceProvider
+{
+    protected string $moduleSlug = 'rbac';
+
+    protected function modulePath(): string
+    {
+        return dirname(__DIR__, 2);
+    }
+
+    public function register(): void
+    {
+        $this->app->singleton(RoleService::class);
+        $this->app->singleton(PermissionService::class);
+    }
+
+    protected function bootModule(): void
+    {
+        /** @var Router $router */
+        $router = $this->app->make(Router::class);
+        $router->aliasMiddleware('role', EnsureUserHasRole::class);
+        $router->aliasMiddleware('permission', EnsureUserHasPermission::class);
+
+        Gate::before(static function ($user, string $ability): ?bool {
+            if (! is_object($user)) {
+                return null;
+            }
+
+            if (method_exists($user, 'hasRole') && $user->hasRole('super-admin')) {
+                return true;
+            }
+
+            if (method_exists($user, 'hasPermission') && $user->hasPermission($ability)) {
+                return true;
+            }
+
+            return null;
+        });
+    }
+}

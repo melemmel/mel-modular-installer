@@ -1,0 +1,113 @@
+<?php
+
+namespace {{ namespace }}\Rbac\Services;
+
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use {{ namespace }}\Rbac\Models\Role;
+
+class RoleService
+{
+    /**
+     * @param  array<string, mixed>  $filters
+     */
+    public function paginate(array $filters = [], int $perPage = 15): LengthAwarePaginator
+    {
+        $query = Role::query()->with('permissions')->orderBy('name');
+
+        if (! empty($filters['search']) && is_string($filters['search'])) {
+            $search = $filters['search'];
+            $query->where(static function ($q) use ($search): void {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('slug', 'like', "%{$search}%");
+            });
+        }
+
+        return $query->paginate($perPage);
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    public function create(array $data): Role
+    {
+        return DB::transaction(static function () use ($data): Role {
+            $role = Role::query()->create([
+                'name' => $data['name'],
+                'slug' => $data['slug'] ?? Str::slug($data['name']),
+                'description' => $data['description'] ?? null,
+            ]);
+
+            if (! empty($data['permission_ids']) && is_array($data['permission_ids'])) {
+                $role->permissions()->sync($data['permission_ids']);
+            }
+
+            return $role->load('permissions');
+        });
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    public function update(Role $role, array $data): Role
+    {
+        return DB::transaction(static function () use ($role, $data): Role {
+            $role->update([
+                'name' => $data['name'] ?? $role->name,
+                'slug' => $data['slug'] ?? $role->slug,
+                'description' => array_key_exists('description', $data) ? $data['description'] : $role->description,
+            ]);
+
+            if (array_key_exists('permission_ids', $data) && is_array($data['permission_ids'])) {
+                $role->permissions()->sync($data['permission_ids']);
+            }
+
+            return $role->load('permissions');
+        });
+    }
+
+    public function delete(Role $role): void
+    {
+        $role->delete();
+    }
+
+    /**
+     * @param  array<int, int>  $permissionIds
+     */
+    public function syncPermissions(Role $role, array $permissionIds): Role
+    {
+        $role->permissions()->sync($permissionIds);
+
+        return $role->load('permissions');
+    }
+
+    /**
+     * Sync roles assigned to a user by ID without hard-coupling to a specific User model class.
+     *
+     * @param  array<int, int>  $roleIds
+     * @return \Illuminate\Database\Eloquent\Collection<int, Role>
+     */
+    public function syncUserRoles(int $userId, array $roleIds)
+    {
+        $uniqueRoleIds = array_values(array_unique(array_map('intval', $roleIds)));
+
+        DB::transaction(static function () use ($userId, $uniqueRoleIds): void {
+            DB::table('user_role')->where('user_id', $userId)->delete();
+
+            if ($uniqueRoleIds !== []) {
+                $rows = array_map(
+                    static fn (int $roleId): array => [
+                        'user_id' => $userId,
+                        'role_id' => $roleId,
+                    ],
+                    $uniqueRoleIds
+                );
+
+                DB::table('user_role')->insert($rows);
+            }
+        });
+
+        return Role::query()->with('permissions')->whereIn('id', $uniqueRoleIds)->get();
+    }
+}

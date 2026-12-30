@@ -22,7 +22,6 @@ class AutoDiscoveryBootTest extends TestCase
 
         $this->seedModuleOnDisk($moduleName);
 
-        // Skip TestCase::setUp() re-generating tempModulesPath by calling Orchestra::setUp() directly.
         \Orchestra\Testbench\TestCase::setUp();
     }
 
@@ -30,18 +29,13 @@ class AutoDiscoveryBootTest extends TestCase
     {
         parent::defineEnvironment($app);
 
-        if ($this->name() === 'test_auto_discover_false_skips_module_registration_on_boot') {
-            $this->autoDiscover = false;
-        } else {
-            $this->autoDiscover = true;
-        }
-
+        $this->autoDiscover = $this->name() !== 'test_auto_discover_false_skips_module_registration_on_boot';
         $app['config']->set('modular.auto_discover', $this->autoDiscover);
     }
 
-    public function test_auto_discover_true_loads_module_during_application_boot(): void
+    public function test_auto_discover_true_loads_lowercase_module_during_application_boot(): void
     {
-        $this->get('/preloaded-boot')
+        $this->getJson('/api/v1/preloaded-boot')
             ->assertOk()
             ->assertExactJson([
                 'module' => 'PreloadedBoot',
@@ -51,42 +45,43 @@ class AutoDiscoveryBootTest extends TestCase
 
     public function test_auto_discover_false_skips_module_registration_on_boot(): void
     {
-        $this->get('/hidden-boot')->assertNotFound();
+        $this->getJson('/api/v1/hidden-boot')->assertNotFound();
     }
 
     private function seedModuleOnDisk(string $name): void
     {
         $files = new Filesystem();
-        $modulePath = $this->tempModulesPath . DIRECTORY_SEPARATOR . $name;
         $slug = strtolower(preg_replace('/(?<!^)[A-Z]/', '-$0', $name) ?? $name);
+        $modulePath = $this->tempModulesPath . DIRECTORY_SEPARATOR . $slug;
 
-        $files->ensureDirectoryExists($modulePath . '/Controllers');
-        $files->ensureDirectoryExists($modulePath . '/Providers');
-        $files->ensureDirectoryExists($modulePath . '/Routes');
+        $files->ensureDirectoryExists($modulePath . '/app/Http/Controllers/Api');
+        $files->ensureDirectoryExists($modulePath . '/app/Providers');
+        $files->ensureDirectoryExists($modulePath . '/routes');
 
         $files->put(
             $modulePath . '/module.json',
             json_encode([
                 'name' => $name,
+                'slug' => $slug,
                 'description' => "{$name} module",
                 'version' => '1.0.0',
                 'enabled' => true,
-                'provider' => "Modules\\{$name}\\Providers\\ModuleServiceProvider",
+                'provider' => "Modules\\{$name}\\Providers\\{$name}ServiceProvider",
                 'dependencies' => [],
             ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)
         );
 
         $files->put(
-            $modulePath . '/Controllers/ModuleController.php',
+            $modulePath . '/app/Http/Controllers/Api/BootController.php',
             <<<PHP
 <?php
 
-namespace Modules\\{$name}\\Controllers;
+namespace Modules\\{$name}\\Http\\Controllers\\Api;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Controller;
 
-class ModuleController extends Controller
+class BootController extends Controller
 {
     public function index(): JsonResponse
     {
@@ -100,35 +95,33 @@ PHP
         );
 
         $files->put(
-            $modulePath . '/Routes/web.php',
+            $modulePath . '/routes/api.php',
             <<<PHP
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Modules\\{$name}\\Controllers\\ModuleController;
+use Modules\\{$name}\\Http\\Controllers\\Api\\BootController;
 
-Route::prefix('{$slug}')
-    ->name('{$slug}.')
-    ->group(function () {
-        Route::get('/', [ModuleController::class, 'index'])->name('index');
-    });
+Route::get('{$slug}', [BootController::class, 'index']);
 PHP
         );
 
         $files->put(
-            $modulePath . '/Providers/ModuleServiceProvider.php',
+            $modulePath . '/app/Providers/' . $name . 'ServiceProvider.php',
             <<<PHP
 <?php
 
 namespace Modules\\{$name}\\Providers;
 
-use Illuminate\Support\ServiceProvider;
+use Mel\\ModularInstaller\\Support\\ModuleServiceProvider;
 
-class ModuleServiceProvider extends ServiceProvider
+class {$name}ServiceProvider extends ModuleServiceProvider
 {
-    public function boot(): void
+    protected string \$moduleSlug = '{$slug}';
+
+    protected function modulePath(): string
     {
-        \$this->loadRoutesFrom(dirname(__DIR__) . '/Routes/web.php');
+        return dirname(__DIR__, 2);
     }
 }
 PHP

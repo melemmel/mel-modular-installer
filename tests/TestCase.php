@@ -57,6 +57,7 @@ abstract class TestCase extends Orchestra
 
     protected function defineEnvironment($app): void
     {
+        $app['config']->set('app.key', 'base64:' . base64_encode(str_repeat('a', 32)));
         $app['config']->set('modular.modules_path', $this->tempModulesPath);
         $app['config']->set('modular.namespace', 'Modules');
         $app['config']->set('modular.auto_discover', true);

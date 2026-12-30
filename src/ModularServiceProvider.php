@@ -5,10 +5,12 @@ namespace Mel\ModularInstaller;
 use Closure;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
 use Mel\ModularInstaller\Console\Commands\DeployCommand;
 use Mel\ModularInstaller\Console\Commands\DisableModuleCommand;
 use Mel\ModularInstaller\Console\Commands\EnableModuleCommand;
 use Mel\ModularInstaller\Console\Commands\InstallCommand;
+use Mel\ModularInstaller\Console\Commands\InstallSampleCommand;
 use Mel\ModularInstaller\Console\Commands\ListModulesCommand;
 use Mel\ModularInstaller\Console\Commands\MakeModuleCommand;
 
@@ -51,6 +53,7 @@ class ModularServiceProvider extends ServiceProvider
         $this->commands([
             InstallCommand::class,
             MakeModuleCommand::class,
+            InstallSampleCommand::class,
             ListModulesCommand::class,
             EnableModuleCommand::class,
             DisableModuleCommand::class,
@@ -83,11 +86,45 @@ class ModularServiceProvider extends ServiceProvider
                 return;
             }
 
-            $modulesPath = rtrim((string) $app['config']->get('modular.modules_path', base_path('Modules')), '/\\');
-            $file = $modulesPath . DIRECTORY_SEPARATOR . str_replace('\\', DIRECTORY_SEPARATOR, $relativeClass) . '.php';
+            $segments = explode('\\', $relativeClass);
+            if (count($segments) < 2) {
+                return;
+            }
 
-            if (is_file($file)) {
-                require_once $file;
+            $moduleSegment = array_shift($segments);
+            $moduleSlug = Str::kebab($moduleSegment);
+            $subPath = implode(DIRECTORY_SEPARATOR, $segments) . '.php';
+            $modulesPath = rtrim((string) $app['config']->get('modular.modules_path', base_path('modules')), '/\\');
+
+            $candidates = [
+                // Laravel-docs-aligned lowercase module with app/ source root
+                $modulesPath . DIRECTORY_SEPARATOR . $moduleSlug . DIRECTORY_SEPARATOR . 'app' . DIRECTORY_SEPARATOR . $subPath,
+            ];
+
+            // Map Modules\{Name}\Database\Seeders\* and Factories\* -> modules/{slug}/database/seeders/*
+            if (isset($segments[0]) && strcasecmp($segments[0], 'Database') === 0 && isset($segments[1])) {
+                $dbFolder = strtolower($segments[1]);
+                $remaining = array_slice($segments, 2);
+                if ($remaining !== []) {
+                    $candidates[] = $modulesPath
+                        . DIRECTORY_SEPARATOR . $moduleSlug
+                        . DIRECTORY_SEPARATOR . 'database'
+                        . DIRECTORY_SEPARATOR . $dbFolder
+                        . DIRECTORY_SEPARATOR . implode(DIRECTORY_SEPARATOR, $remaining) . '.php';
+                }
+            }
+
+            // Legacy / direct fallbacks
+            $candidates[] = $modulesPath . DIRECTORY_SEPARATOR . $moduleSlug . DIRECTORY_SEPARATOR . $subPath;
+            $candidates[] = $modulesPath . DIRECTORY_SEPARATOR . $moduleSegment . DIRECTORY_SEPARATOR . 'app' . DIRECTORY_SEPARATOR . $subPath;
+            $candidates[] = $modulesPath . DIRECTORY_SEPARATOR . $moduleSegment . DIRECTORY_SEPARATOR . $subPath;
+
+            foreach ($candidates as $file) {
+                if (is_file($file)) {
+                    require_once $file;
+
+                    return;
+                }
             }
         };
 

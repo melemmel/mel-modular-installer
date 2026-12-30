@@ -1,0 +1,97 @@
+<?php
+
+namespace {{ namespace }}\Users\Models;
+
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+use {{ namespace }}\Rbac\Models\Role;
+
+class User extends Authenticatable
+{
+    use Notifiable;
+
+    protected $table = 'users';
+
+    /**
+     * @var list<string>
+     */
+    protected $fillable = [
+        'name',
+        'email',
+        'password',
+        'status',
+    ];
+
+    /**
+     * @var list<string>
+     */
+    protected $hidden = [
+        'password',
+        'remember_token',
+    ];
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'email_verified_at' => 'datetime',
+            'password' => 'hashed',
+        ];
+    }
+
+    public function roles(): BelongsToMany
+    {
+        return $this->belongsToMany(Role::class, 'user_role', 'user_id', 'role_id');
+    }
+
+    public function hasRole(string $slug): bool
+    {
+        if (! class_exists(Role::class)) {
+            return false;
+        }
+
+        return $this->roles()->where('slug', $slug)->exists();
+    }
+
+    /**
+     * @param  array<int, string>  $slugs
+     */
+    public function hasAnyRole(array $slugs): bool
+    {
+        if (! class_exists(Role::class)) {
+            return false;
+        }
+
+        return $this->roles()->whereIn('slug', $slugs)->exists();
+    }
+
+    public function hasPermission(string $permissionSlug): bool
+    {
+        if (! class_exists(Role::class)) {
+            return false;
+        }
+
+        if ($this->hasRole('super-admin')) {
+            return true;
+        }
+
+        return $this->roles()
+            ->whereHas('permissions', static function ($query) use ($permissionSlug): void {
+                $query->where('slug', $permissionSlug);
+            })
+            ->exists();
+    }
+
+    /**
+     * @param  array<int, int>  $roleIds
+     */
+    public function syncRoles(array $roleIds): void
+    {
+        if (class_exists(Role::class)) {
+            $this->roles()->sync($roleIds);
+        }
+    }
+}

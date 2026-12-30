@@ -28,6 +28,7 @@ class ListModulesCommand extends Command
             foreach ($modules as $module) {
                 $rows[] = [
                     $module->name,
+                    $module->slug(),
                     $module->version,
                     $module->enabled ? 'Enabled' : 'Disabled',
                     $module->provider,
@@ -36,7 +37,7 @@ class ListModulesCommand extends Command
             }
 
             $this->table(
-                ['Name', 'Version', 'Status', 'Provider', 'Description'],
+                ['Name', 'Folder', 'Version', 'Status', 'Provider', 'Description'],
                 $rows
             );
         }

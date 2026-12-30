@@ -10,10 +10,10 @@ use Mel\ModularInstaller\ModuleManager;
 class MakeModuleCommand extends Command
 {
     protected $signature = 'mel:module
-                            {name : The StudlyCase name of the module to generate}
+                            {name : The module name (for example, orders or user-management; folder is always lowercase)}
                             {--description= : A short description for the module manifest}';
 
-    protected $description = 'Generate a new application module from package stubs';
+    protected $description = 'Generate a new application module following Laravel conventions';
 
     public function handle(ModuleManager $manager): int
     {
@@ -29,7 +29,7 @@ class MakeModuleCommand extends Command
             return self::FAILURE;
         }
 
-        $this->components->info("Module [{$module->name}] generated successfully at [{$module->path}].");
+        $this->components->info("Module [{$module->name}] generated at [{$module->path}].");
 
         return self::SUCCESS;
     }

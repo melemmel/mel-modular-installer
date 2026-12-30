@@ -1,0 +1,9 @@
+{
+    "name": "Users",
+    "slug": "users",
+    "description": "Users management module (separated REST API and frontend, FormRequests, Resources, Services, and Policy)",
+    "version": "1.0.0",
+    "enabled": true,
+    "provider": "{{ namespace_json }}\\Users\\Providers\\UsersServiceProvider",
+    "dependencies": []
+}

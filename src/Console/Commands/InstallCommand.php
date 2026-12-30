@@ -4,11 +4,14 @@ namespace Mel\ModularInstaller\Console\Commands;
 
 use Illuminate\Console\Command;
 use Illuminate\Filesystem\Filesystem;
+use Mel\ModularInstaller\Exceptions\ModuleAlreadyExistsException;
 use Mel\ModularInstaller\ModuleManager;
 
 class InstallCommand extends Command
 {
-    protected $signature = 'mel:install {--force : Overwrite any existing configuration file}';
+    protected $signature = 'mel:install
+                            {--force : Overwrite any existing configuration file or sample modules}
+                            {--with-samples : Also install the sample users and rbac modules}';
 
     protected $description = 'Initialize the modular architecture in the Laravel application';
 
@@ -39,6 +42,17 @@ class InstallCommand extends Command
             }
         } else {
             $this->components->info("Configuration file already exists at [{$configPath}].");
+        }
+
+        if ($this->option('with-samples')) {
+            foreach (['rbac', 'users'] as $sample) {
+                try {
+                    $module = $manager->installSample($sample, $force);
+                    $this->components->info("Installed sample module [{$module->slug()}] at [{$module->path}].");
+                } catch (ModuleAlreadyExistsException $exception) {
+                    $this->components->warn($exception->getMessage());
+                }
+            }
         }
 
         $this->components->info('Mel Modular Installer initialized successfully.');

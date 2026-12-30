@@ -9,27 +9,14 @@ use Mel\ModularInstaller\Tests\TestCase;
 
 class ModuleLoadingTest extends TestCase
 {
-    public function test_enabled_module_loads_web_routes_api_routes_migrations_and_views(): void
+    public function test_enabled_module_loads_separated_api_web_views_and_migrations(): void
     {
-        $this->artisan('mel:module', ['name' => 'Catalog'])->assertSuccessful();
+        $this->artisan('mel:module', ['name' => 'catalog'])->assertSuccessful();
 
-        $modulePath = $this->tempModulesPath . '/Catalog';
+        $modulePath = $this->tempModulesPath . '/catalog';
 
-        // Add an API route to verify Routes/api.php is loaded by the module provider.
-        File::append(
-            $modulePath . '/Routes/api.php',
-            "\nRoute::get('/api/catalog/ping', fn () => response()->json(['pong' => true]));\n"
-        );
-
-        // Add a view to verify Resources/Views is registered under the module slug namespace.
         File::put(
-            $modulePath . '/Resources/Views/welcome.blade.php',
-            'Hello from Catalog module'
-        );
-
-        // Add a migration to verify Database/Migrations is loaded by the module provider.
-        File::put(
-            $modulePath . '/Database/Migrations/2026_01_01_000000_create_catalog_items_table.php',
+            $modulePath . '/database/migrations/2026_01_01_000000_create_catalog_items_table.php',
             <<<'PHP'
 <?php
 
@@ -62,31 +49,48 @@ PHP
         $this->assertCount(1, $registered);
         $this->assertSame('Catalog', $registered[0]->name);
 
-        // Verify web route
-        $this->get('/catalog')
+        // Backend API GET (Resource + Service)
+        $this->getJson('/api/v1/catalog')
             ->assertOk()
             ->assertExactJson([
-                'module' => 'Catalog',
-                'status' => 'ok',
+                'data' => [
+                    'module' => 'Catalog',
+                    'slug' => 'catalog',
+                    'status' => 'ok',
+                ],
             ]);
 
-        // Verify API route
-        $this->get('/api/catalog/ping')
+        // Backend API POST validation via FormRequest
+        $this->postJson('/api/v1/catalog', [])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['name']);
+
+        $this->postJson('/api/v1/catalog', ['name' => 'Widget'])
+            ->assertCreated()
+            ->assertExactJson([
+                'data' => [
+                    'module' => 'Catalog',
+                    'slug' => 'catalog',
+                    'name' => 'Widget',
+                    'status' => 'created',
+                ],
+            ]);
+
+        // Separated Frontend Web View
+        $this->get('/catalog')
             ->assertOk()
-            ->assertExactJson(['pong' => true]);
+            ->assertSee('Catalog')
+            ->assertSee('/api/v1/catalog');
 
-        // Verify view loading
-        $this->assertSame('Hello from Catalog module', trim(view('catalog::welcome')->render()));
-
-        // Verify migration loading
+        // Migration loading
         $this->artisan('migrate')->assertSuccessful();
         $this->assertTrue(Schema::hasTable('catalog_items'));
     }
 
     public function test_disabled_module_is_not_registered(): void
     {
-        $this->artisan('mel:module', ['name' => 'Billing'])->assertSuccessful();
-        $this->artisan('mel:module:disable', ['name' => 'Billing'])->assertSuccessful();
+        $this->artisan('mel:module', ['name' => 'billing'])->assertSuccessful();
+        $this->artisan('mel:module:disable', ['name' => 'billing'])->assertSuccessful();
 
         /** @var ModuleManager $manager */
         $manager = $this->app->make(ModuleManager::class);
@@ -95,5 +99,6 @@ PHP
         $this->assertSame([], $registered);
 
         $this->get('/billing')->assertNotFound();
+        $this->getJson('/api/v1/billing')->assertNotFound();
     }
 }

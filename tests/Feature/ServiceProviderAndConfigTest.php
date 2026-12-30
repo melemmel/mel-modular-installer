@@ -31,6 +31,7 @@ class ServiceProviderAndConfigTest extends TestCase
         foreach ([
             'mel:install',
             'mel:module',
+            'mel:sample',
             'mel:module:list',
             'mel:module:enable',
             'mel:module:disable',
@@ -40,13 +41,16 @@ class ServiceProviderAndConfigTest extends TestCase
         }
     }
 
-    public function test_default_configuration_values_are_loaded(): void
+    public function test_default_configuration_uses_lowercase_modules_path_and_api_settings(): void
     {
         $defaultConfig = require dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'config' . DIRECTORY_SEPARATOR . 'modular.php';
 
-        $this->assertSame(base_path('Modules'), $defaultConfig['modules_path']);
+        $this->assertSame(base_path('modules'), $defaultConfig['modules_path']);
         $this->assertSame('Modules', $defaultConfig['namespace']);
         $this->assertTrue($defaultConfig['auto_discover']);
+        $this->assertSame('api/v1', $defaultConfig['api_prefix']);
+        $this->assertSame(['api'], $defaultConfig['api_middleware']);
+        $this->assertSame(['web'], $defaultConfig['web_middleware']);
         $this->assertSame([], $defaultConfig['modules']);
     }
 
@@ -61,6 +65,7 @@ class ServiceProviderAndConfigTest extends TestCase
         $this->assertFileExists($configPath);
         $published = require $configPath;
         $this->assertSame('Modules', $published['namespace']);
+        $this->assertSame('api/v1', $published['api_prefix']);
     }
 
     public function test_install_command_creates_modules_directory_and_publishes_config_without_clobbering(): void
@@ -76,7 +81,6 @@ class ServiceProviderAndConfigTest extends TestCase
         $this->assertDirectoryExists($this->tempModulesPath);
         $this->assertFileExists($configPath);
 
-        // Customize config and re-run mel:install without --force to verify it is preserved.
         File::put($configPath, "<?php return ['namespace' => 'CustomModules'];\n");
 
         $this->artisan('mel:install')
@@ -84,5 +88,16 @@ class ServiceProviderAndConfigTest extends TestCase
 
         $preserved = require $configPath;
         $this->assertSame('CustomModules', $preserved['namespace']);
+    }
+
+    public function test_install_command_with_samples_installs_lowercase_rbac_and_users_modules(): void
+    {
+        $this->artisan('mel:install', ['--with-samples' => true])
+            ->assertSuccessful();
+
+        $this->assertDirectoryExists($this->tempModulesPath . '/rbac');
+        $this->assertDirectoryExists($this->tempModulesPath . '/users');
+        $this->assertFileExists($this->tempModulesPath . '/rbac/module.json');
+        $this->assertFileExists($this->tempModulesPath . '/users/module.json');
     }
 }

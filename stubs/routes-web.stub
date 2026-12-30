@@ -1,11 +1,10 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use {{ namespace }}\{{ name }}\Controllers\ModuleController;
+use {{ namespace }}\{{ name }}\Http\Controllers\Web\{{ singular }}PageController;
 
 Route::prefix('{{ slug }}')
     ->name('{{ slug }}.')
     ->group(function () {
-        Route::get('/', [ModuleController::class, 'index'])
-            ->name('index');
+        Route::get('/', [{{ singular }}PageController::class, 'index'])->name('index');
     });

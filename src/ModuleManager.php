@@ -7,6 +7,7 @@ use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
 use JsonException;
 use Mel\ModularInstaller\Exceptions\InvalidManifestException;
+use Mel\ModularInstaller\Exceptions\InvalidModuleNameException;
 use Mel\ModularInstaller\Exceptions\ModuleAlreadyExistsException;
 use Mel\ModularInstaller\Exceptions\ModuleNotFoundException;
 use Mel\ModularInstaller\Support\Module;
@@ -16,26 +17,36 @@ use Mel\ModularInstaller\Support\StubRenderer;
 class ModuleManager
 {
     /**
+     * Built-in sample modules available via `mel:sample`.
+     *
+     * @var array<string, string>
+     */
+    public const AVAILABLE_SAMPLES = [
+        'users' => 'Users management module (separated API + frontend, FormRequests, Resources, Services, Policy)',
+        'rbac' => 'Role-Based Access Control module (roles, permissions, middleware, gates, API + frontend)',
+    ];
+
+    /**
      * @var array<string, string>
      */
     private array $errors = [];
 
     private StubRenderer $stubs;
 
+    private string $stubsPath;
+
     public function __construct(
         private readonly Application $app,
         private readonly Filesystem $files,
         ?string $stubsPath = null,
     ) {
-        $this->stubs = new StubRenderer(
-            $this->files,
-            $stubsPath ?? dirname(__DIR__) . DIRECTORY_SEPARATOR . 'stubs'
-        );
+        $this->stubsPath = $stubsPath ?? dirname(__DIR__) . DIRECTORY_SEPARATOR . 'stubs';
+        $this->stubs = new StubRenderer($this->files, $this->stubsPath);
     }
 
     public function modulesPath(): string
     {
-        $configured = (string) $this->app['config']->get('modular.modules_path', base_path('Modules'));
+        $configured = (string) $this->app['config']->get('modular.modules_path', base_path('modules'));
 
         return rtrim($configured, '/\\');
     }
@@ -122,7 +133,11 @@ class ModuleManager
         }
 
         foreach ($modules as $module) {
-            if (strcasecmp($module->name, $name) === 0) {
+            if (
+                strcasecmp($module->name, $name) === 0
+                || strcasecmp($module->slug(), $name) === 0
+                || strcasecmp(basename($module->path), $name) === 0
+            ) {
                 return $module;
             }
         }
@@ -138,8 +153,11 @@ class ModuleManager
             return false;
         }
 
+        $candidateSlug = Str::kebab(Str::studly(str_replace('-', '_', $name)));
+
         foreach ($this->files->directories($modulesPath) as $directory) {
-            if (strcasecmp(basename($directory), $name) === 0) {
+            $folder = basename($directory);
+            if (strcasecmp($folder, $name) === 0 || strcasecmp($folder, $candidateSlug) === 0) {
                 return true;
             }
         }
@@ -173,6 +191,11 @@ class ModuleManager
             throw new InvalidManifestException("Module manifest [{$manifestPath}] is missing a valid 'name' field.");
         }
 
+        $slug = $data['slug'] ?? Str::kebab($name);
+        if (! is_string($slug) || trim($slug) === '') {
+            throw new InvalidManifestException("Module manifest [{$manifestPath}] has an invalid 'slug' field.");
+        }
+
         $provider = $data['provider'] ?? null;
         if (! is_string($provider) || trim($provider) === '') {
             throw new InvalidManifestException("Module manifest [{$manifestPath}] is missing a valid 'provider' field.");
@@ -204,10 +227,11 @@ class ModuleManager
             }
         }
 
-        $enabled = $this->applyConfigEnabledOverride($name, $enabled);
+        $enabled = $this->applyConfigEnabledOverride($name, $slug, $enabled);
 
         return new Module(
             name: $name,
+            slug: $slug,
             description: $description,
             version: $version,
             enabled: $enabled,
@@ -218,41 +242,55 @@ class ModuleManager
         );
     }
 
-    public function create(string $name, ?string $description = null): Module
+    public function create(string $inputName, ?string $description = null): Module
     {
-        ModuleNameValidator::validate($name);
+        $normalized = ModuleNameValidator::normalize($inputName);
+        $name = $normalized['name'];
+        $slug = $normalized['slug'];
 
-        if ($this->exists($name)) {
-            throw new ModuleAlreadyExistsException("Module [{$name}] already exists.");
+        if ($this->exists($slug)) {
+            throw new ModuleAlreadyExistsException("Module [{$slug}] already exists.");
         }
 
         $modulesPath = $this->modulesPath();
         $this->files->ensureDirectoryExists($modulesPath);
 
-        $modulePath = $modulesPath . DIRECTORY_SEPARATOR . $name;
+        $modulePath = $modulesPath . DIRECTORY_SEPARATOR . $slug;
         $namespace = $this->moduleNamespace();
-        $slug = Str::kebab($name);
-        $providerClass = "{$namespace}\\{$name}\\Providers\\ModuleServiceProvider";
+        $singular = Str::singular($name);
+        $providerClass = "{$namespace}\\{$name}\\Providers\\{$name}ServiceProvider";
 
         $directories = [
-            'Database/Migrations',
-            'Database/Seeders',
-            'Controllers',
-            'Models',
-            'Providers',
-            'Resources/Views',
-            'Routes',
+            'app/Http/Controllers/Api',
+            'app/Http/Controllers/Web',
+            'app/Http/Middleware',
+            'app/Http/Requests',
+            'app/Http/Resources',
+            'app/Models',
+            'app/Policies',
+            'app/Providers',
+            'app/Services',
+            'database/factories',
+            'database/migrations',
+            'database/seeders',
+            'resources/js',
+            'resources/views',
+            'routes',
         ];
 
         foreach ($directories as $directory) {
-            $this->files->ensureDirectoryExists($modulePath . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $directory));
+            $this->files->ensureDirectoryExists(
+                $modulePath . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $directory)
+            );
         }
 
         $gitkeepDirectories = [
-            'Database/Migrations',
-            'Database/Seeders',
-            'Models',
-            'Resources/Views',
+            'app/Http/Middleware',
+            'app/Models',
+            'app/Policies',
+            'database/factories',
+            'database/migrations',
+            'database/seeders',
         ];
 
         foreach ($gitkeepDirectories as $directory) {
@@ -264,17 +302,25 @@ class ModuleManager
 
         $replacements = [
             'name' => $name,
+            'singular' => $singular,
             'slug' => $slug,
             'namespace' => $namespace,
+            'api_prefix' => trim((string) $this->app['config']->get('modular.api_prefix', 'api/v1'), '/'),
             'description' => $description ?? "{$name} module",
             'provider_json' => str_replace('\\', '\\\\', $providerClass),
         ];
 
         $filesToGenerate = [
-            'Controllers/ModuleController.php' => 'ModuleController.stub',
-            'Providers/ModuleServiceProvider.php' => 'ModuleServiceProvider.stub',
-            'Routes/web.php' => 'routes-web.stub',
-            'Routes/api.php' => 'routes-api.stub',
+            "app/Http/Controllers/Api/{$singular}Controller.php" => 'ApiController.stub',
+            "app/Http/Controllers/Web/{$singular}PageController.php" => 'WebController.stub',
+            "app/Http/Requests/Store{$singular}Request.php" => 'StoreRequest.stub',
+            "app/Http/Resources/{$singular}Resource.php" => 'Resource.stub',
+            "app/Services/{$singular}Service.php" => 'Service.stub',
+            "app/Providers/{$name}ServiceProvider.php" => 'ModuleServiceProvider.stub',
+            'resources/views/index.blade.php' => 'view-index.stub',
+            "resources/js/{$slug}.js" => 'frontend-script.stub',
+            'routes/api.php' => 'routes-api.stub',
+            'routes/web.php' => 'routes-web.stub',
             'module.json' => 'module.json.stub',
         ];
 
@@ -284,6 +330,70 @@ class ModuleManager
         }
 
         return $this->parseManifest($modulePath . DIRECTORY_SEPARATOR . 'module.json');
+    }
+
+    /**
+     * Install a built-in sample module ("users" or "rbac") into the lowercase modules directory.
+     */
+    public function installSample(string $preset, bool $force = false): Module
+    {
+        $key = strtolower(trim($preset));
+
+        if (! array_key_exists($key, self::AVAILABLE_SAMPLES)) {
+            $available = implode(', ', array_keys(self::AVAILABLE_SAMPLES));
+            throw new InvalidModuleNameException(
+                "Unknown sample module [{$preset}]. Available samples: {$available}."
+            );
+        }
+
+        $sampleStubRoot = $this->stubsPath
+            . DIRECTORY_SEPARATOR . 'samples'
+            . DIRECTORY_SEPARATOR . $key;
+
+        if (! $this->files->isDirectory($sampleStubRoot)) {
+            throw new ModuleNotFoundException("Sample template directory not found for [{$key}].");
+        }
+
+        $modulesPath = $this->modulesPath();
+        $targetPath = $modulesPath . DIRECTORY_SEPARATOR . $key;
+
+        if ($this->files->isDirectory($targetPath) && ! $force) {
+            throw new ModuleAlreadyExistsException(
+                "Module [{$key}] already exists. Re-run with --force to overwrite."
+            );
+        }
+
+        if ($force && $this->files->isDirectory($targetPath)) {
+            $this->files->deleteDirectory($targetPath);
+        }
+
+        $this->files->ensureDirectoryExists($targetPath);
+
+        $namespace = $this->moduleNamespace();
+        $replacements = [
+            'namespace' => $namespace,
+            'namespace_json' => str_replace('\\', '\\\\', $namespace),
+            'api_prefix' => trim((string) $this->app['config']->get('modular.api_prefix', 'api/v1'), '/'),
+        ];
+
+        foreach ($this->files->allFiles($sampleStubRoot, true) as $file) {
+            $relativePath = $file->getRelativePathname();
+            $targetRelative = str_ends_with($relativePath, '.stub')
+                ? substr($relativePath, 0, -5)
+                : $relativePath;
+
+            $destination = $targetPath . DIRECTORY_SEPARATOR . $targetRelative;
+            $this->files->ensureDirectoryExists(dirname($destination));
+
+            $contents = $this->files->get($file->getPathname());
+            foreach ($replacements as $placeholder => $value) {
+                $contents = str_replace('{{ ' . $placeholder . ' }}', $value, $contents);
+            }
+
+            $this->files->put($destination, $contents);
+        }
+
+        return $this->parseManifest($targetPath . DIRECTORY_SEPARATOR . 'module.json');
     }
 
     public function enable(string $name): Module
@@ -304,7 +414,6 @@ class ModuleManager
             throw new ModuleNotFoundException("Module [{$name}] was not found.");
         }
 
-        // Validate manifest before modifying it.
         $this->parseManifest($manifestPath);
 
         /** @var array<string, mixed> $rawData */
@@ -346,6 +455,8 @@ class ModuleManager
             return null;
         }
 
+        $slugCandidate = Str::kebab(Str::studly(str_replace('-', '_', $name)));
+
         foreach ($this->files->directories($modulesPath) as $directory) {
             $manifestPath = $directory . DIRECTORY_SEPARATOR . 'module.json';
 
@@ -353,13 +464,14 @@ class ModuleManager
                 continue;
             }
 
-            if (strcasecmp(basename($directory), $name) === 0) {
+            $folder = basename($directory);
+            if (strcasecmp($folder, $name) === 0 || strcasecmp($folder, $slugCandidate) === 0) {
                 return $manifestPath;
             }
 
             try {
                 $module = $this->parseManifest($manifestPath);
-                if (strcasecmp($module->name, $name) === 0) {
+                if (strcasecmp($module->name, $name) === 0 || strcasecmp($module->slug(), $name) === 0) {
                     return $manifestPath;
                 }
             } catch (InvalidManifestException) {
@@ -370,15 +482,22 @@ class ModuleManager
         return null;
     }
 
-    private function applyConfigEnabledOverride(string $name, bool $manifestEnabled): bool
+    private function applyConfigEnabledOverride(string $name, string $slug, bool $manifestEnabled): bool
     {
         $overrides = $this->app['config']->get('modular.modules', []);
 
-        if (! is_array($overrides) || ! array_key_exists($name, $overrides)) {
+        if (! is_array($overrides)) {
             return $manifestEnabled;
         }
 
-        $override = $overrides[$name];
+        $override = null;
+        if (array_key_exists($slug, $overrides)) {
+            $override = $overrides[$slug];
+        } elseif (array_key_exists($name, $overrides)) {
+            $override = $overrides[$name];
+        } else {
+            return $manifestEnabled;
+        }
 
         if (is_bool($override)) {
             return $override;

@@ -1,0 +1,21 @@
+<?php
+
+namespace {{ namespace }}\{{ name }}\Http\Resources;
+
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+class {{ singular }}Resource extends JsonResource
+{
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(Request $request): array
+    {
+        $payload = is_array($this->resource)
+            ? $this->resource
+            : $this->resource->toArray();
+
+        return $payload;
+    }
+}

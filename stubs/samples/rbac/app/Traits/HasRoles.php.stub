@@ -1,0 +1,68 @@
+<?php
+
+namespace {{ namespace }}\Rbac\Traits;
+
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use {{ namespace }}\Rbac\Models\Role;
+
+trait HasRoles
+{
+    public function roles(): BelongsToMany
+    {
+        return $this->belongsToMany(Role::class, 'user_role', 'user_id', 'role_id');
+    }
+
+    public function hasRole(string $slug): bool
+    {
+        return $this->roles()->where('slug', $slug)->exists();
+    }
+
+    /**
+     * @param  array<int, string>  $slugs
+     */
+    public function hasAnyRole(array $slugs): bool
+    {
+        return $this->roles()->whereIn('slug', $slugs)->exists();
+    }
+
+    public function hasPermission(string $permissionSlug): bool
+    {
+        if ($this->hasRole('super-admin')) {
+            return true;
+        }
+
+        return $this->roles()
+            ->whereHas('permissions', static function ($query) use ($permissionSlug): void {
+                $query->where('slug', $permissionSlug);
+            })
+            ->exists();
+    }
+
+    /**
+     * @param  array<int, int>  $roleIds
+     */
+    public function syncRoles(array $roleIds): void
+    {
+        $this->roles()->sync($roleIds);
+    }
+
+    public function assignRole(Role|string $role): void
+    {
+        $roleModel = $role instanceof Role
+            ? $role
+            : Role::query()->where('slug', $role)->firstOrFail();
+
+        $this->roles()->syncWithoutDetaching([$roleModel->getKey()]);
+    }
+
+    public function revokeRole(Role|string $role): void
+    {
+        $roleModel = $role instanceof Role
+            ? $role
+            : Role::query()->where('slug', $role)->first();
+
+        if ($roleModel !== null) {
+            $this->roles()->detach($roleModel->getKey());
+        }
+    }
+}

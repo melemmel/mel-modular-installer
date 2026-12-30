@@ -1,0 +1,31 @@
+<?php
+
+namespace {{ namespace }}\{{ name }}\Http\Controllers\Api;
+
+use Illuminate\Http\JsonResponse;
+use Illuminate\Routing\Controller;
+use {{ namespace }}\{{ name }}\Http\Requests\Store{{ singular }}Request;
+use {{ namespace }}\{{ name }}\Http\Resources\{{ singular }}Resource;
+use {{ namespace }}\{{ name }}\Services\{{ singular }}Service;
+
+class {{ singular }}Controller extends Controller
+{
+    public function __construct(
+        private readonly {{ singular }}Service $service,
+    ) {
+    }
+
+    public function index(): {{ singular }}Resource
+    {
+        return new {{ singular }}Resource($this->service->status());
+    }
+
+    public function store(Store{{ singular }}Request $request): JsonResponse
+    {
+        $record = $this->service->create($request->validated());
+
+        return (new {{ singular }}Resource($record))
+            ->response()
+            ->setStatusCode(201);
+    }
+}

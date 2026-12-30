@@ -1,5 +1,11 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use {{ namespace }}\{{ name }}\Http\Controllers\Api\{{ singular }}Controller;
 
-// Register API routes for the {{ name }} module here.
+Route::prefix('{{ slug }}')
+    ->name('api.{{ slug }}.')
+    ->group(function () {
+        Route::get('/', [{{ singular }}Controller::class, 'index'])->name('index');
+        Route::post('/', [{{ singular }}Controller::class, 'store'])->name('store');
+    });

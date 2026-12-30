@@ -1,5 +1,6 @@
 {
     "name": "{{ name }}",
+    "slug": "{{ slug }}",
     "description": "{{ description }}",
     "version": "1.0.0",
     "enabled": true,

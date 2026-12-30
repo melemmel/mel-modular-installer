@@ -2,33 +2,24 @@
 
 namespace {{ namespace }}\{{ name }}\Providers;
 
-use Illuminate\Support\ServiceProvider;
+use Mel\ModularInstaller\Support\ModuleServiceProvider;
 
-class ModuleServiceProvider extends ServiceProvider
+class {{ name }}ServiceProvider extends ModuleServiceProvider
 {
-    public function register(): void
+    protected string $moduleSlug = '{{ slug }}';
+
+    protected function modulePath(): string
     {
-        //
+        return dirname(__DIR__, 2);
     }
 
-    public function boot(): void
+    public function register(): void
     {
-        $modulePath = dirname(__DIR__);
+        // Bind module services or repositories here.
+    }
 
-        if (is_file($modulePath . '/Routes/web.php')) {
-            $this->loadRoutesFrom($modulePath . '/Routes/web.php');
-        }
-
-        if (is_file($modulePath . '/Routes/api.php')) {
-            $this->loadRoutesFrom($modulePath . '/Routes/api.php');
-        }
-
-        if (is_dir($modulePath . '/Database/Migrations')) {
-            $this->loadMigrationsFrom($modulePath . '/Database/Migrations');
-        }
-
-        if (is_dir($modulePath . '/Resources/Views')) {
-            $this->loadViewsFrom($modulePath . '/Resources/Views', '{{ slug }}');
-        }
+    protected function bootModule(): void
+    {
+        // Register policies, gates, observers, or middleware here.
     }
 }

@@ -1,0 +1,29 @@
+<?php
+
+namespace {{ namespace }}\Users\Providers;
+
+use Illuminate\Support\Facades\Gate;
+use Mel\ModularInstaller\Support\ModuleServiceProvider;
+use {{ namespace }}\Users\Models\User;
+use {{ namespace }}\Users\Policies\UserPolicy;
+use {{ namespace }}\Users\Services\UserService;
+
+class UsersServiceProvider extends ModuleServiceProvider
+{
+    protected string $moduleSlug = 'users';
+
+    protected function modulePath(): string
+    {
+        return dirname(__DIR__, 2);
+    }
+
+    public function register(): void
+    {
+        $this->app->singleton(UserService::class);
+    }
+
+    protected function bootModule(): void
+    {
+        Gate::policy(User::class, UserPolicy::class);
+    }
+}

@@ -1,0 +1,69 @@
+<?php
+
+namespace {{ namespace }}\Rbac\Database\Seeders;
+
+use Illuminate\Database\Seeder;
+use {{ namespace }}\Rbac\Models\Permission;
+use {{ namespace }}\Rbac\Models\Role;
+
+class RbacModuleSeeder extends Seeder
+{
+    public function run(): void
+    {
+        $permissions = [
+            ['name' => 'View Users', 'slug' => 'users.view', 'group' => 'users'],
+            ['name' => 'Create Users', 'slug' => 'users.create', 'group' => 'users'],
+            ['name' => 'Update Users', 'slug' => 'users.update', 'group' => 'users'],
+            ['name' => 'Delete Users', 'slug' => 'users.delete', 'group' => 'users'],
+            ['name' => 'View Roles', 'slug' => 'roles.view', 'group' => 'rbac'],
+            ['name' => 'Manage Roles', 'slug' => 'roles.manage', 'group' => 'rbac'],
+            ['name' => 'View Permissions', 'slug' => 'permissions.view', 'group' => 'rbac'],
+            ['name' => 'Manage Permissions', 'slug' => 'permissions.manage', 'group' => 'rbac'],
+        ];
+
+        $permissionModels = [];
+        foreach ($permissions as $item) {
+            $permissionModels[$item['slug']] = Permission::query()->firstOrCreate(
+                ['slug' => $item['slug']],
+                $item
+            );
+        }
+
+        $roles = [
+            'super-admin' => [
+                'name' => 'Super Admin',
+                'description' => 'Unrestricted system access',
+                'permissions' => array_keys($permissionModels),
+            ],
+            'admin' => [
+                'name' => 'Administrator',
+                'description' => 'Manage users and roles',
+                'permissions' => ['users.view', 'users.create', 'users.update', 'users.delete', 'roles.view', 'roles.manage', 'permissions.view'],
+            ],
+            'editor' => [
+                'name' => 'Editor',
+                'description' => 'View and update users',
+                'permissions' => ['users.view', 'users.update'],
+            ],
+            'viewer' => [
+                'name' => 'Viewer',
+                'description' => 'Read-only access',
+                'permissions' => ['users.view', 'roles.view', 'permissions.view'],
+            ],
+        ];
+
+        foreach ($roles as $slug => $config) {
+            $role = Role::query()->firstOrCreate(
+                ['slug' => $slug],
+                ['name' => $config['name'], 'description' => $config['description']]
+            );
+
+            $ids = array_map(
+                static fn (string $permSlug): int => $permissionModels[$permSlug]->getKey(),
+                $config['permissions']
+            );
+
+            $role->permissions()->syncWithoutDetaching($ids);
+        }
+    }
+}

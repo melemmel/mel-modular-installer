@@ -1,0 +1,21 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use {{ namespace }}\Rbac\Http\Controllers\Api\PermissionController;
+use {{ namespace }}\Rbac\Http\Controllers\Api\RoleController;
+use {{ namespace }}\Rbac\Http\Controllers\Api\UserRoleController;
+
+Route::prefix('rbac')
+    ->name('api.rbac.')
+    ->group(function () {
+        Route::apiResource('roles', RoleController::class);
+        Route::post('roles/{role}/permissions', [RoleController::class, 'syncPermissions'])
+            ->name('roles.permissions.sync');
+
+        Route::apiResource('permissions', PermissionController::class)
+            ->only(['index', 'store', 'destroy']);
+
+        Route::post('users/{userId}/roles', [UserRoleController::class, 'sync'])
+            ->whereNumber('userId')
+            ->name('users.roles.sync');
+    });

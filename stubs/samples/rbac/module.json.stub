@@ -1,0 +1,9 @@
+{
+    "name": "Rbac",
+    "slug": "rbac",
+    "description": "Role-Based Access Control (roles, permissions, middleware, gates, API, and frontend)",
+    "version": "1.0.0",
+    "enabled": true,
+    "provider": "{{ namespace_json }}\\Rbac\\Providers\\RbacServiceProvider",
+    "dependencies": []
+}

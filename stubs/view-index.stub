@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ $moduleName }} Module</title>
+</head>
+<body>
+    <main id="app" data-api-endpoint="{{ $apiEndpoint }}">
+        <h1>{{ $moduleName }}</h1>
+        <p>Frontend view separated from the JSON API at <code>{{ $apiEndpoint }}</code>.</p>
+        <pre id="api-output">Loading...</pre>
+    </main>
+    <script>
+        (async () => {
+            const endpoint = document.getElementById('app').dataset.apiEndpoint;
+            const response = await fetch(endpoint, { headers: { Accept: 'application/json' } });
+            document.getElementById('api-output').textContent = JSON.stringify(await response.json(), null, 2);
+        })();
+    </script>
+</body>
+</html>

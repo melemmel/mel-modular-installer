@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Users Management</title>
+</head>
+<body>
+    <main id="users-app" data-api-endpoint="{{ $apiEndpoint }}">
+        <h1>Users Management</h1>
+        <p>Frontend view separated from the Users REST API at <code>{{ $apiEndpoint }}</code>.</p>
+        <pre id="users-output">Loading users...</pre>
+    </main>
+    <script>
+        (async () => {
+            const endpoint = document.getElementById('users-app').dataset.apiEndpoint;
+            const response = await fetch(endpoint, { headers: { Accept: 'application/json' } });
+            document.getElementById('users-output').textContent = JSON.stringify(await response.json(), null, 2);
+        })();
+    </script>
+</body>
+</html>

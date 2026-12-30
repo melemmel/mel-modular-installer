@@ -1,0 +1,10 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use {{ namespace }}\Rbac\Http\Controllers\Web\RbacPageController;
+
+Route::prefix('rbac')
+    ->name('rbac.')
+    ->group(function () {
+        Route::get('/', [RbacPageController::class, 'index'])->name('index');
+    });

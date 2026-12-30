@@ -11,6 +11,7 @@ readonly class Module
      */
     public function __construct(
         public string $name,
+        public string $slug,
         public string $description,
         public string $version,
         public bool $enabled,
@@ -23,7 +24,7 @@ readonly class Module
 
     public function slug(): string
     {
-        return Str::kebab($this->name);
+        return $this->slug !== '' ? $this->slug : Str::kebab($this->name);
     }
 
     /**
@@ -33,6 +34,7 @@ readonly class Module
     {
         return [
             'name' => $this->name,
+            'slug' => $this->slug(),
             'description' => $this->description,
             'version' => $this->version,
             'enabled' => $this->enabled,

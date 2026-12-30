@@ -1,0 +1,29 @@
+<?php
+
+namespace {{ namespace }}\Users\Database\Seeders;
+
+use Illuminate\Database\Seeder;
+use {{ namespace }}\Rbac\Models\Role;
+use {{ namespace }}\Users\Models\User;
+
+class UsersModuleSeeder extends Seeder
+{
+    public function run(): void
+    {
+        $admin = User::query()->firstOrCreate(
+            ['email' => 'admin@example.com'],
+            [
+                'name' => 'System Admin',
+                'password' => 'password123',
+                'status' => 'active',
+            ]
+        );
+
+        if (class_exists(Role::class)) {
+            $superAdminRole = Role::query()->where('slug', 'super-admin')->first();
+            if ($superAdminRole !== null) {
+                $admin->syncRoles([$superAdminRole->getKey()]);
+            }
+        }
+    }
+}

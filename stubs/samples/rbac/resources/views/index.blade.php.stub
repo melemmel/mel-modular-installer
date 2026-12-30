@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Role-Based Access Control</title>
+</head>
+<body>
+    <main id="rbac-app"
+          data-roles-endpoint="{{ $rolesEndpoint }}"
+          data-permissions-endpoint="{{ $permissionsEndpoint }}">
+        <h1>Role-Based Access Control (RBAC)</h1>
+        <p>Frontend view decoupled from backend JSON APIs:</p>
+        <ul>
+            <li>Roles API: <code>{{ $rolesEndpoint }}</code></li>
+            <li>Permissions API: <code>{{ $permissionsEndpoint }}</code></li>
+        </ul>
+        <section>
+            <h2>Roles</h2>
+            <pre id="roles-output">Loading roles...</pre>
+        </section>
+        <section>
+            <h2>Permissions</h2>
+            <pre id="permissions-output">Loading permissions...</pre>
+        </section>
+    </main>
+    <script>
+        (async () => {
+            const root = document.getElementById('rbac-app');
+            const headers = { Accept: 'application/json' };
+            const [rolesRes, permsRes] = await Promise.all([
+                fetch(root.dataset.rolesEndpoint, { headers }),
+                fetch(root.dataset.permissionsEndpoint, { headers }),
+            ]);
+            document.getElementById('roles-output').textContent = JSON.stringify(await rolesRes.json(), null, 2);
+            document.getElementById('permissions-output').textContent = JSON.stringify(await permsRes.json(), null, 2);
+        })();
+    </script>
+</body>
+</html>

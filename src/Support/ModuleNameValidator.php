@@ -2,6 +2,7 @@
 
 namespace Mel\ModularInstaller\Support;
 
+use Illuminate\Support\Str;
 use Mel\ModularInstaller\Exceptions\InvalidModuleNameException;
 
 class ModuleNameValidator
@@ -90,18 +91,37 @@ class ModuleNameValidator
         'yield',
     ];
 
-    public static function validate(string $name): void
+    /**
+     * Validate a raw module name (accepts kebab-case, snake_case, lowercase, or StudlyCase)
+     * and return normalized identifiers: ['name' => StudlyCase, 'slug' => lowercase-kebab].
+     *
+     * @return array{name: string, slug: string}
+     */
+    public static function normalize(string $input): array
     {
-        if ($name === '' || ! preg_match('/^[A-Z][A-Za-z0-9]*$/', $name)) {
+        if ($input === '' || ! preg_match('/^[A-Za-z][A-Za-z0-9]*(?:[-_][A-Za-z0-9]+)*$/', $input)) {
             throw new InvalidModuleNameException(
-                "Invalid module name [{$name}]. Module names must be StudlyCase alphanumeric starting with an uppercase letter (for example, Users)."
+                "Invalid module name [{$input}]. Use letters, digits, hyphens, or underscores starting with a letter (for example, users or user-management)."
             );
         }
 
-        if (in_array(strtolower($name), self::RESERVED_KEYWORDS, true)) {
+        $studly = Str::studly(str_replace('-', '_', $input));
+        $slug = Str::kebab($studly);
+
+        if (in_array(strtolower($studly), self::RESERVED_KEYWORDS, true)) {
             throw new InvalidModuleNameException(
-                "Invalid module name [{$name}]. PHP reserved keywords cannot be used as module names."
+                "Invalid module name [{$input}]. PHP reserved keywords cannot be used as module names."
             );
         }
+
+        return [
+            'name' => $studly,
+            'slug' => $slug,
+        ];
+    }
+
+    public static function validate(string $name): void
+    {
+        self::normalize($name);
     }
 }

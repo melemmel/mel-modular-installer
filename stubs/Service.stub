@@ -1,0 +1,36 @@
+<?php
+
+namespace {{ namespace }}\{{ name }}\Services;
+
+class {{ singular }}Service
+{
+    /**
+     * Retrieve module summary data for the API layer.
+     *
+     * @return array<string, mixed>
+     */
+    public function status(): array
+    {
+        return [
+            'module' => '{{ name }}',
+            'slug' => '{{ slug }}',
+            'status' => 'ok',
+        ];
+    }
+
+    /**
+     * Handle creation logic for a validated payload.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    public function create(array $data): array
+    {
+        return [
+            'module' => '{{ name }}',
+            'slug' => '{{ slug }}',
+            'name' => $data['name'],
+            'status' => 'created',
+        ];
+    }
+}
