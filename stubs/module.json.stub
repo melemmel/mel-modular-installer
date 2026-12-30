@@ -1,0 +1,8 @@
+{
+    "name": "{{ name }}",
+    "description": "{{ description }}",
+    "version": "1.0.0",
+    "enabled": true,
+    "provider": "{{ provider_json }}",
+    "dependencies": []
+}

@@ -1,0 +1,88 @@
+<?php
+
+namespace Mel\ModularInstaller\Tests\Feature;
+
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\File;
+use Mel\ModularInstaller\ModularServiceProvider;
+use Mel\ModularInstaller\ModuleManager;
+use Mel\ModularInstaller\Tests\TestCase;
+
+class ServiceProviderAndConfigTest extends TestCase
+{
+    public function test_composer_json_declares_laravel_package_auto_discovery(): void
+    {
+        $composerPath = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'composer.json';
+        $composer = json_decode((string) file_get_contents($composerPath), true, 512, JSON_THROW_ON_ERROR);
+
+        $this->assertContains(
+            ModularServiceProvider::class,
+            $composer['extra']['laravel']['providers'] ?? []
+        );
+    }
+
+    public function test_service_provider_registers_manager_and_commands(): void
+    {
+        $this->assertInstanceOf(ModuleManager::class, $this->app->make(ModuleManager::class));
+        $this->assertSame($this->app->make(ModuleManager::class), $this->app->make('modular.manager'));
+
+        $commands = array_keys(Artisan::all());
+
+        foreach ([
+            'mel:install',
+            'mel:module',
+            'mel:module:list',
+            'mel:module:enable',
+            'mel:module:disable',
+            'mel:deploy',
+        ] as $expectedCommand) {
+            $this->assertContains($expectedCommand, $commands);
+        }
+    }
+
+    public function test_default_configuration_values_are_loaded(): void
+    {
+        $defaultConfig = require dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'config' . DIRECTORY_SEPARATOR . 'modular.php';
+
+        $this->assertSame(base_path('Modules'), $defaultConfig['modules_path']);
+        $this->assertSame('Modules', $defaultConfig['namespace']);
+        $this->assertTrue($defaultConfig['auto_discover']);
+        $this->assertSame([], $defaultConfig['modules']);
+    }
+
+    public function test_configuration_can_be_published_with_modular_config_tag(): void
+    {
+        $configPath = config_path('modular.php');
+        File::delete($configPath);
+
+        $this->artisan('vendor:publish', ['--tag' => 'modular-config'])
+            ->assertSuccessful();
+
+        $this->assertFileExists($configPath);
+        $published = require $configPath;
+        $this->assertSame('Modules', $published['namespace']);
+    }
+
+    public function test_install_command_creates_modules_directory_and_publishes_config_without_clobbering(): void
+    {
+        $configPath = config_path('modular.php');
+        File::delete($configPath);
+
+        $this->assertDirectoryDoesNotExist($this->tempModulesPath);
+
+        $this->artisan('mel:install')
+            ->assertSuccessful();
+
+        $this->assertDirectoryExists($this->tempModulesPath);
+        $this->assertFileExists($configPath);
+
+        // Customize config and re-run mel:install without --force to verify it is preserved.
+        File::put($configPath, "<?php return ['namespace' => 'CustomModules'];\n");
+
+        $this->artisan('mel:install')
+            ->assertSuccessful();
+
+        $preserved = require $configPath;
+        $this->assertSame('CustomModules', $preserved['namespace']);
+    }
+}
