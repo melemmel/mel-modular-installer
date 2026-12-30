@@ -1,5 +1,5 @@
 @props([
-    'id' => 'mel-toast',
+    'id' => 'admin-toast',
     'title' => 'Notification',
     'subtitle' => 'Just now',
     'variant' => 'primary',

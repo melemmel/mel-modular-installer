@@ -1,22 +1,31 @@
 @props([
     'label' => 'Metric',
     'value' => '0',
-    'trend' => null,
-    'icon' => 'bi-bar-chart-fill',
-    'variant' => 'primary',
+    'delta' => null,
+    'deltaType' => 'up',
+    'comparison' => null,
+    'icon' => 'bi-folder',
+    'color' => 'c1',
     'valueId' => null,
 ])
-<div {{ $attributes->merge(['class' => 'card mel-stat-card h-100']) }}>
-    <div class="card-body d-flex align-items-center justify-content-between gap-3">
-        <div>
-            <div class="text-body-secondary small fw-medium mb-1">{{ $label }}</div>
-            <div class="fs-3 fw-bold lh-1 mb-1" @if ($valueId) id="{{ $valueId }}" @endif>{{ $value }}</div>
-            @if ($trend)
-                <span class="badge bg-{{ $variant }}-subtle text-{{ $variant }}-emphasis rounded-pill">{{ $trend }}</span>
+<div {{ $attributes->merge(['class' => 'stat-card']) }}>
+    <div class="stat-card__top">
+        <span class="stat-card__label">{{ $label }}</span>
+        <span class="stat-card__icon stat-card__icon--{{ $color }}">
+            <i class="bi {{ $icon }}"></i>
+        </span>
+    </div>
+    <div class="stat-card__value" @if ($valueId) id="{{ $valueId }}" @endif>{{ $value }}</div>
+    @if ($delta || $comparison)
+        <div class="stat-card__meta">
+            @if ($delta)
+                <span class="{{ $deltaType === 'down' ? 'delta-down' : 'delta-up' }}">
+                    {{ $deltaType === 'down' ? '↓' : '↑' }} {{ $delta }}
+                </span>
+            @endif
+            @if ($comparison)
+                <span>{{ $comparison }}</span>
             @endif
         </div>
-        <div class="mel-stat-icon bg-{{ $variant }}-subtle text-{{ $variant }}">
-            <i class="bi {{ $icon }}"></i>
-        </div>
-    </div>
+    @endif
 </div>

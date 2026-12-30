@@ -5,5 +5,5 @@ use {{ namespace }}\Auth\Controllers\Web\AuthPageController;
 
 Route::get('login', [AuthPageController::class, 'login'])->name('login');
 Route::get('register', [AuthPageController::class, 'register'])->name('register');
-Route::get('dashboard', [AuthPageController::class, 'dashboard'])->name('mel.dashboard');
-Route::get('admin/components', [AuthPageController::class, 'components'])->name('mel.components');
+Route::get('dashboard', [AuthPageController::class, 'dashboard'])->name('admin.dashboard');
+Route::get('admin/components', [AuthPageController::class, 'components'])->name('admin.components');

@@ -1,44 +1,49 @@
-<x-mel.layout title="Users Management" active="users" subtitle="Decoupled Mel Bootstrap UI powered by {{ $apiEndpoint }}">
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
-        <x-mel.breadcrumb :items="[['label' => 'Dashboard', 'url' => '/dashboard'], ['label' => 'Users Management']]" />
-        <x-mel.button variant="primary" size="sm" icon="bi-person-plus-fill" data-bs-toggle="modal" data-bs-target="#createUserModal">
-            Add User
-        </x-mel.button>
+<x-admin.layout title="Users" active="users">
+    <div class="page-header">
+        <div>
+            <h1>Users</h1>
+            <p class="subtitle">Manage workspace accounts, status, and assigned roles.</p>
+        </div>
+        <div class="page-header__actions">
+            <button type="button" class="m-btn m-btn--primary" data-bs-toggle="modal" data-bs-target="#createUserModal">
+                <i class="bi bi-plus-lg"></i> Add user
+            </button>
+        </div>
     </div>
 
-    <x-mel.card title="Users Directory" subtitle="Live REST API CRUD ({{ $apiEndpoint }})" :flush="true">
+    <x-admin.card title="Users Directory" subtitle="REST API: {{ $apiEndpoint }}" :flush="true">
         <x-slot:actions>
-            <input type="search" id="users-search" class="form-control form-control-sm" placeholder="Search name or email..." style="max-width: 220px;">
-            <select id="users-status-filter" class="form-select form-select-sm" style="max-width: 140px;">
-                <option value="">All Status</option>
+            <input type="search" id="users-search" class="form-control form-control-sm" placeholder="Search name or email..." style="width: 220px;">
+            <select id="users-status-filter" class="form-select form-select-sm" style="width: 130px;">
+                <option value="">All status</option>
                 <option value="active">Active</option>
                 <option value="inactive">Inactive</option>
             </select>
         </x-slot:actions>
 
-        <x-mel.table :headers="['ID', 'Name', 'Email', 'Status', 'Roles', 'Actions']">
+        <x-admin.table :headers="['ID', 'Name', 'Email', 'Status', 'Roles', 'Actions']">
             <tbody id="users-table-body">
                 <tr>
-                    <td colspan="6" class="text-center text-body-secondary py-4">
-                        <x-mel.spinner size="sm" /> Loading users...
+                    <td colspan="6" class="text-center py-4" style="color:var(--m-text-faint);">
+                        <x-admin.spinner size="sm" /> Loading users...
                     </td>
                 </tr>
             </tbody>
-        </x-mel.table>
-    </x-mel.card>
+        </x-admin.table>
+    </x-admin.card>
 
-    <x-mel.modal id="createUserModal" title="Create User">
+    <x-admin.modal id="createUserModal" title="Add user">
         <form id="create-user-form">
-            <x-mel.input name="name" label="Full Name" required />
-            <x-mel.input name="email" type="email" label="Email" required />
-            <x-mel.input name="password" type="password" label="Password" required />
-            <x-mel.select name="status" label="Status" :options="['active' => 'Active', 'inactive' => 'Inactive']" selected="active" />
+            <x-admin.input name="name" label="Full name" required />
+            <x-admin.input name="email" type="email" label="Email" required />
+            <x-admin.input name="password" type="password" label="Password" required />
+            <x-admin.select name="status" label="Status" :options="['active' => 'Active', 'inactive' => 'Inactive']" selected="active" />
             <div class="d-flex justify-content-end gap-2">
-                <x-mel.button variant="secondary" outline data-bs-dismiss="modal">Cancel</x-mel.button>
-                <x-mel.button type="submit" variant="primary">Create User</x-mel.button>
+                <button type="button" class="m-btn" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="m-btn m-btn--primary">Create user</button>
             </div>
         </form>
-    </x-mel.modal>
+    </x-admin.modal>
 
     @push('scripts')
     <script>
@@ -58,10 +63,10 @@
                 const items = json.data || [];
 
                 tbody.innerHTML = items.map((u) => {
-                    const roles = (u.roles || []).map((r) => `<span class="badge bg-primary-subtle text-primary-emphasis rounded-pill me-1">${r.name}</span>`).join('') || '<span class="text-body-secondary small">—</span>';
+                    const roles = (u.roles || []).map((r) => `<span class="status-pill status-pill--info me-1">${r.name}</span>`).join('') || '<span style="color:var(--m-text-faint);">—</span>';
                     const badge = u.status === 'active'
-                        ? '<span class="badge bg-success-subtle text-success-emphasis rounded-pill">Active</span>'
-                        : '<span class="badge bg-secondary-subtle text-secondary-emphasis rounded-pill">Inactive</span>';
+                        ? '<span class="status-pill status-pill--success">active</span>'
+                        : '<span class="status-pill status-pill--muted">inactive</span>';
                     return `<tr>
                         <td>#${u.id}</td>
                         <td class="fw-medium">${u.name}</td>
@@ -70,25 +75,24 @@
                         <td>${roles}</td>
                         <td><button class="btn btn-outline-danger btn-sm" data-delete-user="${u.id}"><i class="bi bi-trash"></i></button></td>
                     </tr>`;
-                }).join('') || '<tr><td colspan="6" class="text-center text-body-secondary py-4">No users found.</td></tr>';
+                }).join('') || '<tr><td colspan="6" class="text-center py-4" style="color:var(--m-text-faint);">No users found.</td></tr>';
             }
 
             document.getElementById('create-user-form').addEventListener('submit', async (e) => {
                 e.preventDefault();
-                const form = new FormData(e.target);
                 const res = await fetch(endpoint, {
                     method: 'POST',
                     headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf },
-                    body: JSON.stringify(Object.fromEntries(form.entries())),
+                    body: JSON.stringify(Object.fromEntries(new FormData(e.target).entries())),
                 });
                 if (!res.ok) {
                     const err = await res.json().catch(() => ({}));
-                    window.melToast('Error', err.message || 'Could not create user.', 'danger');
+                    window.adminToast('Error', err.message || 'Could not create user.', 'danger');
                     return;
                 }
                 bootstrap.Modal.getInstance(document.getElementById('createUserModal'))?.hide();
                 e.target.reset();
-                window.melToast('Users', 'User created successfully.', 'success');
+                window.adminToast('Users', 'User created successfully.', 'success');
                 loadUsers();
             });
 
@@ -99,7 +103,7 @@
                     method: 'DELETE',
                     headers: { Accept: 'application/json', 'X-CSRF-TOKEN': csrf },
                 });
-                window.melToast('Users', 'User deleted.', 'warning');
+                window.adminToast('Users', 'User deleted.', 'warning');
                 loadUsers();
             });
 
@@ -109,4 +113,4 @@
         })();
     </script>
     @endpush
-</x-mel.layout>
+</x-admin.layout>

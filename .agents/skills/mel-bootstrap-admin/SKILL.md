@@ -1,26 +1,27 @@
 ---
 name: mel-bootstrap-admin
-description: Build and theme UI views using the Mel Bootstrap Admin Dashboard layout, CSS theme tokens, light/dark color modes, and reusable Blade components in resources/views/components/mel/. Use whenever creating admin pages, forms, tables, modals, auth screens, or theming Bootstrap components in a Mel Modular Installer app.
+description: Build and theme UI views using the white-labeled Bootstrap 5.3 Admin Dashboard layout (CoolAdmin 3.6 design system), CSS tokens, 6 accent presets, light/dark modes, and reusable Blade components in resources/views/components/admin/. Use whenever creating admin pages, forms, tables, modals, auth screens, or theming Bootstrap components.
 ---
 
-# Mel Bootstrap Admin Dashboard UI System
+# Bootstrap 5.3 Admin Dashboard UI System
 
-The **Mel Bootstrap Admin Dashboard** provides a unified light/dark Bootstrap theme across every Bootstrap component, living in Laravel's default `resources/` directory.
+This project includes a clean, white-labeled Bootstrap 5.3 Admin Dashboard inspired by CoolAdmin 3.6 (`Inter` font, `#1c2333` collapsible `260px`/`72px` sidebar, flat `64px` topbar with `⌘K` search, 6 accent color presets, light/dark modes, and density controls). All brand titles and copyrights read dynamically from `config('app.name')`.
 
 ## Key Files
 
-- Theme stylesheet: `resources/css/mel-admin.css`
-- TypeScript dashboard controller (sidebar toggle, light/dark theme persistence, Bootstrap tooltips/popovers/toasts): `resources/js/mel-admin.ts`
+- Theme stylesheet: `resources/css/admin.css`
+- TypeScript shell controller (theme mode, 6 accent presets, density, sidebar collapse, `⌘K` search, toasts): `resources/js/admin.ts`
 - Layout shells:
-  - `<x-mel.layout title="Dashboard" active="dashboard">` (sidebar, top navbar, search, theme toggle, user menu, toast container)
-  - `<x-mel.auth-layout title="Sign In">` (centered branded auth card for Login & Register)
-- Reusable themed Blade components (`resources/views/components/mel/`):
-  - `card`, `stat-card`, `alert`, `badge`, `button`, `input`, `select`, `textarea`, `switch`, `modal`, `table`, `breadcrumb`, `progress`, `spinner`, `toast`, `accordion`, `tabs`, `offcanvas`, `dropdown`, `list-group`, `pagination`, `placeholder`
-- Full interactive component showcase page: `GET /admin/components` (`resources/views/mel-admin/components.blade.php`)
+  - `<x-admin.layout title="Projects" active="dashboard">`
+  - `<x-admin.auth-layout title="Sign in">`
+- Reusable themed Blade components (`resources/views/components/admin/`):
+  - `card`, `stat-card`, `alert`, `badge`, `button`, `input`, `select`, `textarea`, `switch`, `modal`, `table`, `breadcrumb`, `progress`, `spinner`, `toast`, `accordion`, `tabs`, `offcanvas`, `dropdown`, `list-group`, `pagination`
+- Dashboard & Component Showcase views (`resources/views/admin/`):
+  - `dashboard.blade.php` (`GET /dashboard`)
+  - `components.blade.php` (`GET /admin/components`)
 
-## Theming Rules (Bootstrap Token System)
+## Theming & Layout Rules
 
-- Color modes use Bootstrap's native `data-bs-theme="light"` and `data-bs-theme="dark"` attribute on `<html>`.
-- Customize brand palette by overriding `--mel-*` and `--bs-*` tokens in `resources/css/mel-admin.css` (never hardcode hex colors inline in Blade templates).
-- Keep frontend data fetching decoupled: call backend JSON endpoints (`/api/v1/...`) using the typed TypeScript clients in `resources/js/modules/{slug}/`.
-- Follow Bootstrap accessibility practices: semantic landmarks (`<aside>`, `<header>`, `<main>`), `aria-label` on icon-only buttons, visible focus rings, and `role="alert"` / `aria-live="polite"` on dynamic feedback.
+- Never hardcode a brand name; always read `config('app.name')`.
+- Use `--m-*` CSS variables (`--m-bg`, `--m-surface`, `--m-border`, `--m-accent`, `--m-c1`..`--m-c4`, `--m-success`, `--m-warning`, `--m-danger`) so all 6 accent presets (`blue`, `purple`, `teal`, `rose`, `amber`, `graphite`) and light/dark modes (`data-bs-theme="light"|"dark"`) apply uniformly.
+- Keep frontend data fetching decoupled by calling `/api/v1/...` endpoints through the typed TypeScript clients in `resources/js/modules/{slug}/`.

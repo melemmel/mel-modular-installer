@@ -1,5 +1,5 @@
 @props([
-    'id' => 'mel-tabs',
+    'id' => 'admin-tabs',
     'tabs' => [],
     'pills' => false,
 ])

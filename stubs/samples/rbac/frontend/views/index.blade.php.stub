@@ -1,61 +1,64 @@
-<x-mel.layout title="Role-Based Access Control" active="rbac" subtitle="Manage roles and permissions via {{ $rolesEndpoint }} & {{ $permissionsEndpoint }}">
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
-        <x-mel.breadcrumb :items="[['label' => 'Dashboard', 'url' => '/dashboard'], ['label' => 'Roles & Permissions']]" />
-        <div class="d-flex gap-2">
-            <x-mel.button variant="outline-primary" size="sm" icon="bi-key-fill" data-bs-toggle="modal" data-bs-target="#createPermissionModal">
-                Add Permission
-            </x-mel.button>
-            <x-mel.button variant="primary" size="sm" icon="bi-shield-plus" data-bs-toggle="modal" data-bs-target="#createRoleModal">
-                Add Role
-            </x-mel.button>
+<x-admin.layout title="Roles &amp; Permissions" active="rbac">
+    <div class="page-header">
+        <div>
+            <h1>Roles &amp; Permissions</h1>
+            <p class="subtitle">Configure role-based access control, permissions, and middleware policies.</p>
+        </div>
+        <div class="page-header__actions">
+            <button type="button" class="m-btn" data-bs-toggle="modal" data-bs-target="#createPermissionModal">
+                <i class="bi bi-key"></i> Add permission
+            </button>
+            <button type="button" class="m-btn m-btn--primary" data-bs-toggle="modal" data-bs-target="#createRoleModal">
+                <i class="bi bi-plus-lg"></i> Add role
+            </button>
         </div>
     </div>
 
-    <div class="row g-4">
+    <div class="row row-tight">
         <div class="col-12 col-lg-7">
-            <x-mel.card title="Roles" subtitle="API: {{ $rolesEndpoint }}" :flush="true">
-                <x-mel.table :headers="['Role', 'Slug', 'Permissions', 'Actions']">
+            <x-admin.card title="Roles" subtitle="API: {{ $rolesEndpoint }}" :flush="true">
+                <x-admin.table :headers="['Role', 'Slug', 'Permissions', '']">
                     <tbody id="roles-table-body">
-                        <tr><td colspan="4" class="text-center text-body-secondary py-4"><x-mel.spinner size="sm" /> Loading roles...</td></tr>
+                        <tr><td colspan="4" class="text-center py-4" style="color:var(--m-text-faint);"><x-admin.spinner size="sm" /> Loading roles...</td></tr>
                     </tbody>
-                </x-mel.table>
-            </x-mel.card>
+                </x-admin.table>
+            </x-admin.card>
         </div>
 
         <div class="col-12 col-lg-5">
-            <x-mel.card title="Permissions" subtitle="API: {{ $permissionsEndpoint }}" :flush="true">
-                <x-mel.table :headers="['Permission', 'Slug', 'Group', '']">
+            <x-admin.card title="Permissions" subtitle="API: {{ $permissionsEndpoint }}" :flush="true">
+                <x-admin.table :headers="['Permission', 'Slug', 'Group', '']">
                     <tbody id="permissions-table-body">
-                        <tr><td colspan="4" class="text-center text-body-secondary py-4"><x-mel.spinner size="sm" /> Loading permissions...</td></tr>
+                        <tr><td colspan="4" class="text-center py-4" style="color:var(--m-text-faint);"><x-admin.spinner size="sm" /> Loading permissions...</td></tr>
                     </tbody>
-                </x-mel.table>
-            </x-mel.card>
+                </x-admin.table>
+            </x-admin.card>
         </div>
     </div>
 
-    <x-mel.modal id="createRoleModal" title="Create Role">
+    <x-admin.modal id="createRoleModal" title="Add role">
         <form id="create-role-form">
-            <x-mel.input name="name" label="Role Name" placeholder="Moderator" required />
-            <x-mel.input name="slug" label="Slug (optional)" placeholder="moderator" />
-            <x-mel.input name="description" label="Description" placeholder="Can moderate content" />
+            <x-admin.input name="name" label="Role name" placeholder="Moderator" required />
+            <x-admin.input name="slug" label="Slug (optional)" placeholder="moderator" />
+            <x-admin.input name="description" label="Description" placeholder="Can moderate content" />
             <div class="d-flex justify-content-end gap-2">
-                <x-mel.button variant="secondary" outline data-bs-dismiss="modal">Cancel</x-mel.button>
-                <x-mel.button type="submit" variant="primary">Create Role</x-mel.button>
+                <button type="button" class="m-btn" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="m-btn m-btn--primary">Create role</button>
             </div>
         </form>
-    </x-mel.modal>
+    </x-admin.modal>
 
-    <x-mel.modal id="createPermissionModal" title="Create Permission">
+    <x-admin.modal id="createPermissionModal" title="Add permission">
         <form id="create-permission-form">
-            <x-mel.input name="name" label="Permission Name" placeholder="Export Reports" required />
-            <x-mel.input name="slug" label="Slug" placeholder="reports.export" />
-            <x-mel.input name="group" label="Group" placeholder="reports" />
+            <x-admin.input name="name" label="Permission name" placeholder="Export Reports" required />
+            <x-admin.input name="slug" label="Slug" placeholder="reports.export" />
+            <x-admin.input name="group" label="Group" placeholder="reports" />
             <div class="d-flex justify-content-end gap-2">
-                <x-mel.button variant="secondary" outline data-bs-dismiss="modal">Cancel</x-mel.button>
-                <x-mel.button type="submit" variant="primary">Create Permission</x-mel.button>
+                <button type="button" class="m-btn" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="m-btn m-btn--primary">Create permission</button>
             </div>
         </form>
-    </x-mel.modal>
+    </x-admin.modal>
 
     @push('scripts')
     <script>
@@ -71,21 +74,21 @@
                 ]);
 
                 document.getElementById('roles-table-body').innerHTML = (rolesRes.data || []).map((r) => {
-                    const perms = (r.permissions || []).map((p) => `<span class="badge bg-info-subtle text-info-emphasis rounded-pill me-1">${p.slug}</span>`).join('') || '<span class="text-body-secondary small">None</span>';
+                    const perms = (r.permissions || []).map((p) => `<span class="status-pill status-pill--info me-1">${p.slug}</span>`).join('') || '<span style="color:var(--m-text-faint);">None</span>';
                     return `<tr>
                         <td class="fw-medium">${r.name}</td>
                         <td><code>${r.slug}</code></td>
                         <td>${perms}</td>
-                        <td><button class="btn btn-outline-danger btn-sm" data-delete-role="${r.id}"><i class="bi bi-trash"></i></button></td>
+                        <td class="text-end"><button class="btn btn-outline-danger btn-sm" data-delete-role="${r.id}"><i class="bi bi-trash"></i></button></td>
                     </tr>`;
-                }).join('') || '<tr><td colspan="4" class="text-center text-body-secondary py-4">No roles found.</td></tr>';
+                }).join('') || '<tr><td colspan="4" class="text-center py-4" style="color:var(--m-text-faint);">No roles found.</td></tr>';
 
                 document.getElementById('permissions-table-body').innerHTML = (permsRes.data || []).map((p) => `<tr>
                     <td class="fw-medium">${p.name}</td>
                     <td><code>${p.slug}</code></td>
-                    <td><span class="badge bg-secondary-subtle text-secondary-emphasis">${p.group || 'general'}</span></td>
-                    <td><button class="btn btn-outline-danger btn-sm" data-delete-perm="${p.id}"><i class="bi bi-trash"></i></button></td>
-                </tr>`).join('') || '<tr><td colspan="4" class="text-center text-body-secondary py-4">No permissions found.</td></tr>';
+                    <td><span class="status-pill status-pill--muted">${p.group || 'general'}</span></td>
+                    <td class="text-end"><button class="btn btn-outline-danger btn-sm" data-delete-perm="${p.id}"><i class="bi bi-trash"></i></button></td>
+                </tr>`).join('') || '<tr><td colspan="4" class="text-center py-4" style="color:var(--m-text-faint);">No permissions found.</td></tr>';
             }
 
             document.getElementById('create-role-form').addEventListener('submit', async (e) => {
@@ -98,7 +101,7 @@
                 if (res.ok) {
                     bootstrap.Modal.getInstance(document.getElementById('createRoleModal'))?.hide();
                     e.target.reset();
-                    window.melToast('RBAC', 'Role created.', 'success');
+                    window.adminToast('RBAC', 'Role created.', 'success');
                     loadRbac();
                 }
             });
@@ -113,7 +116,7 @@
                 if (res.ok) {
                     bootstrap.Modal.getInstance(document.getElementById('createPermissionModal'))?.hide();
                     e.target.reset();
-                    window.melToast('RBAC', 'Permission created.', 'success');
+                    window.adminToast('RBAC', 'Permission created.', 'success');
                     loadRbac();
                 }
             });
@@ -122,7 +125,7 @@
                 const btn = e.target.closest('[data-delete-role]');
                 if (!btn) return;
                 await fetch(`${rolesUrl}/${btn.dataset.deleteRole}`, { method: 'DELETE', headers: { Accept: 'application/json', 'X-CSRF-TOKEN': csrf } });
-                window.melToast('RBAC', 'Role deleted.', 'warning');
+                window.adminToast('RBAC', 'Role deleted.', 'warning');
                 loadRbac();
             });
 
@@ -130,7 +133,7 @@
                 const btn = e.target.closest('[data-delete-perm]');
                 if (!btn) return;
                 await fetch(`${permsUrl}/${btn.dataset.deletePerm}`, { method: 'DELETE', headers: { Accept: 'application/json', 'X-CSRF-TOKEN': csrf } });
-                window.melToast('RBAC', 'Permission deleted.', 'warning');
+                window.adminToast('RBAC', 'Permission deleted.', 'warning');
                 loadRbac();
             });
 
@@ -138,4 +141,4 @@
         })();
     </script>
     @endpush
-</x-mel.layout>
+</x-admin.layout>

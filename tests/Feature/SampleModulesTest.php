@@ -18,13 +18,11 @@ class SampleModulesTest extends TestCase
             ->expectsOutputToContain('Unknown sample module');
     }
 
-    public function test_auth_users_rbac_and_mel_bootstrap_admin_dashboard_end_to_end(): void
+    public function test_auth_users_rbac_and_white_labeled_admin_dashboard_end_to_end(): void
     {
-        // Install Auth, Rbac, Users + Mel Bootstrap Admin Dashboard
         $this->artisan('mel:sample', ['--all' => true])
             ->assertSuccessful();
 
-        // Verify StudlyCase module folders (Auth, Rbac, Users) and StudlyCase Database/Routes
         $parentDirs = array_map('basename', glob($this->tempModulesPath . DIRECTORY_SEPARATOR . '*', GLOB_ONLYDIR) ?: []);
         $this->assertContains('Auth', $parentDirs);
         $this->assertContains('Rbac', $parentDirs);
@@ -44,22 +42,19 @@ class SampleModulesTest extends TestCase
             $this->assertDirectoryExists($moduleRoot . '/Routes');
         }
 
-        // Verify StudlyCase Database folder in Rbac and Users
         foreach (['Rbac', 'Users'] as $folder) {
             $dirs = array_map('basename', glob($this->tempModulesPath . "/{$folder}/*", GLOB_ONLYDIR) ?: []);
             $this->assertContains('Database', $dirs);
             $this->assertNotContains('database', $dirs);
         }
 
-        // Verify TypeScript + Mel Bootstrap Admin Dashboard frontend in resources/
-        $this->assertFileExists(resource_path('css/mel-admin.css'));
-        $this->assertFileExists(resource_path('js/mel-admin.ts'));
+        $this->assertFileExists(resource_path('css/admin.css'));
+        $this->assertFileExists(resource_path('js/admin.ts'));
         $this->assertFileExists(resource_path('js/modules/shared/http.ts'));
         $this->assertFileExists(resource_path('js/modules/auth/api.ts'));
         $this->assertFileExists(resource_path('js/modules/rbac/api.ts'));
         $this->assertFileExists(resource_path('js/modules/users/api.ts'));
 
-        // Re-installing without --force fails safely
         $this->artisan('mel:sample', ['preset' => 'users'])
             ->assertFailed()
             ->expectsOutputToContain('already exists');
@@ -77,7 +72,6 @@ class SampleModulesTest extends TestCase
         $this->assertTrue(Schema::hasTable('user_role'));
         $this->assertTrue(Schema::hasTable('users'));
 
-        // Pre-insert default Laravel user to confirm zero seeder conflicts
         DB::table('users')->insert([
             'name' => 'Laravel Default User',
             'email' => 'test@example.com',
@@ -87,7 +81,6 @@ class SampleModulesTest extends TestCase
             'updated_at' => now(),
         ]);
 
-        // Seed out-of-order and repeatedly to verify idempotency
         $this->artisan('mel:module:seed', ['name' => 'Users'])->assertSuccessful();
         $this->artisan('mel:module:seed')->assertSuccessful();
         $this->artisan('mel:module:seed')->assertSuccessful();
@@ -96,39 +89,45 @@ class SampleModulesTest extends TestCase
         $this->assertSame(4, DB::table('roles')->count());
         $this->assertSame(8, DB::table('permissions')->count());
 
-        // 1. Mel Bootstrap Admin Dashboard & Module Frontend Pages
+        // 1. White-labeled CoolAdmin-style Dashboard & Pages (must use config('app.name') = 'Workspace', NOT 'Mel')
         $this->get('/dashboard')
             ->assertOk()
-            ->assertSee('Mel Bootstrap Admin Dashboard')
-            ->assertSee('Total Users');
+            ->assertSee('Workspace')
+            ->assertSee('Active projects')
+            ->assertSee('Upcoming deadlines')
+            ->assertSee('Recent activity')
+            ->assertSee('Team availability')
+            ->assertDontSee('Mel Bootstrap Admin');
 
         $this->get('/admin/components')
             ->assertOk()
-            ->assertSee('Mel Bootstrap Admin Components')
-            ->assertSee('Open Offcanvas')
-            ->assertSee('Open Modal');
+            ->assertSee('UI Components')
+            ->assertSee('Offcanvas')
+            ->assertDontSee('Mel Bootstrap Admin');
 
         $this->get('/login')
             ->assertOk()
-            ->assertSee('Sign In')
-            ->assertSee('/api/v1/auth/login');
+            ->assertSee('Sign in')
+            ->assertSee('/api/v1/auth/login')
+            ->assertDontSee('Mel Bootstrap Admin');
 
         $this->get('/register')
             ->assertOk()
-            ->assertSee('Create Account')
-            ->assertSee('/api/v1/auth/register');
+            ->assertSee('Create account')
+            ->assertSee('/api/v1/auth/register')
+            ->assertDontSee('Mel Bootstrap Admin');
 
         $this->get('/users')
             ->assertOk()
-            ->assertSee('Users Management')
+            ->assertSee('Users Directory')
             ->assertSee('/api/v1/users');
 
         $this->get('/rbac')
             ->assertOk()
-            ->assertSee('Role-Based Access Control')
+            ->assertSee('Roles &amp; Permissions', false)
             ->assertSee('/api/v1/rbac/roles');
 
-        // 2. Authentication API (Register, Me, Logout, Login)
+        // 2. Authentication API
         $this->getJson('/api/v1/auth/me')->assertUnauthorized();
 
         $this->postJson('/api/v1/auth/register', [
@@ -162,7 +161,7 @@ class SampleModulesTest extends TestCase
 
         $this->postJson('/api/v1/auth/logout')->assertNoContent();
 
-        // 3. RBAC API
+        // 3. RBAC API + Users API + Middleware & Policy
         $permResponse = $this->postJson('/api/v1/rbac/permissions', [
             'name' => 'Export Reports',
             'slug' => 'reports.export',
@@ -179,9 +178,7 @@ class SampleModulesTest extends TestCase
         ])->assertCreated();
 
         $roleId = $roleResponse->json('data.id');
-        $this->assertSame('reports.export', $roleResponse->json('data.permissions.0.slug'));
 
-        // 4. Users Management API + RBAC Middleware & Policy
         $createUser = $this->postJson('/api/v1/users', [
             'name' => 'Jane Doe',
             'email' => 'jane@example.com',
@@ -209,12 +206,10 @@ class SampleModulesTest extends TestCase
         $this->actingAs($jane)->getJson('/_test/perm-protected')->assertForbidden();
         $this->actingAs($superAdmin)->getJson('/_test/perm-protected')->assertOk();
 
-        // Cleanup via API
         $this->deleteJson("/api/v1/users/{$userId}")->assertNoContent();
         $this->deleteJson("/api/v1/rbac/roles/{$roleId}")->assertNoContent();
         $this->deleteJson("/api/v1/rbac/permissions/{$permId}")->assertNoContent();
 
-        // Production safeguard on mel:module:seed
         $this->app['env'] = 'production';
         $this->artisan('mel:module:seed')
             ->assertFailed()

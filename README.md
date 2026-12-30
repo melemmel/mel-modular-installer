@@ -16,11 +16,14 @@ Monolith + Bootstrap).
     `Policies`, `Providers`, `Requests`, `Resources`, `Routes`, and
     `Services` (no nested `app/`, `Http/`, or frontend `resources/`
     folders inside backend modules).
--   **Ready-made Mel Bootstrap Admin Dashboard** in Laravel's default
-    `resources/` directory (`resources/css/mel-admin.css`,
-    `resources/js/mel-admin.ts`, `resources/views/mel-admin/`, and 23
-    reusable themed `<x-mel.*>` Blade components covering all Bootstrap
-    5.3 components in both Light & Dark mode).
+-   **Ready-made White-Labeled Bootstrap 5.3 Admin Dashboard** in
+    Laravel's default `resources/` directory (`resources/css/admin.css`,
+    `resources/js/admin.ts`, `resources/views/admin/`, and 23 reusable
+    `<x-admin.*>` Blade components): collapsible `#1c2333` sidebar
+    (`260px` / `72px` icon rail), flat `64px` topbar with `⌘K` search,
+    6 accent color presets (Blue, Purple, Teal, Rose, Amber, Graphite),
+    Light/Dark modes, and layout density toggle—branded dynamically from
+    `config('app.name')`.
 -   **TypeScript frontend API layer** under `resources/js/modules/`
     (`shared/http.ts`, `{slug}/types.ts`, `{slug}/api.ts`,
     `{slug}/index.ts`).
@@ -135,15 +138,15 @@ modules/
 
 resources/                                  # Default Laravel frontend folder
 ├── css/
-│   └── mel-admin.css                       # Mel Bootstrap Admin light & dark theme
+│   └── admin.css                           # Bootstrap 5.3 admin theme (6 accents + dark mode)
 ├── js/
-│   ├── mel-admin.ts                        # Theme toggle, sidebar, toasts, tooltips
+│   ├── admin.ts                            # Theme, accent presets, density, sidebar, ⌘K search
 │   └── modules/
 │       ├── shared/http.ts                  # Typed HTTP client & pagination types
 │       └── user-profiles/{types.ts,api.ts,index.ts}
 └── views/
-    ├── components/mel/                     # 23 reusable themed Bootstrap Blade components
-    ├── mel-admin/{dashboard,components}.blade.php
+    ├── components/admin/                   # 23 reusable white-labeled <x-admin.*> Blade components
+    ├── admin/{dashboard,components}.blade.php
     └── modules/user-profiles/index.blade.php
 
 .agents/skills/                             # Pre-configured AI Agent Skills
@@ -152,23 +155,25 @@ resources/                                  # Default Laravel frontend folder
 └── bootstrap-*/SKILL.md                    # Official twbs/bootstrap skills
 ```
 
-## Mel Bootstrap Admin Dashboard Components
+## Bootstrap 5.3 Admin Dashboard Components
 
-All Bootstrap 5.3 components are themed cohesively for both Light and
-Dark modes (`data-bs-theme="light"|"dark"`) and published as reusable
-Blade components in `resources/views/components/mel/`:
+All Bootstrap 5.3 components are themed cohesively across **6 accent
+color presets** (`blue`, `purple`, `teal`, `rose`, `amber`, `graphite`)
+and **Light / Dark modes** (`data-bs-theme="light"|"dark"`), white-labeled
+with `config('app.name')`, and published as reusable Blade components in
+`resources/views/components/admin/`:
 
--   **Layouts**: `<x-mel.layout>`, `<x-mel.auth-layout>`
--   **Cards & Metrics**: `<x-mel.card>`, `<x-mel.stat-card>`
--   **Navigation**: `<x-mel.breadcrumb>`, `<x-mel.tabs>`,
-    `<x-mel.pagination>`, `<x-mel.dropdown>`
--   **Feedback & Overlays**: `<x-mel.alert>`, `<x-mel.badge>`,
-    `<x-mel.toast>`, `<x-mel.progress>`, `<x-mel.spinner>`,
-    `<x-mel.modal>`, `<x-mel.offcanvas>`
--   **Data & Surfaces**: `<x-mel.table>`, `<x-mel.accordion>`,
-    `<x-mel.list-group>`
--   **Forms & Buttons**: `<x-mel.button>`, `<x-mel.input>`,
-    `<x-mel.select>`, `<x-mel.textarea>`, `<x-mel.switch>`
+-   **Layouts**: `<x-admin.layout>`, `<x-admin.auth-layout>`
+-   **Cards & Metrics**: `<x-admin.card>`, `<x-admin.stat-card>`
+-   **Navigation**: `<x-admin.breadcrumb>`, `<x-admin.tabs>`,
+    `<x-admin.pagination>`, `<x-admin.dropdown>`
+-   **Feedback & Overlays**: `<x-admin.alert>`, `<x-admin.badge>`,
+    `<x-admin.toast>`, `<x-admin.progress>`, `<x-admin.spinner>`,
+    `<x-admin.modal>`, `<x-admin.offcanvas>`
+-   **Data & Surfaces**: `<x-admin.table>`, `<x-admin.accordion>`,
+    `<x-admin.list-group>`
+-   **Forms & Buttons**: `<x-admin.button>`, `<x-admin.input>`,
+    `<x-admin.select>`, `<x-admin.textarea>`, `<x-admin.switch>`
 
 ## Artisan commands
 

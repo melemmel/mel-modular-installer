@@ -1,24 +1,24 @@
-<x-mel.auth-layout title="Create Account" subtitle="Register a new user account">
+<x-admin.auth-layout title="Create account" subtitle="Get started with a new workspace account.">
     <div id="register-alert" class="d-none"></div>
 
-    <form id="mel-register-form">
-        <x-mel.input name="name" label="Full Name" placeholder="Jane Doe" required />
-        <x-mel.input name="email" type="email" label="Email Address" placeholder="jane@example.com" required />
-        <x-mel.input name="password" type="password" label="Password" placeholder="Minimum 8 characters" required />
-        <x-mel.input name="password_confirmation" type="password" label="Confirm Password" placeholder="Re-enter password" required />
+    <form id="admin-register-form">
+        <x-admin.input name="name" label="Full name" placeholder="Jane Doe" required />
+        <x-admin.input name="email" type="email" label="Email address" placeholder="jane@example.com" required />
+        <x-admin.input name="password" type="password" label="Password" placeholder="Minimum 8 characters" required />
+        <x-admin.input name="password_confirmation" type="password" label="Confirm password" placeholder="Re-enter password" required />
 
-        <x-mel.button type="submit" variant="primary" class="w-100 py-2 mb-3" icon="bi-person-plus">
-            Create Account
-        </x-mel.button>
+        <button type="submit" class="m-btn m-btn--primary w-100 justify-content-center mb-3" style="height:40px;">
+            Create account
+        </button>
 
-        <p class="text-center small text-body-secondary mb-0">
+        <p class="text-center small mb-0" style="color:var(--m-text-muted);">
             Already have an account? <a href="/login" class="text-decoration-none">Sign in</a>
         </p>
     </form>
 
     @push('scripts')
     <script>
-        document.getElementById('mel-register-form').addEventListener('submit', async (e) => {
+        document.getElementById('admin-register-form').addEventListener('submit', async (e) => {
             e.preventDefault();
             const alertBox = document.getElementById('register-alert');
             alertBox.className = 'd-none';
@@ -52,4 +52,4 @@
         });
     </script>
     @endpush
-</x-mel.auth-layout>
+</x-admin.auth-layout>

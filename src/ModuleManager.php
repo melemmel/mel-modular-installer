@@ -83,14 +83,14 @@ class ModuleManager
 
     public function adminViewsPath(): string
     {
-        $configured = (string) $this->app['config']->get('modular.admin_views_path', resource_path('views/mel-admin'));
+        $configured = (string) $this->app['config']->get('modular.admin_views_path', resource_path('views/admin'));
 
         return rtrim($configured, '/\\');
     }
 
     public function adminComponentsPath(): string
     {
-        $configured = (string) $this->app['config']->get('modular.admin_components_path', resource_path('views/components/mel'));
+        $configured = (string) $this->app['config']->get('modular.admin_components_path', resource_path('views/components/admin'));
 
         return rtrim($configured, '/\\');
     }

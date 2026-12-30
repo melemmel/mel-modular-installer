@@ -51,8 +51,8 @@ class ServiceProviderAndConfigTest extends TestCase
         $this->assertSame(base_path('modules'), $defaultConfig['modules_path']);
         $this->assertSame(resource_path('views/modules'), $defaultConfig['frontend_views_path']);
         $this->assertSame(resource_path('js/modules'), $defaultConfig['frontend_ts_path']);
-        $this->assertSame(resource_path('views/mel-admin'), $defaultConfig['admin_views_path']);
-        $this->assertSame(resource_path('views/components/mel'), $defaultConfig['admin_components_path']);
+        $this->assertSame(resource_path('views/admin'), $defaultConfig['admin_views_path']);
+        $this->assertSame(resource_path('views/components/admin'), $defaultConfig['admin_components_path']);
         $this->assertSame(base_path('.agents/skills'), $defaultConfig['skills_path']);
         $this->assertSame('Modules', $defaultConfig['namespace']);
         $this->assertTrue($defaultConfig['auto_discover']);
@@ -86,7 +86,6 @@ class ServiceProviderAndConfigTest extends TestCase
         $this->assertDirectoryExists($this->tempModulesPath);
         $this->assertFileExists($configPath);
 
-        // AI Agent skills are pre-installed automatically
         $this->assertFileExists($this->tempSkillsPath . '/laravel-modular-monolith/SKILL.md');
         $this->assertFileExists($this->tempSkillsPath . '/mel-bootstrap-admin/SKILL.md');
         $this->assertFileExists($this->tempSkillsPath . '/bootstrap-color-system/SKILL.md');
@@ -118,19 +117,18 @@ class ServiceProviderAndConfigTest extends TestCase
             $this->assertDirectoryDoesNotExist($moduleRoot . '/Resources/views');
         }
 
-        // Mel Bootstrap Admin Dashboard files in resources/
-        $this->assertFileExists(resource_path('css/mel-admin.css'));
-        $this->assertFileExists(resource_path('js/mel-admin.ts'));
-        $this->assertFileExists(resource_path('views/mel-admin/dashboard.blade.php'));
-        $this->assertFileExists(resource_path('views/mel-admin/components.blade.php'));
-        $this->assertFileExists(resource_path('views/components/mel/layout.blade.php'));
-        $this->assertFileExists(resource_path('views/components/mel/auth-layout.blade.php'));
-        $this->assertFileExists(resource_path('views/components/mel/stat-card.blade.php'));
-        $this->assertFileExists(resource_path('views/components/mel/modal.blade.php'));
-        $this->assertFileExists(resource_path('views/components/mel/accordion.blade.php'));
-        $this->assertFileExists(resource_path('views/components/mel/offcanvas.blade.php'));
+        // White-labeled Admin Dashboard files in resources/
+        $this->assertFileExists(resource_path('css/admin.css'));
+        $this->assertFileExists(resource_path('js/admin.ts'));
+        $this->assertFileExists(resource_path('views/admin/dashboard.blade.php'));
+        $this->assertFileExists(resource_path('views/admin/components.blade.php'));
+        $this->assertFileExists(resource_path('views/components/admin/layout.blade.php'));
+        $this->assertFileExists(resource_path('views/components/admin/auth-layout.blade.php'));
+        $this->assertFileExists(resource_path('views/components/admin/stat-card.blade.php'));
+        $this->assertFileExists(resource_path('views/components/admin/modal.blade.php'));
+        $this->assertFileExists(resource_path('views/components/admin/accordion.blade.php'));
+        $this->assertFileExists(resource_path('views/components/admin/offcanvas.blade.php'));
 
-        // TypeScript clients for Auth, Rbac, Users
         $this->assertFileExists(resource_path('js/modules/shared/http.ts'));
         $this->assertFileExists(resource_path('js/modules/auth/api.ts'));
         $this->assertFileExists(resource_path('js/modules/rbac/api.ts'));
@@ -140,8 +138,8 @@ class ServiceProviderAndConfigTest extends TestCase
     public function test_standalone_admin_and_skills_commands_succeed(): void
     {
         $this->artisan('mel:admin')->assertSuccessful();
-        $this->assertFileExists(resource_path('css/mel-admin.css'));
-        $this->assertFileExists(resource_path('js/mel-admin.ts'));
+        $this->assertFileExists(resource_path('css/admin.css'));
+        $this->assertFileExists(resource_path('js/admin.ts'));
 
         $this->artisan('mel:skills')->assertSuccessful();
         $this->assertFileExists($this->tempSkillsPath . '/laravel-modular-monolith/SKILL.md');

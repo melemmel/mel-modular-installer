@@ -34,8 +34,8 @@ abstract class TestCase extends Orchestra
         if ($this->app !== null) {
             foreach ([
                 config_path('modular.php'),
-                resource_path('css/mel-admin.css'),
-                resource_path('js/mel-admin.ts'),
+                resource_path('css/admin.css'),
+                resource_path('js/admin.ts'),
             ] as $file) {
                 if ($files->isFile($file)) {
                     $files->delete($file);
@@ -45,8 +45,8 @@ abstract class TestCase extends Orchestra
             foreach ([
                 resource_path('views/modules'),
                 resource_path('js/modules'),
-                resource_path('views/mel-admin'),
-                resource_path('views/components/mel'),
+                resource_path('views/admin'),
+                resource_path('views/components/admin'),
             ] as $dir) {
                 if ($files->isDirectory($dir)) {
                     $files->deleteDirectory($dir);
@@ -76,13 +76,14 @@ abstract class TestCase extends Orchestra
 
     protected function defineEnvironment($app): void
     {
+        $app['config']->set('app.name', 'Workspace');
         $app['config']->set('app.key', 'base64:' . base64_encode(str_repeat('a', 32)));
         $app['config']->set('modular.modules_path', $this->tempModulesPath);
         $app['config']->set('modular.skills_path', $this->tempSkillsPath);
         $app['config']->set('modular.frontend_views_path', resource_path('views/modules'));
         $app['config']->set('modular.frontend_ts_path', resource_path('js/modules'));
-        $app['config']->set('modular.admin_views_path', resource_path('views/mel-admin'));
-        $app['config']->set('modular.admin_components_path', resource_path('views/components/mel'));
+        $app['config']->set('modular.admin_views_path', resource_path('views/admin'));
+        $app['config']->set('modular.admin_components_path', resource_path('views/components/admin'));
         $app['config']->set('modular.frontend_css_path', resource_path('css'));
         $app['config']->set('modular.frontend_js_root_path', resource_path('js'));
         $app['config']->set('modular.namespace', 'Modules');

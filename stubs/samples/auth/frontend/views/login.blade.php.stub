@@ -1,9 +1,9 @@
-<x-mel.auth-layout title="Sign In" subtitle="Access your Mel Bootstrap Admin Dashboard">
+<x-admin.auth-layout title="Sign in" subtitle="Enter your credentials to access your workspace.">
     <div id="login-alert" class="d-none"></div>
 
-    <form id="mel-login-form">
-        <x-mel.input name="email" type="email" label="Email Address" placeholder="superadmin@example.com" required />
-        <x-mel.input name="password" type="password" label="Password" placeholder="Enter your password" required />
+    <form id="admin-login-form">
+        <x-admin.input name="email" type="email" label="Email address" placeholder="superadmin@example.com" required />
+        <x-admin.input name="password" type="password" label="Password" placeholder="Enter your password" required />
 
         <div class="d-flex justify-content-between align-items-center mb-4">
             <div class="form-check">
@@ -13,14 +13,14 @@
             <a href="/register" class="small text-decoration-none">Create account</a>
         </div>
 
-        <x-mel.button type="submit" variant="primary" class="w-100 py-2" icon="bi-box-arrow-in-right">
-            Sign In
-        </x-mel.button>
+        <button type="submit" class="m-btn m-btn--primary w-100 justify-content-center" style="height:40px;">
+            Sign in
+        </button>
     </form>
 
     @push('scripts')
     <script>
-        document.getElementById('mel-login-form').addEventListener('submit', async (e) => {
+        document.getElementById('admin-login-form').addEventListener('submit', async (e) => {
             e.preventDefault();
             const alertBox = document.getElementById('login-alert');
             alertBox.className = 'd-none';
@@ -53,4 +53,4 @@
         });
     </script>
     @endpush
-</x-mel.auth-layout>
+</x-admin.auth-layout>

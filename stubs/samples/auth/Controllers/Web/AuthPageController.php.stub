@@ -29,13 +29,13 @@ class AuthPageController extends Controller
     {
         $apiPrefix = '/' . trim((string) config('modular.api_prefix', 'api/v1'), '/');
 
-        return view('mel-admin.dashboard', [
+        return view('admin.dashboard', [
             'apiPrefix' => $apiPrefix,
         ]);
     }
 
     public function components(): View
     {
-        return view('mel-admin.components');
+        return view('admin.components');
     }
 }

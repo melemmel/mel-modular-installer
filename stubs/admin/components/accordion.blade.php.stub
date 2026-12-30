@@ -1,5 +1,5 @@
 @props([
-    'id' => 'mel-accordion',
+    'id' => 'admin-accordion',
     'items' => [],
     'flush' => false,
 ])

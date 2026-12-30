@@ -1,149 +1,343 @@
 @props([
-    'title' => 'Mel Bootstrap Admin Dashboard',
+    'title' => 'Dashboard',
     'active' => 'dashboard',
-    'subtitle' => null,
 ])
+@php
+    $appName = config('app.name', 'Admin');
+    $brandInitial = strtoupper(substr($appName, 0, 1));
+    $userName = auth()->user()->name ?? 'John Doe';
+    $userEmail = auth()->user()->email ?? 'admin@example.com';
+    $userInitials = collect(explode(' ', trim($userName)))
+        ->filter()
+        ->take(2)
+        ->map(static fn (string $part): string => strtoupper(substr($part, 0, 1)))
+        ->implode('') ?: 'AD';
+@endphp
 <!DOCTYPE html>
-<html lang="en" data-bs-theme="light">
+<html lang="en" data-bs-theme="light" data-admin-accent="blue">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ $title }} — Mel Bootstrap Admin Dashboard</title>
+    <title>{{ $title }} | {{ $appName }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <style>
-        @if (is_file(resource_path('css/mel-admin.css')))
-            {!! file_get_contents(resource_path('css/mel-admin.css')) !!}
+        @if (is_file(resource_path('css/admin.css')))
+            {!! file_get_contents(resource_path('css/admin.css')) !!}
         @endif
     </style>
     @stack('styles')
 </head>
-<body>
-<div class="mel-wrapper">
-    <aside class="mel-sidebar" aria-label="Sidebar navigation">
-        <a href="/dashboard" class="mel-sidebar-brand">
-            <span class="mel-sidebar-brand-mark">M</span>
-            <span>Mel Bootstrap Admin</span>
+<body class="app">
+<div class="page-wrapper">
+    <div class="sidebar-backdrop" data-sidebar-close></div>
+
+    <aside class="menu-sidebar" aria-label="Sidebar navigation">
+        <a href="/dashboard" class="logo">
+            <span class="logo-mark">{{ $brandInitial }}</span>
+            <span class="logo-text">{{ $appName }}</span>
         </a>
-        <nav class="mel-sidebar-nav">
-            <div class="mel-sidebar-heading">Overview</div>
-            <a href="/dashboard" class="mel-nav-link {{ $active === 'dashboard' ? 'active' : '' }}">
-                <i class="bi bi-grid-1x2-fill"></i>
-                <span>Dashboard</span>
-            </a>
 
-            <div class="mel-sidebar-heading">Modules</div>
-            <a href="/users" class="mel-nav-link {{ $active === 'users' ? 'active' : '' }}">
-                <i class="bi bi-people-fill"></i>
-                <span>Users Management</span>
-            </a>
-            <a href="/rbac" class="mel-nav-link {{ $active === 'rbac' ? 'active' : '' }}">
-                <i class="bi bi-shield-lock-fill"></i>
-                <span>Roles &amp; Permissions</span>
-            </a>
+        <div class="menu-sidebar__content">
+            <nav class="navbar-sidebar">
+                <ul class="navbar__list">
+                    <li class="has-sub {{ in_array($active, ['dashboard', 'projects'], true) ? 'active open' : '' }}">
+                        <a href="/dashboard" data-submenu-toggle>
+                            <i class="bi bi-speedometer2 nav-icon"></i>
+                            <span class="nav-label">Dashboard</span>
+                            <i class="bi bi-chevron-down nav-chevron"></i>
+                        </a>
+                        <ul class="navbar__sub-list">
+                            <li class="{{ $active === 'dashboard' ? 'active' : '' }}"><a href="/dashboard">Overview</a></li>
+                            <li><a href="/users">Team Directory</a></li>
+                            <li><a href="/rbac">Access Control</a></li>
+                        </ul>
+                    </li>
 
-            <div class="mel-sidebar-heading">UI System</div>
-            <a href="/admin/components" class="mel-nav-link {{ $active === 'components' ? 'active' : '' }}">
-                <i class="bi bi-palette-fill"></i>
-                <span>Bootstrap Components</span>
-            </a>
+                    <li class="{{ $active === 'users' ? 'active' : '' }}">
+                        <a href="/users">
+                            <i class="bi bi-people nav-icon"></i>
+                            <span class="nav-label">Users</span>
+                        </a>
+                    </li>
 
-            <div class="mel-sidebar-heading">Authentication</div>
-            <a href="/login" class="mel-nav-link {{ $active === 'login' ? 'active' : '' }}">
-                <i class="bi bi-box-arrow-in-right"></i>
-                <span>Sign In</span>
-            </a>
-            <a href="/register" class="mel-nav-link {{ $active === 'register' ? 'active' : '' }}">
-                <i class="bi bi-person-plus-fill"></i>
-                <span>Register</span>
-            </a>
-        </nav>
+                    <li class="{{ $active === 'rbac' ? 'active' : '' }}">
+                        <a href="/rbac">
+                            <i class="bi bi-shield-lock nav-icon"></i>
+                            <span class="nav-label">Roles &amp; Permissions</span>
+                        </a>
+                    </li>
+
+                    <li class="has-sub {{ $active === 'components' ? 'active open' : '' }}">
+                        <a href="/admin/components" data-submenu-toggle>
+                            <i class="bi bi-grid nav-icon"></i>
+                            <span class="nav-label">UI Elements</span>
+                            <i class="bi bi-chevron-down nav-chevron"></i>
+                        </a>
+                        <ul class="navbar__sub-list">
+                            <li class="{{ $active === 'components' ? 'active' : '' }}"><a href="/admin/components">All Components</a></li>
+                            <li><a href="/admin/components#section-buttons">Buttons &amp; Badges</a></li>
+                            <li><a href="/admin/components#section-forms">Forms &amp; Controls</a></li>
+                            <li><a href="/admin/components#section-tables">Tables &amp; Overlays</a></li>
+                        </ul>
+                    </li>
+
+                    <li class="has-sub {{ in_array($active, ['login', 'register'], true) ? 'active open' : '' }}">
+                        <a href="/login" data-submenu-toggle>
+                            <i class="bi bi-file-earmark-lock nav-icon"></i>
+                            <span class="nav-label">Authentication</span>
+                            <i class="bi bi-chevron-down nav-chevron"></i>
+                        </a>
+                        <ul class="navbar__sub-list">
+                            <li class="{{ $active === 'login' ? 'active' : '' }}"><a href="/login">Sign In</a></li>
+                            <li class="{{ $active === 'register' ? 'active' : '' }}"><a href="/register">Register</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </nav>
+        </div>
     </aside>
 
-    <div class="mel-content-shell">
-        <header class="mel-topbar">
-            <div class="d-flex align-items-center gap-3">
-                <button type="button" class="btn btn-outline-secondary btn-sm" data-mel-sidebar-toggle aria-label="Toggle sidebar">
+    <div class="page-container">
+        <header class="header-desktop">
+            <div class="header-left">
+                <button type="button" class="header-icon-btn" data-sidebar-toggle aria-label="Toggle navigation">
                     <i class="bi bi-list fs-5"></i>
                 </button>
-                <div>
-                    <h1 class="h6 mb-0 fw-semibold">{{ $title }}</h1>
-                    @if ($subtitle)
-                        <small class="text-body-secondary">{{ $subtitle }}</small>
-                    @endif
+                <div class="form-header">
+                    <i class="bi bi-search search-icon"></i>
+                    <input type="search" id="global-search-input" placeholder="Search anything..." aria-label="Search">
+                    <span class="kbd-chip">&#8984;K</span>
                 </div>
             </div>
 
-            <div class="d-flex align-items-center gap-2">
-                <button type="button" class="btn btn-outline-secondary btn-sm" data-mel-theme-toggle aria-label="Toggle light and dark theme" title="Toggle theme">
-                    <i class="bi bi-moon-stars-fill" data-mel-theme-icon></i>
-                </button>
-
+            <div class="header-button">
+                {{-- Accent & Theme Switcher Dropdown --}}
                 <div class="dropdown">
-                    <button class="btn btn-outline-secondary btn-sm dropdown-toggle d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                        <i class="bi bi-person-circle"></i>
-                        <span>{{ auth()->user()->name ?? 'Account' }}</span>
+                    <button type="button" class="header-icon-btn" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-label="Change theme color" title="Theme &amp; Accent">
+                        <i class="bi bi-palette"></i>
                     </button>
-                    <ul class="dropdown-menu dropdown-menu-end">
-                        <li><a class="dropdown-item" href="/dashboard"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a></li>
-                        <li><a class="dropdown-item" href="/users"><i class="bi bi-people me-2"></i>Users</a></li>
-                        <li><a class="dropdown-item" href="/rbac"><i class="bi bi-shield-lock me-2"></i>RBAC</a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><button type="button" class="dropdown-item text-danger" id="mel-logout-btn"><i class="bi bi-box-arrow-right me-2"></i>Sign Out</button></li>
-                    </ul>
+                    <div class="dropdown-menu dropdown-menu-end p-3" style="width: 260px;">
+                        <div class="fw-semibold small mb-2">Accent Color</div>
+                        <div class="swatch-grid mb-3">
+                            <button type="button" class="swatch-btn" data-admin-swatch="blue"><span class="swatch-dot" style="background:#4272d7;"></span>Blue</button>
+                            <button type="button" class="swatch-btn" data-admin-swatch="purple"><span class="swatch-dot" style="background:#7c3aed;"></span>Purple</button>
+                            <button type="button" class="swatch-btn" data-admin-swatch="teal"><span class="swatch-dot" style="background:#0d9488;"></span>Teal</button>
+                            <button type="button" class="swatch-btn" data-admin-swatch="rose"><span class="swatch-dot" style="background:#e11d48;"></span>Rose</button>
+                            <button type="button" class="swatch-btn" data-admin-swatch="amber"><span class="swatch-dot" style="background:#d97706;"></span>Amber</button>
+                            <button type="button" class="swatch-btn" data-admin-swatch="graphite"><span class="swatch-dot" style="background:#334155;"></span>Graphite</button>
+                        </div>
+                        <div class="form-check form-switch mb-0 pt-2 border-top">
+                            <input class="form-check-input" type="checkbox" role="switch" id="topbar-dark-switch" data-admin-dark-switch>
+                            <label class="form-check-label small" for="topbar-dark-switch">Use dark mode</label>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- Messages --}}
+                <div class="dropdown">
+                    <button type="button" class="header-icon-btn" data-bs-toggle="dropdown" aria-label="Messages">
+                        <i class="bi bi-chat-dots"></i>
+                        <span class="unread-dot"></span>
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-end p-2" style="width: 290px;">
+                        <div class="d-flex justify-content-between align-items-center px-2 py-1 border-bottom mb-1">
+                            <span class="fw-semibold small">Messages</span>
+                            <span class="status-pill status-pill--info">2 new</span>
+                        </div>
+                        <a class="dropdown-item py-2" href="/dashboard">
+                            <div class="fw-medium">System Ready</div>
+                            <small class="text-body-secondary">All modular APIs are responding normally.</small>
+                        </a>
+                        <a class="dropdown-item py-2" href="/users">
+                            <div class="fw-medium">Users Module</div>
+                            <small class="text-body-secondary">Manage team accounts and roles.</small>
+                        </a>
+                    </div>
+                </div>
+
+                {{-- Notifications --}}
+                <div class="dropdown">
+                    <button type="button" class="header-icon-btn" data-bs-toggle="dropdown" aria-label="Notifications">
+                        <i class="bi bi-bell"></i>
+                        <span class="unread-dot"></span>
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-end p-2" style="width: 310px;">
+                        <div class="d-flex justify-content-between align-items-center px-2 py-1 border-bottom mb-1">
+                            <span class="fw-semibold small">Notifications</span>
+                            <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none small" onclick="window.adminToast('Notifications', 'All notifications marked as read.', 'success')">Mark all read</button>
+                        </div>
+                        <a class="dropdown-item py-2 d-flex gap-2 align-items-start" href="/users">
+                            <span class="stat-card__icon stat-card__icon--c1" style="width:28px;height:28px;font-size:12px;"><i class="bi bi-person-check"></i></span>
+                            <div>
+                                <div class="fw-medium">Role permissions updated</div>
+                                <small class="text-body-secondary">Just now</small>
+                            </div>
+                        </a>
+                        <a class="dropdown-item py-2 d-flex gap-2 align-items-start" href="/rbac">
+                            <span class="stat-card__icon stat-card__icon--c2" style="width:28px;height:28px;font-size:12px;"><i class="bi bi-shield-check"></i></span>
+                            <div>
+                                <div class="fw-medium">RBAC policies synchronized</div>
+                                <small class="text-body-secondary">12 minutes ago</small>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+
+                {{-- User Account Dropdown --}}
+                <div class="dropdown">
+                    <button type="button" class="account-trigger" data-bs-toggle="dropdown" aria-label="Account menu">
+                        <span class="avatar-circle">{{ $userInitials }}</span>
+                        <span class="d-none d-md-inline">{{ $userName }}</span>
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-end p-2" style="width: 230px;">
+                        <div class="px-2 py-2 border-bottom mb-1">
+                            <div class="fw-semibold small">{{ $userName }}</div>
+                            <div class="text-body-secondary" style="font-size:12px;">{{ $userEmail }}</div>
+                        </div>
+                        <a class="dropdown-item py-2" href="/dashboard"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a>
+                        <a class="dropdown-item py-2" href="/users"><i class="bi bi-people me-2"></i>Users</a>
+                        <a class="dropdown-item py-2" href="/rbac"><i class="bi bi-shield-lock me-2"></i>Roles &amp; Permissions</a>
+                        <a class="dropdown-item py-2" href="/admin/components"><i class="bi bi-grid me-2"></i>UI Components</a>
+                        <hr class="dropdown-divider my-1">
+                        <button type="button" class="dropdown-item py-2 text-danger" id="admin-logout-btn"><i class="bi bi-box-arrow-right me-2"></i>Sign Out</button>
+                    </div>
                 </div>
             </div>
         </header>
 
-        <main class="mel-main">
-            {{ $slot }}
-        </main>
+        <main id="main-content" class="main-content">
+            <div class="container-fluid">
+                {{ $slot }}
+            </div>
 
-        <footer class="mel-footer d-flex justify-content-between align-items-center flex-wrap gap-2">
-            <span>Mel Bootstrap Admin Dashboard &middot; Laravel Modular Monolith</span>
-            <span class="badge text-bg-primary">Bootstrap 5.3 Themed</span>
-        </footer>
+            <footer class="app-footer">
+                Copyright &copy; {{ date('Y') }} {{ $appName }}. All rights reserved.
+            </footer>
+        </main>
     </div>
 </div>
 
-<div id="mel-toast-container" class="toast-container position-fixed bottom-0 end-0 p-3"></div>
+{{-- Floating Display Preferences Button & Drawer --}}
+<button type="button" class="prefs-fab" data-bs-toggle="offcanvas" data-bs-target="#admin-display-prefs" aria-label="Display preferences" title="Display preferences">
+    <i class="bi bi-sliders"></i>
+</button>
+
+<div class="offcanvas offcanvas-end" tabindex="-1" id="admin-display-prefs" aria-labelledby="admin-display-prefs-label" style="width: 320px;">
+    <div class="offcanvas-header border-bottom">
+        <h2 class="offcanvas-title h6 fw-semibold" id="admin-display-prefs-label">Display preferences</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body">
+        <div class="mb-4">
+            <div class="fw-semibold small mb-2">Appearance</div>
+            <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" role="switch" id="drawer-dark-switch" data-admin-dark-switch>
+                <label class="form-check-label small" for="drawer-dark-switch">Dark mode</label>
+            </div>
+        </div>
+        <div class="mb-4">
+            <div class="fw-semibold small mb-2">Accent Color</div>
+            <div class="swatch-grid">
+                <button type="button" class="swatch-btn" data-admin-swatch="blue"><span class="swatch-dot" style="background:#4272d7;"></span>Blue</button>
+                <button type="button" class="swatch-btn" data-admin-swatch="purple"><span class="swatch-dot" style="background:#7c3aed;"></span>Purple</button>
+                <button type="button" class="swatch-btn" data-admin-swatch="teal"><span class="swatch-dot" style="background:#0d9488;"></span>Teal</button>
+                <button type="button" class="swatch-btn" data-admin-swatch="rose"><span class="swatch-dot" style="background:#e11d48;"></span>Rose</button>
+                <button type="button" class="swatch-btn" data-admin-swatch="amber"><span class="swatch-dot" style="background:#d97706;"></span>Amber</button>
+                <button type="button" class="swatch-btn" data-admin-swatch="graphite"><span class="swatch-dot" style="background:#334155;"></span>Graphite</button>
+            </div>
+        </div>
+        <div>
+            <div class="fw-semibold small mb-2">Layout Density</div>
+            <div class="d-flex gap-2">
+                <button type="button" class="m-btn m-btn--sm flex-fill justify-content-center" data-admin-density="comfortable">Comfortable</button>
+                <button type="button" class="m-btn m-btn--sm flex-fill justify-content-center" data-admin-density="compact">Compact</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="admin-toast-container" class="toast-container position-fixed bottom-0 end-0 p-3"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
     (() => {
-        const KEY = 'mel-admin-theme';
-        const apply = (theme) => {
-            document.documentElement.setAttribute('data-bs-theme', theme);
-            localStorage.setItem(KEY, theme);
-            document.querySelectorAll('[data-mel-theme-icon]').forEach((el) => {
-                el.className = theme === 'dark' ? 'bi bi-sun-fill' : 'bi bi-moon-stars-fill';
+        const THEME_KEY = 'admin-theme-mode';
+        const ACCENT_KEY = 'admin-accent-preset';
+        const DENSITY_KEY = 'admin-density-mode';
+
+        const applyTheme = (mode) => {
+            document.documentElement.setAttribute('data-bs-theme', mode);
+            localStorage.setItem(THEME_KEY, mode);
+            document.querySelectorAll('[data-admin-dark-switch]').forEach((el) => { el.checked = mode === 'dark'; });
+        };
+
+        const applyAccent = (accent) => {
+            document.documentElement.setAttribute('data-admin-accent', accent);
+            localStorage.setItem(ACCENT_KEY, accent);
+            document.querySelectorAll('[data-admin-swatch]').forEach((btn) => {
+                btn.classList.toggle('active', btn.dataset.adminSwatch === accent);
             });
         };
-        const initial = localStorage.getItem(KEY) || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-        apply(initial);
 
-        document.querySelectorAll('[data-mel-theme-toggle]').forEach((btn) => {
+        const applyDensity = (density) => {
+            document.body.classList.toggle('density-compact', density === 'compact');
+            localStorage.setItem(DENSITY_KEY, density);
+        };
+
+        applyTheme(localStorage.getItem(THEME_KEY) || 'light');
+        applyAccent(localStorage.getItem(ACCENT_KEY) || 'blue');
+        applyDensity(localStorage.getItem(DENSITY_KEY) || 'comfortable');
+
+        document.querySelectorAll('[data-admin-dark-switch]').forEach((el) => {
+            el.addEventListener('change', () => applyTheme(el.checked ? 'dark' : 'light'));
+        });
+
+        document.querySelectorAll('[data-admin-swatch]').forEach((btn) => {
+            btn.addEventListener('click', () => applyAccent(btn.dataset.adminSwatch));
+        });
+
+        document.querySelectorAll('[data-admin-density]').forEach((btn) => {
+            btn.addEventListener('click', () => applyDensity(btn.dataset.adminDensity));
+        });
+
+        document.querySelectorAll('[data-sidebar-toggle]').forEach((btn) => {
             btn.addEventListener('click', () => {
-                apply(document.documentElement.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark');
+                if (window.innerWidth < 992) {
+                    document.body.classList.toggle('sidebar-mobile-open');
+                } else {
+                    document.body.classList.toggle('sidebar-collapsed');
+                }
             });
         });
 
-        document.querySelectorAll('[data-mel-sidebar-toggle]').forEach((btn) => {
-            btn.addEventListener('click', () => {
-                if (window.innerWidth < 992) {
-                    document.body.classList.toggle('mel-sidebar-open');
-                } else {
-                    document.body.classList.toggle('mel-sidebar-collapsed');
-                }
+        document.querySelectorAll('[data-sidebar-close]').forEach((el) => {
+            el.addEventListener('click', () => document.body.classList.remove('sidebar-mobile-open'));
+        });
+
+        document.querySelectorAll('[data-submenu-toggle]').forEach((link) => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                link.parentElement?.classList.toggle('open');
             });
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+                e.preventDefault();
+                document.getElementById('global-search-input')?.focus();
+            }
         });
 
         document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach((el) => new bootstrap.Tooltip(el));
         document.querySelectorAll('[data-bs-toggle="popover"]').forEach((el) => new bootstrap.Popover(el));
 
-        window.melToast = (title, message, variant = 'primary') => {
-            const container = document.getElementById('mel-toast-container');
+        window.adminToast = (title, message, variant = 'primary') => {
+            const container = document.getElementById('admin-toast-container');
             if (!container) return;
             const toastEl = document.createElement('div');
             toastEl.className = `toast align-items-center text-bg-${variant} border-0`;
@@ -154,17 +348,14 @@
             toastEl.addEventListener('hidden.bs.toast', () => toastEl.remove());
         };
 
-        const logoutBtn = document.getElementById('mel-logout-btn');
-        if (logoutBtn) {
-            logoutBtn.addEventListener('click', async () => {
-                const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
-                await fetch('/{{ api_prefix }}/auth/logout', {
-                    method: 'POST',
-                    headers: { Accept: 'application/json', 'X-CSRF-TOKEN': csrf },
-                });
-                window.location.href = '/login';
+        document.getElementById('admin-logout-btn')?.addEventListener('click', async () => {
+            const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            await fetch('/{{ api_prefix }}/auth/logout', {
+                method: 'POST',
+                headers: { Accept: 'application/json', 'X-CSRF-TOKEN': csrf },
             });
-        }
+            window.location.href = '/login';
+        });
     })();
 </script>
 @stack('scripts')
