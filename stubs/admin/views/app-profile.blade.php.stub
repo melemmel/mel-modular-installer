@@ -29,7 +29,7 @@
     </div>
 
     <div class="card overflow-hidden">
-        <div style="height: 170px; background: linear-gradient(135deg, #264631 0%, #5E9C4B 55%, #93C572 100%);"></div>
+        <div style="height: 170px; background-color: #5E9C4B;"></div>
         <div class="card-body pt-0">
             <div class="row align-items-center">
                 <div class="col-lg-4 order-2 order-lg-1">

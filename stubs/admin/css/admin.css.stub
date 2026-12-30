@@ -116,7 +116,7 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
     width: 34px;
     height: 34px;
     border-radius: 8px;
-    background: linear-gradient(135deg, #5E9C4B 0%, #93C572 100%);
+    background-color: #5E9C4B;
     color: #ffffff;
     display: inline-flex;
     align-items: center;
@@ -732,10 +732,7 @@ body.sidebar-collapsed .body-wrapper {
 .mb-n5 { margin-bottom: -12px !important; }
 
 .wallet-galaxy-card {
-    background:
-        radial-gradient(circle at 80% 30%, rgba(147, 197, 114, 0.45) 0%, transparent 45%),
-        radial-gradient(circle at 20% 80%, rgba(94, 156, 75, 0.45) 0%, transparent 45%),
-        linear-gradient(135deg, #102418 0%, #1d3c28 48%, #2d5536 100%);
+    background-color: #24422C;
     color: #ffffff;
     border-radius: 10px;
     padding: 20px;
@@ -766,10 +763,7 @@ body.sidebar-collapsed .body-wrapper {
 
 .creator-cover-banner {
     height: 165px;
-    background:
-        radial-gradient(circle at 55% 45%, rgba(147, 197, 114, 0.34) 0%, transparent 52%),
-        radial-gradient(circle at 30% 35%, rgba(255, 255, 255, 0.14) 0%, transparent 40%),
-        linear-gradient(135deg, #0c1710 0%, #172a1d 55%, #0e1912 100%);
+    background-color: #24422C;
     display: flex;
     align-items: center;
     justify-content: center;

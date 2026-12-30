@@ -123,6 +123,7 @@ class ServiceProviderAndConfigTest extends TestCase
         $this->assertStringContainsString('Plus Jakarta Sans', $css);
         $this->assertStringContainsString('#5E9C4B', $css);
         $this->assertStringContainsString('#93C572', $css);
+        $this->assertStringNotContainsString('gradient', $css);
         $this->assertStringNotContainsString('data-bs-theme="dark"', $css);
 
         $this->assertFileExists(resource_path('js/modules/shared/http.ts'));

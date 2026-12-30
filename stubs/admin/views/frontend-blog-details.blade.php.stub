@@ -20,7 +20,7 @@
     </div>
 
     <div class="card overflow-hidden">
-        <div class="p-5 text-white" style="background: linear-gradient(135deg, #264631 0%, #5E9C4B 100%);">
+        <div class="p-5 text-white" style="background-color: #5E9C4B;">
             <span class="badge bg-white text-primary mb-3">Architecture</span>
             <h2 class="text-white fw-bold mb-2">Scaling Laravel modular monoliths cleanly with services</h2>
             <div class="d-flex flex-wrap align-items-center gap-3 small opacity-75">
