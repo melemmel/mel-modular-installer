@@ -1,29 +1,24 @@
 <x-admin.layout title="Dashboard" active="dashboard">
-    <div class="mb-4">
-        <h1 class="h4 fw-semibold mb-1">Dashboard</h1>
-        <p class="text-muted small mb-0">Welcome back to {{ config('app.name', 'Laravel') }}.</p>
-    </div>
-
-    <div class="row g-3 mb-4">
+    <div class="row g-4 mb-4">
         <div class="col-12 col-md-4">
-            <x-admin.stat-card label="Users" value="0" value-id="stat-users" />
+            <x-admin.stat-card label="Users" value="0" value-id="stat-users" icon="ti-users" variant="primary" />
         </div>
         <div class="col-12 col-md-4">
-            <x-admin.stat-card label="Roles" value="0" value-id="stat-roles" />
+            <x-admin.stat-card label="Roles" value="0" value-id="stat-roles" icon="ti-shield-lock" variant="success" />
         </div>
         <div class="col-12 col-md-4">
-            <x-admin.stat-card label="Permissions" value="0" value-id="stat-permissions" />
+            <x-admin.stat-card label="Permissions" value="0" value-id="stat-permissions" icon="ti-key" variant="warning" />
         </div>
     </div>
 
-    <x-admin.card title="You're logged in!" subtitle="Manage your application modules below.">
-        <p class="text-muted small mb-3">
-            Use the sidebar or quick links to manage users, roles, permissions, and starter Bootstrap components.
+    <x-admin.card title="You're logged in!" subtitle="Welcome to {{ config('app.name', 'Laravel') }}.">
+        <p class="text-muted mb-4">
+            Use the sidebar or quick actions below to manage users, roles, permissions, and UI components.
         </p>
         <div class="d-flex flex-wrap gap-2">
-            <a href="/users" class="btn btn-primary btn-sm">Manage Users</a>
-            <a href="/rbac" class="btn btn-outline-secondary btn-sm">Roles &amp; Permissions</a>
-            <a href="/admin/components" class="btn btn-outline-secondary btn-sm">Components</a>
+            <a href="/users" class="btn btn-primary">Manage Users</a>
+            <a href="/rbac" class="btn btn-secondary">Roles &amp; Permissions</a>
+            <a href="/admin/components" class="btn btn-light">Components</a>
         </div>
     </x-admin.card>
 

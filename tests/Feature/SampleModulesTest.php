@@ -88,16 +88,16 @@ class SampleModulesTest extends TestCase
         $this->get('/users')->assertRedirect('/login');
         $this->get('/rbac')->assertRedirect('/login');
 
-        // Guests can view /login and /register (native Bootstrap 5.3 + Poppins font, no dark mode)
+        // Guests can view /login and /register (Modernize Bootstrap 5 template, Plus Jakarta Sans)
         $this->get('/login')
             ->assertOk()
-            ->assertSee('Log in')
-            ->assertSee('Poppins')
+            ->assertSee('Sign In')
+            ->assertSee('Plus Jakarta Sans')
             ->assertDontSee('auth-dark-switch');
 
         $this->get('/register')
             ->assertOk()
-            ->assertSee('Register');
+            ->assertSee('Sign Up');
 
         // Sign in via session-backed web POST /login -> unlocks dashboard & admin pages
         $this->postJson('/login', [
@@ -112,7 +112,8 @@ class SampleModulesTest extends TestCase
         $this->get('/dashboard')
             ->assertOk()
             ->assertSee('Workspace')
-            ->assertSee('Poppins')
+            ->assertSee('Plus Jakarta Sans')
+            ->assertSee('left-sidebar')
             ->assertSee("You're logged in!")
             ->assertDontSee('Use dark mode')
             ->assertDontSee('Mel Bootstrap Admin');

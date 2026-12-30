@@ -120,8 +120,8 @@ class ServiceProviderAndConfigTest extends TestCase
         $this->assertFileExists(resource_path('views/components/admin/auth-layout.blade.php'));
 
         $css = (string) file_get_contents(resource_path('css/admin.css'));
-        $this->assertStringContainsString('Poppins', $css);
-        $this->assertStringNotContainsString('#18181b', $css);
+        $this->assertStringContainsString('Plus Jakarta Sans', $css);
+        $this->assertStringContainsString('#5D87FF', $css);
         $this->assertStringNotContainsString('data-bs-theme="dark"', $css);
 
         $this->assertFileExists(resource_path('js/modules/shared/http.ts'));

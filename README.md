@@ -1,10 +1,10 @@
 # Mel Modular Installer
 
 A Laravel package for building **modular monolith** applications with
-Artisan commands, a clean standard **Bootstrap 5.3** starter UI
-(**Poppins** font, light sidebar, Laravel Breeze-style simplicity), a
-**TypeScript frontend**, and built-in **Auth + Users + RBAC** starter
-modules.
+Artisan commands, a clean **Modernize Bootstrap 5** starter UI
+(**Plus Jakarta Sans**, `#5D87FF` primary, white `270px` sidebar, Tabler
+icons), a **TypeScript frontend**, and built-in **Auth + Users + RBAC**
+starter modules.
 
 ## Features
 
@@ -15,12 +15,14 @@ modules.
     `Policies`, `Providers`, `Requests`, `Resources`, `Routes`, and
     `Services` (no nested `app/`, `Http/`, or frontend `resources/`
     folders inside backend modules).
--   **Clean Standard Bootstrap 5.3 Starter UI** in Laravel's default
+-   **Modernize Bootstrap 5 Starter UI** in Laravel's default
     `resources/` directory (`resources/css/admin.css`,
     `resources/js/admin.ts`, `resources/views/admin/`, and reusable
-    `<x-admin.*>` Blade components): **Poppins** font, native Bootstrap
-    5.3 colors & components, clean light sidebar, white-labeled via
-    `config('app.name')`, zero dark-mode or custom theme clutter.
+    `<x-admin.*>` Blade components): **Plus Jakarta Sans** typography,
+    `#5D87FF` primary / `#49BEFF` secondary / `#13DEB9` success /
+    `#FA896B` danger palette, white `270px` sidebar with Tabler icons,
+    white-labeled via `config('app.name')`, with solid action buttons
+    and delete confirmation modals.
 -   **Auth-Protected Dashboard & Admin Pages**: `/dashboard`, `/users`,
     `/rbac`, and `/admin/components` require authentication (`auth`
     middleware -> redirects guests to `/login`), while `/login` and
@@ -95,7 +97,7 @@ modules/
     └── module.json
 
 resources/                                  # Default Laravel frontend folder
-├── css/admin.css                           # Minimal Bootstrap 5.3 light sidebar + Poppins font
+├── css/admin.css                           # Modernize Bootstrap 5 theme (Plus Jakarta Sans)
 ├── js/
 │   ├── admin.ts                            # Sidebar toggle & toast helper
 │   └── modules/

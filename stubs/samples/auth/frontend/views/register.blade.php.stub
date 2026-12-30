@@ -1,17 +1,18 @@
-<x-admin.auth-layout title="Register" subtitle="Create a new account.">
+<x-admin.auth-layout title="Sign Up" subtitle="Create your account">
     <div id="register-alert" class="d-none"></div>
 
     <form id="admin-register-form">
         <x-admin.input name="name" label="Name" required />
-        <x-admin.input name="email" type="email" label="Email" required />
+        <x-admin.input name="email" type="email" label="Email Address" required />
         <x-admin.input name="password" type="password" label="Password" required />
         <x-admin.input name="password_confirmation" type="password" label="Confirm Password" required />
 
-        <button type="submit" class="btn btn-primary w-100 mb-3">Register</button>
+        <button type="submit" class="btn btn-primary w-100 py-2 mb-4 rounded-2">Sign Up</button>
 
-        <p class="text-center small text-muted mb-0">
-            Already registered? <a href="/login" class="text-decoration-none">Log in</a>
-        </p>
+        <div class="d-flex align-items-center justify-content-center">
+            <p class="mb-0 fw-medium">Already have an account?</p>
+            <a class="text-primary fw-semibold ms-2 text-decoration-none" href="/login">Sign In</a>
+        </div>
     </form>
 
     @push('scripts')

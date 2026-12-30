@@ -6,5 +6,6 @@
 /.vscode/
 /.agents/
 /skills-lock.json
+/Modernize-bootstrap-free-main/
 .DS_Store
 Thumbs.db

@@ -4,21 +4,27 @@
 ])
 @php
     $appName = config('app.name', 'Laravel');
+    $brandInitial = strtoupper(substr($appName, 0, 1));
     $userName = auth()->user()->name ?? 'Account';
     $userEmail = auth()->user()->email ?? '';
+    $userInitials = collect(explode(' ', trim($userName)))
+        ->filter()
+        ->take(2)
+        ->map(static fn (string $part): string => strtoupper(substr($part, 0, 1)))
+        ->implode('') ?: 'U';
 @endphp
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title }} — {{ $appName }}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
     <style>
         @if (is_file(resource_path('css/admin.css')))
             {!! file_get_contents(resource_path('css/admin.css')) !!}
@@ -27,74 +33,121 @@
     @stack('styles')
 </head>
 <body>
-<div class="app-shell">
+<div class="page-wrapper" id="main-wrapper" data-layout="vertical" data-navbarbg="skin6" data-sidebartype="full">
     <div class="sidebar-backdrop" data-sidebar-close></div>
 
-    <aside class="app-sidebar" aria-label="Sidebar navigation">
-        <a href="/dashboard" class="app-sidebar__brand">
-            <span class="badge text-bg-primary rounded-2 px-2 py-1">{{ strtoupper(substr($appName, 0, 1)) }}</span>
-            <span>{{ $appName }}</span>
-        </a>
+    {{-- Sidebar Start --}}
+    <aside class="left-sidebar">
+        <div class="brand-logo">
+            <a href="/dashboard">
+                <span class="brand-mark">{{ $brandInitial }}</span>
+                <span>{{ $appName }}</span>
+            </a>
+            <button type="button" class="btn btn-link text-dark p-0 d-xl-none" data-sidebar-close aria-label="Close sidebar">
+                <i class="ti ti-x fs-5"></i>
+            </button>
+        </div>
 
-        <nav class="app-sidebar__nav">
-            <div class="text-uppercase text-muted fw-semibold px-2 mb-2" style="font-size: 0.7rem; letter-spacing: 0.06em;">Menu</div>
-            <ul class="nav flex-column">
-                <li class="nav-item">
-                    <a href="/dashboard" class="nav-link {{ $active === 'dashboard' ? 'active' : '' }}">
-                        <i class="bi bi-grid"></i> Dashboard
+        <nav class="sidebar-nav scroll-sidebar" aria-label="Sidebar navigation">
+            <ul id="sidebarnav">
+                <li class="nav-small-cap">
+                    <span class="hide-menu">Home</span>
+                </li>
+                <li class="sidebar-item">
+                    <a class="sidebar-link {{ $active === 'dashboard' ? 'active' : '' }}" href="/dashboard">
+                        <i class="ti ti-layout-dashboard"></i>
+                        <span class="hide-menu">Dashboard</span>
                     </a>
                 </li>
-                <li class="nav-item">
-                    <a href="/users" class="nav-link {{ $active === 'users' ? 'active' : '' }}">
-                        <i class="bi bi-people"></i> Users
+
+                <li class="nav-small-cap">
+                    <span class="hide-menu">Management</span>
+                </li>
+                <li class="sidebar-item">
+                    <a class="sidebar-link {{ $active === 'users' ? 'active' : '' }}" href="/users">
+                        <i class="ti ti-users"></i>
+                        <span class="hide-menu">Users</span>
                     </a>
                 </li>
-                <li class="nav-item">
-                    <a href="/rbac" class="nav-link {{ $active === 'rbac' ? 'active' : '' }}">
-                        <i class="bi bi-shield-lock"></i> Roles &amp; Permissions
+                <li class="sidebar-item">
+                    <a class="sidebar-link {{ $active === 'rbac' ? 'active' : '' }}" href="/rbac">
+                        <i class="ti ti-shield-lock"></i>
+                        <span class="hide-menu">Roles &amp; Permissions</span>
                     </a>
                 </li>
-                <li class="nav-item">
-                    <a href="/admin/components" class="nav-link {{ $active === 'components' ? 'active' : '' }}">
-                        <i class="bi bi-ui-checks-grid"></i> Components
+
+                <li class="nav-small-cap">
+                    <span class="hide-menu">UI Components</span>
+                </li>
+                <li class="sidebar-item">
+                    <a class="sidebar-link {{ $active === 'components' ? 'active' : '' }}" href="/admin/components">
+                        <i class="ti ti-components"></i>
+                        <span class="hide-menu">Components</span>
                     </a>
                 </li>
             </ul>
         </nav>
     </aside>
+    {{-- Sidebar End --}}
 
-    <div class="app-content">
-        <header class="app-topbar">
-            <div class="d-flex align-items-center gap-3">
-                <button type="button" class="btn btn-outline-secondary btn-sm" data-sidebar-toggle aria-label="Toggle sidebar">
-                    <i class="bi bi-list"></i>
-                </button>
-                <span class="fw-semibold">{{ $title }}</span>
-            </div>
-
-            <div class="dropdown">
-                <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                    {{ $userName }}
-                </button>
-                <ul class="dropdown-menu dropdown-menu-end shadow-sm">
-                    @if ($userEmail !== '')
-                        <li class="px-3 py-1 small text-muted">{{ $userEmail }}</li>
-                        <li><hr class="dropdown-divider"></li>
-                    @endif
-                    <li><a class="dropdown-item" href="/dashboard">Dashboard</a></li>
-                    <li><a class="dropdown-item" href="/users">Users</a></li>
-                    <li><a class="dropdown-item" href="/rbac">Roles &amp; Permissions</a></li>
-                    <li><hr class="dropdown-divider"></li>
-                    <li><button type="button" class="dropdown-item text-danger" id="admin-logout-btn">Log out</button></li>
+    {{-- Main Wrapper --}}
+    <div class="body-wrapper">
+        <header class="app-header">
+            <nav class="navbar navbar-expand-lg navbar-light">
+                <ul class="navbar-nav align-items-center">
+                    <li class="nav-item">
+                        <button type="button" class="btn btn-link nav-icon-hover p-0 border-0" data-sidebar-toggle aria-label="Toggle sidebar">
+                            <i class="ti ti-menu-2 fs-5"></i>
+                        </button>
+                    </li>
+                    <li class="nav-item ms-2">
+                        <span class="fw-semibold text-dark">{{ $title }}</span>
+                    </li>
                 </ul>
-            </div>
+
+                <div class="navbar-collapse justify-content-end px-0">
+                    <ul class="navbar-nav flex-row ms-auto align-items-center gap-2">
+                        <li class="nav-item dropdown">
+                            <button type="button" class="btn btn-link text-decoration-none d-flex align-items-center gap-2 p-1 border-0" data-bs-toggle="dropdown" aria-expanded="false">
+                                <span class="avatar-circle">{{ $userInitials }}</span>
+                                <span class="d-none d-sm-inline text-dark fw-medium small">{{ $userName }}</span>
+                            </button>
+                            <div class="dropdown-menu dropdown-menu-end p-2" style="min-width: 220px;">
+                                <div class="px-3 py-2 border-bottom mb-1">
+                                    <div class="fw-semibold text-dark small">{{ $userName }}</div>
+                                    @if ($userEmail !== '')
+                                        <div class="text-muted" style="font-size: 12px;">{{ $userEmail }}</div>
+                                    @endif
+                                </div>
+                                <a href="/dashboard" class="dropdown-item d-flex align-items-center gap-2">
+                                    <i class="ti ti-layout-dashboard fs-5"></i>
+                                    <span>Dashboard</span>
+                                </a>
+                                <a href="/users" class="dropdown-item d-flex align-items-center gap-2">
+                                    <i class="ti ti-users fs-5"></i>
+                                    <span>Users</span>
+                                </a>
+                                <a href="/rbac" class="dropdown-item d-flex align-items-center gap-2">
+                                    <i class="ti ti-shield-lock fs-5"></i>
+                                    <span>Roles &amp; Permissions</span>
+                                </a>
+                                <div class="px-2 pt-2">
+                                    <button type="button" class="btn btn-outline-primary w-100 btn-sm" id="admin-logout-btn">Logout</button>
+                                </div>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
         </header>
 
-        <main class="app-main">
-            {{ $slot }}
-        </main>
+        <div class="body-wrapper-inner">
+            <div class="container-fluid">
+                {{ $slot }}
+            </div>
+        </div>
 
-        <footer class="text-center py-3 small text-muted">
+        <footer class="py-3 px-4 text-center small text-muted">
             &copy; {{ date('Y') }} {{ $appName }}. All rights reserved.
         </footer>
     </div>
@@ -107,8 +160,8 @@
     (() => {
         document.querySelectorAll('[data-sidebar-toggle]').forEach((btn) => {
             btn.addEventListener('click', () => {
-                if (window.innerWidth < 992) {
-                    document.body.classList.toggle('sidebar-mobile-open');
+                if (window.innerWidth < 1200) {
+                    document.body.classList.toggle('show-sidebar');
                 } else {
                     document.body.classList.toggle('sidebar-collapsed');
                 }
@@ -116,7 +169,7 @@
         });
 
         document.querySelectorAll('[data-sidebar-close]').forEach((el) => {
-            el.addEventListener('click', () => document.body.classList.remove('sidebar-mobile-open'));
+            el.addEventListener('click', () => document.body.classList.remove('show-sidebar'));
         });
 
         window.adminToast = (title, message, variant = 'primary') => {
