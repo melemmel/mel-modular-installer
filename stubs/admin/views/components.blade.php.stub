@@ -1,8 +1,8 @@
 <x-admin.layout title="Components" active="components">
-    <div class="page-header">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
         <div>
-            <h1>Components</h1>
-            <p class="subtitle">Clean light Bootstrap 5.3 starter components.</p>
+            <h1 class="h4 fw-semibold mb-1">Components</h1>
+            <p class="text-muted small mb-0">Standard Bootstrap 5.3 starter components.</p>
         </div>
         <div class="d-flex gap-2">
             <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#sampleModal">Open Modal</button>
@@ -18,6 +18,7 @@
                     <x-admin.button variant="secondary">Secondary</x-admin.button>
                     <x-admin.button variant="success">Success</x-admin.button>
                     <x-admin.button variant="danger">Danger</x-admin.button>
+                    <x-admin.button variant="warning">Warning</x-admin.button>
                     <x-admin.button variant="primary" outline>Outline</x-admin.button>
                 </div>
                 <div class="d-flex flex-wrap gap-2">
@@ -52,7 +53,7 @@
 
         <div class="col-12 col-lg-6">
             <x-admin.card title="Table &amp; Progress" :flush="true">
-                <x-admin.table :headers="['Name', 'Status']">
+                <x-admin.table :headers="['Module', 'Status']">
                     <tbody>
                         <tr>
                             <td>Users</td>
@@ -72,9 +73,9 @@
     </div>
 
     <x-admin.modal id="sampleModal" title="Sample Modal">
-        <p class="small text-muted mb-0">Simple Bootstrap 5.3 modal component.</p>
+        <p class="small text-muted mb-0">Standard Bootstrap 5.3 modal component.</p>
         <x-slot:footer>
-            <button type="button" class="btn btn-light border btn-sm" data-bs-dismiss="modal">Close</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Close</button>
             <button type="button" class="btn btn-primary btn-sm" data-bs-dismiss="modal">Confirm</button>
         </x-slot:footer>
     </x-admin.modal>

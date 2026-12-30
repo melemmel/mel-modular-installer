@@ -88,11 +88,11 @@ class SampleModulesTest extends TestCase
         $this->get('/users')->assertRedirect('/login');
         $this->get('/rbac')->assertRedirect('/login');
 
-        // Guests can view /login and /register (Montserrat monochrome theme, no dark mode)
+        // Guests can view /login and /register (native Bootstrap 5.3 + Poppins font, no dark mode)
         $this->get('/login')
             ->assertOk()
             ->assertSee('Log in')
-            ->assertSee('Montserrat')
+            ->assertSee('Poppins')
             ->assertDontSee('auth-dark-switch');
 
         $this->get('/register')
@@ -112,7 +112,7 @@ class SampleModulesTest extends TestCase
         $this->get('/dashboard')
             ->assertOk()
             ->assertSee('Workspace')
-            ->assertSee('Montserrat')
+            ->assertSee('Poppins')
             ->assertSee("You're logged in!")
             ->assertDontSee('Use dark mode')
             ->assertDontSee('Mel Bootstrap Admin');
