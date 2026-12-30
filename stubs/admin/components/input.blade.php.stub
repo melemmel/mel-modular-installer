@@ -1,0 +1,28 @@
+@props([
+    'name',
+    'label' => null,
+    'type' => 'text',
+    'id' => null,
+    'help' => null,
+    'error' => null,
+])
+@php
+    $inputId = $id ?? $name;
+@endphp
+<div class="mb-3">
+    @if ($label)
+        <label for="{{ $inputId }}" class="form-label fw-medium small">{{ $label }}</label>
+    @endif
+    <input
+        id="{{ $inputId }}"
+        name="{{ $name }}"
+        type="{{ $type }}"
+        {{ $attributes->merge(['class' => 'form-control' . ($error ? ' is-invalid' : '')]) }}
+    >
+    @if ($help)
+        <div class="form-text">{{ $help }}</div>
+    @endif
+    @if ($error)
+        <div class="invalid-feedback">{{ $error }}</div>
+    @endif
+</div>

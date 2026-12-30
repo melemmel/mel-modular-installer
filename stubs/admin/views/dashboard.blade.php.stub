@@ -1,0 +1,120 @@
+<x-mel.layout title="Mel Bootstrap Admin Dashboard" active="dashboard" subtitle="Modular Monolith Overview">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+        <x-mel.breadcrumb :items="[['label' => 'Home', 'url' => '/dashboard'], ['label' => 'Dashboard']]" />
+        <div class="d-flex gap-2">
+            <a href="/admin/components" class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-palette me-1"></i> Component Gallery
+            </a>
+            <a href="/users" class="btn btn-primary btn-sm">
+                <i class="bi bi-person-plus me-1"></i> Manage Users
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-sm-6 col-xl-3">
+            <x-mel.stat-card label="Total Users" value="—" value-id="stat-users-count" trend="Users Module" icon="bi-people-fill" variant="primary" />
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <x-mel.stat-card label="Active Roles" value="—" value-id="stat-roles-count" trend="RBAC Module" icon="bi-shield-check" variant="success" />
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <x-mel.stat-card label="Permissions" value="—" value-id="stat-perms-count" trend="Gate & Middleware" icon="bi-key-fill" variant="info" />
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <x-mel.stat-card label="UI Theme" value="Bootstrap 5.3" trend="Light & Dark" icon="bi-palette2" variant="warning" />
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-12 col-lg-8">
+            <x-mel.card title="Recent Users" subtitle="Loaded live from {{ $apiPrefix }}/users" :flush="true">
+                <x-slot:actions>
+                    <a href="/users" class="btn btn-outline-secondary btn-sm">View All</a>
+                </x-slot:actions>
+                <x-mel.table :headers="['Name', 'Email', 'Status', 'Roles']">
+                    <tbody id="dashboard-users-body">
+                        <tr>
+                            <td colspan="4" class="text-center text-body-secondary py-4">
+                                <x-mel.spinner size="sm" /> Loading users...
+                            </td>
+                        </tr>
+                    </tbody>
+                </x-mel.table>
+            </x-mel.card>
+        </div>
+
+        <div class="col-12 col-lg-4">
+            <x-mel.card title="Architecture Health" subtitle="Modular Monolith Status">
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span>Auth &amp; Session Layer</span>
+                        <span class="fw-semibold">100%</span>
+                    </div>
+                    <x-mel.progress :value="100" variant="success" />
+                </div>
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span>Users &amp; RBAC APIs</span>
+                        <span class="fw-semibold">100%</span>
+                    </div>
+                    <x-mel.progress :value="100" variant="primary" />
+                </div>
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span>Bootstrap Theme Coverage</span>
+                        <span class="fw-semibold">100%</span>
+                    </div>
+                    <x-mel.progress :value="100" variant="info" striped animated />
+                </div>
+
+                <x-mel.list-group :flush="true">
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                        <span><i class="bi bi-folder2-open me-2 text-primary"></i>modules/Auth</span>
+                        <x-mel.badge variant="success" pill subtle>Active</x-mel.badge>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                        <span><i class="bi bi-folder2-open me-2 text-primary"></i>modules/Users</span>
+                        <x-mel.badge variant="success" pill subtle>Active</x-mel.badge>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                        <span><i class="bi bi-folder2-open me-2 text-primary"></i>modules/Rbac</span>
+                        <x-mel.badge variant="success" pill subtle>Active</x-mel.badge>
+                    </li>
+                </x-mel.list-group>
+            </x-mel.card>
+        </div>
+    </div>
+
+    @push('scripts')
+    <script>
+        (async () => {
+            const headers = { Accept: 'application/json' };
+            try {
+                const [usersRes, rolesRes, permsRes] = await Promise.all([
+                    fetch('{{ $apiPrefix }}/users?per_page=5', { headers }).then((r) => r.json()),
+                    fetch('{{ $apiPrefix }}/rbac/roles?per_page=50', { headers }).then((r) => r.json()),
+                    fetch('{{ $apiPrefix }}/rbac/permissions?per_page=50', { headers }).then((r) => r.json()),
+                ]);
+
+                document.getElementById('stat-users-count').textContent = usersRes.meta?.total ?? (usersRes.data?.length || 0);
+                document.getElementById('stat-roles-count').textContent = rolesRes.meta?.total ?? (rolesRes.data?.length || 0);
+                document.getElementById('stat-perms-count').textContent = permsRes.meta?.total ?? (permsRes.data?.length || 0);
+
+                const tbody = document.getElementById('dashboard-users-body');
+                const rows = (usersRes.data || []).map((u) => {
+                    const roleBadges = (u.roles || []).map((r) => `<span class="badge bg-primary-subtle text-primary-emphasis rounded-pill me-1">${r.name}</span>`).join('') || '<span class="text-body-secondary small">—</span>';
+                    const statusBadge = u.status === 'active'
+                        ? '<span class="badge bg-success-subtle text-success-emphasis rounded-pill">Active</span>'
+                        : '<span class="badge bg-secondary-subtle text-secondary-emphasis rounded-pill">Inactive</span>';
+                    return `<tr><td class="fw-medium">${u.name}</td><td>${u.email}</td><td>${statusBadge}</td><td>${roleBadges}</td></tr>`;
+                }).join('');
+
+                tbody.innerHTML = rows || '<tr><td colspan="4" class="text-center text-body-secondary py-4">No users yet.</td></tr>';
+            } catch (err) {
+                document.getElementById('dashboard-users-body').innerHTML = '<tr><td colspan="4" class="text-center text-danger py-4">Unable to load API metrics. Run migrations first.</td></tr>';
+            }
+        })();
+    </script>
+    @endpush
+</x-mel.layout>

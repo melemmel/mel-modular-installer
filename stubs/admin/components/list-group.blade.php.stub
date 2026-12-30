@@ -1,0 +1,10 @@
+@props([
+    'flush' => false,
+    'numbered' => false,
+])
+@php
+    $classes = trim('list-group' . ($flush ? ' list-group-flush' : '') . ($numbered ? ' list-group-numbered' : ''));
+@endphp
+<ul {{ $attributes->merge(['class' => $classes]) }}>
+    {{ $slot }}
+</ul>

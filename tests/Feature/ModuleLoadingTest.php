@@ -11,12 +11,12 @@ class ModuleLoadingTest extends TestCase
 {
     public function test_enabled_module_loads_separated_api_web_views_and_migrations(): void
     {
-        $this->artisan('mel:module', ['name' => 'catalog'])->assertSuccessful();
+        $this->artisan('mel:module', ['name' => 'Catalog'])->assertSuccessful();
 
-        $modulePath = $this->tempModulesPath . '/catalog';
+        $modulePath = $this->tempModulesPath . '/Catalog';
 
         File::put(
-            $modulePath . '/database/migrations/2026_01_01_000000_create_catalog_items_table.php',
+            $modulePath . '/Database/Migrations/2026_01_01_000000_create_catalog_items_table.php',
             <<<'PHP'
 <?php
 
@@ -49,7 +49,6 @@ PHP
         $this->assertCount(1, $registered);
         $this->assertSame('Catalog', $registered[0]->name);
 
-        // Backend API GET (Resource + Service)
         $this->getJson('/api/v1/catalog')
             ->assertOk()
             ->assertExactJson([
@@ -60,7 +59,6 @@ PHP
                 ],
             ]);
 
-        // Backend API POST validation via FormRequest
         $this->postJson('/api/v1/catalog', [])
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['name']);
@@ -76,21 +74,19 @@ PHP
                 ],
             ]);
 
-        // Separated Frontend Web View
         $this->get('/catalog')
             ->assertOk()
             ->assertSee('Catalog')
             ->assertSee('/api/v1/catalog');
 
-        // Migration loading
         $this->artisan('migrate')->assertSuccessful();
         $this->assertTrue(Schema::hasTable('catalog_items'));
     }
 
     public function test_disabled_module_is_not_registered(): void
     {
-        $this->artisan('mel:module', ['name' => 'billing'])->assertSuccessful();
-        $this->artisan('mel:module:disable', ['name' => 'billing'])->assertSuccessful();
+        $this->artisan('mel:module', ['name' => 'Billing'])->assertSuccessful();
+        $this->artisan('mel:module:disable', ['name' => 'Billing'])->assertSuccessful();
 
         /** @var ModuleManager $manager */
         $manager = $this->app->make(ModuleManager::class);

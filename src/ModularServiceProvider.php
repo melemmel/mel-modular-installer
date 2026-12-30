@@ -9,8 +9,10 @@ use Illuminate\Support\Str;
 use Mel\ModularInstaller\Console\Commands\DeployCommand;
 use Mel\ModularInstaller\Console\Commands\DisableModuleCommand;
 use Mel\ModularInstaller\Console\Commands\EnableModuleCommand;
+use Mel\ModularInstaller\Console\Commands\InstallAdminCommand;
 use Mel\ModularInstaller\Console\Commands\InstallCommand;
 use Mel\ModularInstaller\Console\Commands\InstallSampleCommand;
+use Mel\ModularInstaller\Console\Commands\InstallSkillsCommand;
 use Mel\ModularInstaller\Console\Commands\ListModulesCommand;
 use Mel\ModularInstaller\Console\Commands\MakeModuleCommand;
 use Mel\ModularInstaller\Console\Commands\SeedModulesCommand;
@@ -55,6 +57,8 @@ class ModularServiceProvider extends ServiceProvider
             InstallCommand::class,
             MakeModuleCommand::class,
             InstallSampleCommand::class,
+            InstallAdminCommand::class,
+            InstallSkillsCommand::class,
             ListModulesCommand::class,
             EnableModuleCommand::class,
             DisableModuleCommand::class,
@@ -98,12 +102,13 @@ class ModularServiceProvider extends ServiceProvider
             $subPath = implode(DIRECTORY_SEPARATOR, $segments) . '.php';
             $modulesPath = rtrim((string) $app['config']->get('modular.modules_path', base_path('modules')), '/\\');
 
+            // Primary PSR-4 path: modules/{StudlyName}/{SubPath}.php (including Database/Seeders/...)
             $candidates = [
-                // Direct module root (no nested app/ folder): modules/{slug}/Http/..., Services/..., Models/...
+                $modulesPath . DIRECTORY_SEPARATOR . $moduleSegment . DIRECTORY_SEPARATOR . $subPath,
+                // Backward-compatible fallback for lowercase module folders
                 $modulesPath . DIRECTORY_SEPARATOR . $moduleSlug . DIRECTORY_SEPARATOR . $subPath,
             ];
 
-            // Map Modules\{Name}\Database\Seeders\* and Factories\* -> modules/{slug}/database/seeders/*
             if (isset($segments[0]) && strcasecmp($segments[0], 'Database') === 0 && isset($segments[1])) {
                 $dbFolder = strtolower($segments[1]);
                 $remaining = array_slice($segments, 2);
@@ -115,9 +120,6 @@ class ModularServiceProvider extends ServiceProvider
                         . DIRECTORY_SEPARATOR . implode(DIRECTORY_SEPARATOR, $remaining) . '.php';
                 }
             }
-
-            // Fallback for capitalized folder names if any exist
-            $candidates[] = $modulesPath . DIRECTORY_SEPARATOR . $moduleSegment . DIRECTORY_SEPARATOR . $subPath;
 
             foreach ($candidates as $file) {
                 if (is_file($file)) {

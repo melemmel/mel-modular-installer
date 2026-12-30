@@ -1,0 +1,234 @@
+<x-mel.layout title="Mel Bootstrap Admin Components" active="components" subtitle="Complete Bootstrap 5.3 Themed Component Library (Light & Dark)">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+        <x-mel.breadcrumb :items="[['label' => 'Dashboard', 'url' => '/dashboard'], ['label' => 'Bootstrap Components']]" />
+        <div class="d-flex gap-2">
+            <x-mel.button variant="outline-primary" size="sm" data-bs-toggle="offcanvas" data-bs-target="#mel-demo-offcanvas" icon="bi-layout-sidebar-inset-reverse">
+                Open Offcanvas
+            </x-mel.button>
+            <x-mel.button variant="primary" size="sm" data-bs-toggle="modal" data-bs-target="#mel-demo-modal" icon="bi-window">
+                Open Modal
+            </x-mel.button>
+            <x-mel.button variant="success" size="sm" onclick="window.melToast('Mel Theme', 'Bootstrap toast notification triggered!', 'success')" icon="bi-bell">
+                Show Toast
+            </x-mel.button>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        {{-- Alerts --}}
+        <div class="col-12 col-lg-6">
+            <x-mel.card title="Alerts" subtitle="Contextual themed feedback banners">
+                <x-mel.alert variant="primary" icon="bi-info-circle-fill" dismissible>Primary themed alert message.</x-mel.alert>
+                <x-mel.alert variant="success" icon="bi-check-circle-fill">Success themed alert message.</x-mel.alert>
+                <x-mel.alert variant="warning" icon="bi-exclamation-triangle-fill">Warning themed alert message.</x-mel.alert>
+                <x-mel.alert variant="danger" icon="bi-x-octagon-fill" class="mb-0">Danger themed alert message.</x-mel.alert>
+            </x-mel.card>
+        </div>
+
+        {{-- Buttons, Button Groups & Dropdowns --}}
+        <div class="col-12 col-lg-6">
+            <x-mel.card title="Buttons, Groups &amp; Dropdowns" subtitle="Solid, outline, sizes, and interactive menus">
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <x-mel.button variant="primary">Primary</x-mel.button>
+                    <x-mel.button variant="secondary">Secondary</x-mel.button>
+                    <x-mel.button variant="success">Success</x-mel.button>
+                    <x-mel.button variant="danger">Danger</x-mel.button>
+                    <x-mel.button variant="warning">Warning</x-mel.button>
+                    <x-mel.button variant="info">Info</x-mel.button>
+                </div>
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <x-mel.button variant="primary" outline>Outline Primary</x-mel.button>
+                    <x-mel.button variant="success" outline size="sm">Small</x-mel.button>
+                    <x-mel.button variant="danger" outline size="lg">Large</x-mel.button>
+                </div>
+                <div class="d-flex flex-wrap align-items-center gap-3">
+                    <div class="btn-group" role="group" aria-label="Button group example">
+                        <button type="button" class="btn btn-outline-primary btn-sm">Left</button>
+                        <button type="button" class="btn btn-outline-primary btn-sm active">Middle</button>
+                        <button type="button" class="btn btn-outline-primary btn-sm">Right</button>
+                    </div>
+                    <x-mel.dropdown label="Dropdown Menu" variant="primary" size="sm">
+                        <li><a class="dropdown-item" href="#">Action</a></li>
+                        <li><a class="dropdown-item" href="#">Another action</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item text-danger" href="#">Delete</a></li>
+                    </x-mel.dropdown>
+                </div>
+            </x-mel.card>
+        </div>
+
+        {{-- Badges, Tooltips, Popovers & Collapse --}}
+        <div class="col-12 col-lg-6">
+            <x-mel.card title="Badges, Tooltips, Popovers &amp; Collapse">
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <x-mel.badge variant="primary">Primary</x-mel.badge>
+                    <x-mel.badge variant="success" pill>Success Pill</x-mel.badge>
+                    <x-mel.badge variant="danger" pill subtle>Danger Subtle</x-mel.badge>
+                    <x-mel.badge variant="warning" pill subtle>Warning Subtle</x-mel.badge>
+                    <x-mel.badge variant="info" pill subtle>Info Subtle</x-mel.badge>
+                </div>
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="tooltip" data-bs-title="Themed Bootstrap Tooltip">
+                        Hover Tooltip
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="popover" data-bs-title="Mel Popover" data-bs-content="Bootstrap 5.3 popover themed for light and dark mode.">
+                        Click Popover
+                    </button>
+                    <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="collapse" data-bs-target="#mel-collapse-demo">
+                        Toggle Collapse
+                    </button>
+                </div>
+                <div class="collapse show" id="mel-collapse-demo">
+                    <div class="p-3 rounded border bg-body-tertiary small">
+                        Collapsible content styled with Mel Admin theme tokens.
+                    </div>
+                </div>
+            </x-mel.card>
+        </div>
+
+        {{-- Progress, Spinners & Placeholders --}}
+        <div class="col-12 col-lg-6">
+            <x-mel.card title="Progress, Spinners &amp; Placeholders">
+                <div class="d-flex flex-column gap-2 mb-3">
+                    <x-mel.progress :value="35" variant="primary" />
+                    <x-mel.progress :value="68" variant="success" striped />
+                    <x-mel.progress :value="85" variant="info" striped animated />
+                </div>
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <x-mel.spinner variant="primary" />
+                    <x-mel.spinner variant="success" type="grow" />
+                    <x-mel.spinner variant="danger" size="sm" />
+                    <x-mel.spinner variant="warning" type="grow" size="sm" />
+                </div>
+                <p class="placeholder-glow mb-0">
+                    <span class="placeholder col-7 rounded"></span>
+                    <span class="placeholder col-4 rounded"></span>
+                    <span class="placeholder col-6 rounded"></span>
+                </p>
+            </x-mel.card>
+        </div>
+
+        {{-- Forms, Floating Labels, Input Groups, Checks, Switches, Range --}}
+        <div class="col-12 col-lg-6">
+            <x-mel.card title="Forms &amp; Controls" subtitle="Inputs, floating labels, input groups, switches, validation">
+                <form onsubmit="event.preventDefault(); window.melToast('Form Submitted', 'Mel themed form validated cleanly.', 'primary');">
+                    <x-mel.input name="demo_name" label="Full Name" placeholder="Jane Doe" help="Uses Mel Admin focus ring tokens." />
+                    <div class="input-group mb-3">
+                        <span class="input-group-text">@</span>
+                        <input type="text" class="form-control" placeholder="Username" aria-label="Username">
+                        <button class="btn btn-outline-primary" type="button">Check</button>
+                    </div>
+                    <div class="form-floating mb-3">
+                        <input type="email" class="form-control" id="floatingDemoEmail" placeholder="name@example.com">
+                        <label for="floatingDemoEmail">Floating Email Label</label>
+                    </div>
+                    <x-mel.select name="demo_role" label="Select Role" :options="['admin' => 'Administrator', 'editor' => 'Editor', 'viewer' => 'Viewer']" selected="admin" />
+                    <div class="mb-3">
+                        <label for="demoRange" class="form-label small fw-medium">Range Slider</label>
+                        <input type="range" class="form-range" id="demoRange" value="70">
+                    </div>
+                    <div class="d-flex flex-wrap gap-4 mb-3">
+                        <x-mel.switch id="demoSwitch1" label="Enable Notifications" :checked="true" />
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="demoCheck1" checked>
+                            <label class="form-check-label" for="demoCheck1">Checked Box</label>
+                        </div>
+                    </div>
+                    <x-mel.button type="submit" variant="primary" icon="bi-check2-circle">Save Form</x-mel.button>
+                </form>
+            </x-mel.card>
+        </div>
+
+        {{-- Accordion, Navs & Tabs, List Group, Carousel --}}
+        <div class="col-12 col-lg-6">
+            <x-mel.card title="Accordion, Tabs, List Group &amp; Carousel">
+                <x-mel.tabs id="demo-tabs" :tabs="[['id' => 'tab-acc', 'label' => 'Accordion'], ['id' => 'tab-list', 'label' => 'List Group'], ['id' => 'tab-car', 'label' => 'Carousel']]">
+                    <div class="tab-pane fade show active" id="demo-tabs-tab-acc-pane" role="tabpanel">
+                        <x-mel.accordion id="mel-demo-accordion" :items="[
+                            ['title' => 'Modular Monolith Structure', 'body' => 'Each module lives cleanly in modules/{Name}/ with Controllers, Database, Models, Policies, Providers, Requests, Resources, Routes, and Services.'],
+                            ['title' => 'Bootstrap Light & Dark Modes', 'body' => 'Toggle the moon/sun button in the topbar to switch all Bootstrap components cleanly between light and dark themes.'],
+                        ]" />
+                    </div>
+                    <div class="tab-pane fade" id="demo-tabs-tab-list-pane" role="tabpanel">
+                        <x-mel.list-group>
+                            <li class="list-group-item active">Active themed list item</li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                Notifications <x-mel.badge variant="primary" pill>14</x-mel.badge>
+                            </li>
+                            <li class="list-group-item">Standard list item</li>
+                        </x-mel.list-group>
+                    </div>
+                    <div class="tab-pane fade" id="demo-tabs-tab-car-pane" role="tabpanel">
+                        <div id="melDemoCarousel" class="carousel slide rounded overflow-hidden border" data-bs-ride="carousel">
+                            <div class="carousel-inner">
+                                <div class="carousel-item active p-5 text-center bg-primary-subtle text-primary-emphasis">
+                                    <h3 class="h5 fw-bold">Slide 1 — Mel Bootstrap Admin</h3>
+                                    <p class="mb-0 small">Consistent Bootstrap 5.3 component theming.</p>
+                                </div>
+                                <div class="carousel-item p-5 text-center bg-success-subtle text-success-emphasis">
+                                    <h3 class="h5 fw-bold">Slide 2 — TypeScript + Laravel</h3>
+                                    <p class="mb-0 small">Decoupled frontend in resources/js/modules/.</p>
+                                </div>
+                            </div>
+                            <button class="carousel-control-prev" type="button" data-bs-target="#melDemoCarousel" data-bs-slide="prev">
+                                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                                <span class="visually-hidden">Previous</span>
+                            </button>
+                            <button class="carousel-control-next" type="button" data-bs-target="#melDemoCarousel" data-bs-slide="next">
+                                <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                                <span class="visually-hidden">Next</span>
+                            </button>
+                        </div>
+                    </div>
+                </x-mel.tabs>
+            </x-mel.card>
+        </div>
+
+        {{-- Table & Pagination --}}
+        <div class="col-12">
+            <x-mel.card title="Tables &amp; Pagination" :flush="true">
+                <x-mel.table :headers="['Component', 'Category', 'Theme Mode', 'Status']" :striped="true">
+                    <tbody>
+                        <tr>
+                            <td class="fw-medium">x-mel.layout</td>
+                            <td>Navigation &amp; Shell</td>
+                            <td>Light &amp; Dark</td>
+                            <td><x-mel.badge variant="success" pill subtle>Ready</x-mel.badge></td>
+                        </tr>
+                        <tr>
+                            <td class="fw-medium">x-mel.modal &amp; x-mel.offcanvas</td>
+                            <td>Overlays</td>
+                            <td>Light &amp; Dark</td>
+                            <td><x-mel.badge variant="success" pill subtle>Ready</x-mel.badge></td>
+                        </tr>
+                        <tr>
+                            <td class="fw-medium">x-mel.input / select / switch</td>
+                            <td>Forms</td>
+                            <td>Light &amp; Dark</td>
+                            <td><x-mel.badge variant="success" pill subtle>Ready</x-mel.badge></td>
+                        </tr>
+                    </tbody>
+                </x-mel.table>
+                <x-slot:footer>
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <small class="text-body-secondary">Showing 1 to 3 of 3 themed component groups</small>
+                        <x-mel.pagination :pages="3" :current="1" />
+                    </div>
+                </x-slot:footer>
+            </x-mel.card>
+        </div>
+    </div>
+
+    <x-mel.modal id="mel-demo-modal" title="Mel Bootstrap Admin Modal">
+        <p class="mb-0">This modal inherits Mel Bootstrap Admin surface, border, and shadow tokens in both light and dark modes.</p>
+        <x-slot:footer>
+            <x-mel.button variant="secondary" outline data-bs-dismiss="modal">Close</x-mel.button>
+            <x-mel.button variant="primary" data-bs-dismiss="modal">Confirm</x-mel.button>
+        </x-slot:footer>
+    </x-mel.modal>
+
+    <x-mel.offcanvas id="mel-demo-offcanvas" title="Mel Offcanvas Panel">
+        <p class="text-body-secondary small">Use offcanvas drawers for filters, quick details, or mobile menus.</p>
+        <x-mel.alert variant="info" icon="bi-sparkles">All Bootstrap components are themed automatically.</x-mel.alert>
+    </x-mel.offcanvas>
+</x-mel.layout>

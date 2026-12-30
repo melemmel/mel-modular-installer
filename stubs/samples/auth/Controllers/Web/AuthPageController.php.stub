@@ -1,0 +1,41 @@
+<?php
+
+namespace {{ namespace }}\Auth\Controllers\Web;
+
+use Illuminate\Contracts\View\View;
+use Illuminate\Routing\Controller;
+
+class AuthPageController extends Controller
+{
+    public function login(): View
+    {
+        $apiPrefix = '/' . trim((string) config('modular.api_prefix', 'api/v1'), '/');
+
+        return view('modules.auth.login', [
+            'loginEndpoint' => $apiPrefix . '/auth/login',
+        ]);
+    }
+
+    public function register(): View
+    {
+        $apiPrefix = '/' . trim((string) config('modular.api_prefix', 'api/v1'), '/');
+
+        return view('modules.auth.register', [
+            'registerEndpoint' => $apiPrefix . '/auth/register',
+        ]);
+    }
+
+    public function dashboard(): View
+    {
+        $apiPrefix = '/' . trim((string) config('modular.api_prefix', 'api/v1'), '/');
+
+        return view('mel-admin.dashboard', [
+            'apiPrefix' => $apiPrefix,
+        ]);
+    }
+
+    public function components(): View
+    {
+        return view('mel-admin.components');
+    }
+}

@@ -1,0 +1,44 @@
+<?php
+
+namespace {{ namespace }}\Auth\Resources;
+
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+class AuthUserResource extends JsonResource
+{
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(Request $request): array
+    {
+        $roles = [];
+        $permissions = [];
+
+        if (method_exists($this->resource, 'relationLoaded') && $this->resource->relationLoaded('roles')) {
+            foreach ($this->resource->roles as $role) {
+                $roles[] = [
+                    'id' => $role->id,
+                    'name' => $role->name,
+                    'slug' => $role->slug,
+                ];
+
+                if (method_exists($role, 'relationLoaded') && $role->relationLoaded('permissions')) {
+                    foreach ($role->permissions as $permission) {
+                        $permissions[$permission->slug] = $permission->slug;
+                    }
+                }
+            }
+        }
+
+        return [
+            'id' => $this->id,
+            'name' => $this->name,
+            'email' => $this->email,
+            'status' => $this->status ?? 'active',
+            'roles' => $roles,
+            'permissions' => array_values($permissions),
+            'created_at' => $this->created_at?->toISOString(),
+        ];
+    }
+}

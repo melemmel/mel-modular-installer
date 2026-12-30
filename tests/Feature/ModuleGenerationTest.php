@@ -7,12 +7,17 @@ use PHPUnit\Framework\Attributes\DataProvider;
 
 class ModuleGenerationTest extends TestCase
 {
-    public function test_module_command_generates_flat_backend_without_app_http_or_resources_and_typescript_frontend(): void
+    public function test_module_command_generates_studlycase_module_and_database_folders_with_typescript_frontend(): void
     {
         $this->artisan('mel:module', ['name' => 'user-profiles'])
             ->assertSuccessful();
 
-        $moduleRoot = $this->tempModulesPath . DIRECTORY_SEPARATOR . 'user-profiles';
+        $moduleRoot = $this->tempModulesPath . DIRECTORY_SEPARATOR . 'UserProfiles';
+
+        // Exact StudlyCase module folder name inside modules/
+        $parentDirs = array_map('basename', glob($this->tempModulesPath . DIRECTORY_SEPARATOR . '*', GLOB_ONLYDIR) ?: []);
+        $this->assertContains('UserProfiles', $parentDirs);
+        $this->assertNotContains('user-profiles', $parentDirs);
 
         // No redundant app/, Http/, or frontend views/js directories inside backend modules/
         $this->assertDirectoryExists($moduleRoot);
@@ -20,24 +25,14 @@ class ModuleGenerationTest extends TestCase
         $this->assertDirectoryDoesNotExist($moduleRoot . '/Http');
         $this->assertDirectoryDoesNotExist($moduleRoot . '/Resources/views');
         $this->assertDirectoryDoesNotExist($moduleRoot . '/Resources/js');
-        $rootDirs = array_map('basename', glob($moduleRoot . DIRECTORY_SEPARATOR . '*', GLOB_ONLYDIR) ?: []);
-        $this->assertNotContains('resources', $rootDirs);
-        $this->assertContains('Resources', $rootDirs);
 
-        // Direct flat backend structure inside modules/user-profiles/
-        $this->assertDirectoryExists($moduleRoot . '/Controllers/Api');
-        $this->assertDirectoryExists($moduleRoot . '/Controllers/Web');
-        $this->assertDirectoryExists($moduleRoot . '/Middleware');
-        $this->assertDirectoryExists($moduleRoot . '/Requests');
-        $this->assertDirectoryExists($moduleRoot . '/Resources');
-        $this->assertDirectoryExists($moduleRoot . '/Models');
-        $this->assertDirectoryExists($moduleRoot . '/Policies');
-        $this->assertDirectoryExists($moduleRoot . '/Providers');
-        $this->assertDirectoryExists($moduleRoot . '/Services');
-        $this->assertDirectoryExists($moduleRoot . '/database/factories');
-        $this->assertDirectoryExists($moduleRoot . '/database/migrations');
-        $this->assertDirectoryExists($moduleRoot . '/database/seeders');
-        $this->assertDirectoryExists($moduleRoot . '/routes');
+        // Exact StudlyCase subdirectories including Database and Routes
+        $rootDirs = array_map('basename', glob($moduleRoot . DIRECTORY_SEPARATOR . '*', GLOB_ONLYDIR) ?: []);
+        foreach (['Controllers', 'Database', 'Middleware', 'Models', 'Policies', 'Providers', 'Requests', 'Resources', 'Routes', 'Services'] as $expectedDir) {
+            $this->assertContains($expectedDir, $rootDirs);
+        }
+        $this->assertNotContains('database', $rootDirs);
+        $this->assertNotContains('resources', $rootDirs);
 
         $this->assertFileExists($moduleRoot . '/Controllers/Api/UserProfileController.php');
         $this->assertFileExists($moduleRoot . '/Controllers/Web/UserProfilePageController.php');
@@ -45,9 +40,9 @@ class ModuleGenerationTest extends TestCase
         $this->assertFileExists($moduleRoot . '/Resources/UserProfileResource.php');
         $this->assertFileExists($moduleRoot . '/Services/UserProfileService.php');
         $this->assertFileExists($moduleRoot . '/Providers/UserProfilesServiceProvider.php');
-        $this->assertFileExists($moduleRoot . '/database/seeders/UserProfilesModuleSeeder.php');
-        $this->assertFileExists($moduleRoot . '/routes/api.php');
-        $this->assertFileExists($moduleRoot . '/routes/web.php');
+        $this->assertFileExists($moduleRoot . '/Database/Seeders/UserProfilesModuleSeeder.php');
+        $this->assertFileExists($moduleRoot . '/Routes/api.php');
+        $this->assertFileExists($moduleRoot . '/Routes/web.php');
         $this->assertFileExists($moduleRoot . '/module.json');
 
         // TypeScript + Blade frontend in Laravel's default resources/ directory
@@ -70,14 +65,14 @@ class ModuleGenerationTest extends TestCase
         ], $manifest);
     }
 
-    public function test_capitalized_input_still_creates_lowercase_module_folder(): void
+    public function test_lowercase_input_creates_studlycase_module_folder(): void
     {
-        $this->artisan('mel:module', ['name' => 'Reports'])
+        $this->artisan('mel:module', ['name' => 'reports'])
             ->assertSuccessful();
 
         $entries = array_map('basename', glob($this->tempModulesPath . DIRECTORY_SEPARATOR . '*', GLOB_ONLYDIR) ?: []);
-        $this->assertContains('reports', $entries);
-        $this->assertNotContains('Reports', $entries);
+        $this->assertContains('Reports', $entries);
+        $this->assertNotContains('reports', $entries);
     }
 
     #[DataProvider('invalidModuleNamesProvider')]
@@ -108,10 +103,10 @@ class ModuleGenerationTest extends TestCase
 
     public function test_duplicate_module_generation_fails_across_casing_variants(): void
     {
-        $this->artisan('mel:module', ['name' => 'reports'])
+        $this->artisan('mel:module', ['name' => 'Reports'])
             ->assertSuccessful();
 
-        $this->artisan('mel:module', ['name' => 'Reports'])
+        $this->artisan('mel:module', ['name' => 'reports'])
             ->assertFailed()
             ->expectsOutputToContain('already exists');
     }

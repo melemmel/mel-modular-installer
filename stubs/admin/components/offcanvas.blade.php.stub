@@ -1,0 +1,14 @@
+@props([
+    'id',
+    'title' => 'Panel',
+    'placement' => 'end',
+])
+<div class="offcanvas offcanvas-{{ $placement }}" tabindex="-1" id="{{ $id }}" aria-labelledby="{{ $id }}-label">
+    <div class="offcanvas-header border-bottom">
+        <h2 class="offcanvas-title h5 fw-semibold" id="{{ $id }}-label">{{ $title }}</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body">
+        {{ $slot }}
+    </div>
+</div>

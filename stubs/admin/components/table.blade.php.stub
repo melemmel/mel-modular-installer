@@ -1,0 +1,22 @@
+@props([
+    'headers' => [],
+    'striped' => false,
+    'hover' => true,
+])
+@php
+    $classes = trim('table align-middle' . ($hover ? ' table-hover' : '') . ($striped ? ' table-striped' : ''));
+@endphp
+<div class="table-responsive">
+    <table {{ $attributes->merge(['class' => $classes]) }}>
+        @if ($headers !== [])
+            <thead>
+                <tr>
+                    @foreach ($headers as $header)
+                        <th scope="col">{{ $header }}</th>
+                    @endforeach
+                </tr>
+            </thead>
+        @endif
+        {{ $slot }}
+    </table>
+</div>

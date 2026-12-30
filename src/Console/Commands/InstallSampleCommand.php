@@ -11,11 +11,11 @@ use Mel\ModularInstaller\ModuleManager;
 class InstallSampleCommand extends Command
 {
     protected $signature = 'mel:sample
-                            {preset? : Sample module preset to install (users, rbac). Omit or use --all to install all samples}
-                            {--all : Install all built-in sample modules (rbac and users)}
-                            {--force : Overwrite an existing sample module directory}';
+                            {preset? : Sample module preset to install (auth, rbac, users). Omit or use --all to install all samples}
+                            {--all : Install all built-in sample modules (Auth, Rbac, Users) and the Mel Bootstrap Admin Dashboard}
+                            {--force : Overwrite existing sample module directories and dashboard assets}';
 
-    protected $description = 'Install built-in sample modules (users management and role-based access control)';
+    protected $description = 'Install built-in sample modules (Auth, Rbac, Users) with the Mel Bootstrap Admin Dashboard';
 
     public function handle(ModuleManager $manager): int
     {
@@ -23,8 +23,10 @@ class InstallSampleCommand extends Command
         $force = (bool) $this->option('force');
 
         $targets = ($this->option('all') || ! is_string($preset) || trim($preset) === '')
-            ? ['rbac', 'users']
+            ? ['auth', 'rbac', 'users']
             : [$preset];
+
+        $manager->installAdminDashboard($force);
 
         foreach ($targets as $target) {
             try {
@@ -35,10 +37,10 @@ class InstallSampleCommand extends Command
                 return self::FAILURE;
             }
 
-            $this->components->info("Installed sample module [{$module->name}] ({$module->slug()}) at [{$module->path}].");
+            $this->components->info("Installed sample module [{$module->name}] at [{$module->path}].");
         }
 
-        $this->components->info('Run `php artisan migrate` and `php artisan mel:module:seed` to set up module tables and seed data.');
+        $this->components->info('Run `php artisan migrate` and `php artisan mel:module:seed` to set up tables and seed data.');
 
         return self::SUCCESS;
     }

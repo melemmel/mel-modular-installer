@@ -1,0 +1,14 @@
+@props([
+    'variant' => 'primary',
+    'pill' => false,
+    'subtle' => false,
+])
+@php
+    $colorClass = $subtle
+        ? "bg-{$variant}-subtle text-{$variant}-emphasis border border-{$variant}-subtle"
+        : "text-bg-{$variant}";
+    $classes = trim("badge {$colorClass}" . ($pill ? ' rounded-pill' : ''));
+@endphp
+<span {{ $attributes->merge(['class' => $classes]) }}>
+    {{ $slot }}
+</span>

@@ -13,7 +13,7 @@ class DeployCommandTest extends TestCase
 {
     public function test_deploy_command_succeeds_without_migrations(): void
     {
-        $this->artisan('mel:module', ['name' => 'inventory'])->assertSuccessful();
+        $this->artisan('mel:module', ['name' => 'Inventory'])->assertSuccessful();
 
         $this->artisan('mel:deploy')
             ->assertSuccessful()
@@ -23,11 +23,11 @@ class DeployCommandTest extends TestCase
 
     public function test_deploy_command_runs_module_migrations_when_requested(): void
     {
-        $this->artisan('mel:module', ['name' => 'orders'])->assertSuccessful();
+        $this->artisan('mel:module', ['name' => 'Orders'])->assertSuccessful();
 
-        $modulePath = $this->tempModulesPath . '/orders';
+        $modulePath = $this->tempModulesPath . '/Orders';
         File::put(
-            $modulePath . '/database/migrations/2026_01_02_000000_create_orders_records_table.php',
+            $modulePath . '/Database/Migrations/2026_01_02_000000_create_orders_records_table.php',
             <<<'PHP'
 <?php
 
@@ -81,13 +81,13 @@ PHP
 
     public function test_deploy_fails_when_a_module_manifest_is_malformed(): void
     {
-        $brokenDir = $this->tempModulesPath . '/corrupt';
+        $brokenDir = $this->tempModulesPath . '/Corrupt';
         File::ensureDirectoryExists($brokenDir);
         File::put($brokenDir . '/module.json', '{not valid json');
 
         $this->artisan('mel:deploy')
             ->assertFailed()
-            ->expectsOutputToContain('Invalid module [corrupt]');
+            ->expectsOutputToContain('Invalid module [Corrupt]');
     }
 
     public function test_deploy_fails_when_a_deployment_step_returns_failure(): void

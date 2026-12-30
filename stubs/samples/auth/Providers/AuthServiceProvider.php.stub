@@ -1,0 +1,21 @@
+<?php
+
+namespace {{ namespace }}\Auth\Providers;
+
+use Mel\ModularInstaller\Support\ModuleServiceProvider;
+use {{ namespace }}\Auth\Services\AuthService;
+
+class AuthServiceProvider extends ModuleServiceProvider
+{
+    protected string $moduleSlug = 'auth';
+
+    protected function modulePath(): string
+    {
+        return dirname(__DIR__);
+    }
+
+    public function register(): void
+    {
+        $this->app->singleton(AuthService::class);
+    }
+}

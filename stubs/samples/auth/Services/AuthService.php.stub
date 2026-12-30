@@ -1,0 +1,146 @@
+<?php
+
+namespace {{ namespace }}\Auth\Services;
+
+use Illuminate\Auth\AuthenticationException;
+use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Validation\ValidationException;
+use {{ namespace }}\Rbac\Models\Role;
+use {{ namespace }}\Users\Models\User;
+
+class AuthService
+{
+    /**
+     * Register a new user, assign default viewer role when RBAC is active, and authenticate.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public function register(array $data, Request $request): Authenticatable
+    {
+        $userModel = $this->resolveUserModel();
+
+        /** @var Authenticatable $user */
+        $user = DB::transaction(function () use ($userModel, $data) {
+            $attributes = [
+                'name' => $data['name'],
+                'email' => $data['email'],
+                'password' => $data['password'],
+            ];
+
+            if (Schema::hasColumn('users', 'status')) {
+                $attributes['status'] = 'active';
+            }
+
+            $created = $userModel::query()->create($attributes);
+
+            if (class_exists(Role::class) && Schema::hasTable('roles') && Schema::hasTable('user_role') && method_exists($created, 'roles')) {
+                $viewerRole = Role::query()->where('slug', 'viewer')->first();
+                if ($viewerRole !== null) {
+                    $created->roles()->syncWithoutDetaching([$viewerRole->getKey()]);
+                }
+            }
+
+            return $created;
+        });
+
+        Auth::login($user);
+
+        if ($request->hasSession()) {
+            $request->session()->regenerate();
+        }
+
+        return $this->loadAccessControl($user);
+    }
+
+    /**
+     * Authenticate an existing user by email & password.
+     *
+     * @param  array<string, mixed>  $credentials
+     *
+     * @throws ValidationException
+     */
+    public function login(array $credentials, Request $request): Authenticatable
+    {
+        $userModel = $this->resolveUserModel();
+        $user = $userModel::query()->where('email', $credentials['email'])->first();
+
+        if ($user === null || ! Hash::check((string) $credentials['password'], (string) $user->getAuthPassword())) {
+            throw ValidationException::withMessages([
+                'email' => ['The provided credentials are incorrect.'],
+            ]);
+        }
+
+        if (isset($user->status) && $user->status !== 'active') {
+            throw ValidationException::withMessages([
+                'email' => ['This account is currently inactive.'],
+            ]);
+        }
+
+        Auth::login($user, (bool) ($credentials['remember'] ?? false));
+
+        if ($request->hasSession()) {
+            $request->session()->regenerate();
+        }
+
+        return $this->loadAccessControl($user);
+    }
+
+    public function logout(Request $request): void
+    {
+        Auth::logout();
+
+        if ($request->hasSession()) {
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+        }
+    }
+
+    /**
+     * @throws AuthenticationException
+     */
+    public function currentUser(Request $request): Authenticatable
+    {
+        $user = $request->user() ?? Auth::user();
+
+        if ($user === null) {
+            throw new AuthenticationException('Unauthenticated.');
+        }
+
+        return $this->loadAccessControl($user);
+    }
+
+    public function loadAccessControl(Authenticatable $user): Authenticatable
+    {
+        if (
+            class_exists(Role::class)
+            && Schema::hasTable('roles')
+            && Schema::hasTable('permissions')
+            && method_exists($user, 'roles')
+            && method_exists($user, 'load')
+        ) {
+            $user->load('roles.permissions');
+        }
+
+        return $user;
+    }
+
+    /**
+     * @return class-string<\Illuminate\Database\Eloquent\Model>
+     */
+    private function resolveUserModel(): string
+    {
+        if (class_exists(User::class)) {
+            return User::class;
+        }
+
+        /** @var class-string<\Illuminate\Database\Eloquent\Model> $configured */
+        $configured = (string) config('auth.providers.users.model', \Illuminate\Foundation\Auth\User::class);
+
+        return $configured;
+    }
+}

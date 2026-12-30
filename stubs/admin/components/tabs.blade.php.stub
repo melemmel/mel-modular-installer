@@ -1,0 +1,26 @@
+@props([
+    'id' => 'mel-tabs',
+    'tabs' => [],
+    'pills' => false,
+])
+<ul class="nav {{ $pills ? 'nav-pills' : 'nav-tabs' }} mb-3" id="{{ $id }}" role="tablist">
+    @foreach ($tabs as $index => $tab)
+        <li class="nav-item" role="presentation">
+            <button
+                class="nav-link {{ $index === 0 ? 'active' : '' }}"
+                id="{{ $id }}-{{ $tab['id'] }}-tab"
+                data-bs-toggle="tab"
+                data-bs-target="#{{ $id }}-{{ $tab['id'] }}-pane"
+                type="button"
+                role="tab"
+                aria-controls="{{ $id }}-{{ $tab['id'] }}-pane"
+                aria-selected="{{ $index === 0 ? 'true' : 'false' }}"
+            >
+                {{ $tab['label'] }}
+            </button>
+        </li>
+    @endforeach
+</ul>
+<div class="tab-content" id="{{ $id }}-content">
+    {{ $slot }}
+</div>

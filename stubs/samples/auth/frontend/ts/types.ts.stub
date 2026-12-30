@@ -1,0 +1,33 @@
+export interface AuthRoleSummary {
+    id: number;
+    name: string;
+    slug: string;
+}
+
+export interface AuthUser {
+    id: number;
+    name: string;
+    email: string;
+    status: 'active' | 'inactive';
+    roles: AuthRoleSummary[];
+    permissions: string[];
+    created_at: string | null;
+}
+
+export interface LoginPayload {
+    email: string;
+    password: string;
+    remember?: boolean;
+}
+
+export interface RegisterPayload {
+    name: string;
+    email: string;
+    password: string;
+    password_confirmation: string;
+}
+
+export interface AuthResponse {
+    data: AuthUser;
+    message?: string;
+}

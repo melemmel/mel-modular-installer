@@ -16,6 +16,11 @@ class AutoDiscoveryBootTest extends TestCase
             . 'mel-modular-boot-'
             . bin2hex(random_bytes(6));
 
+        $this->tempSkillsPath = sys_get_temp_dir()
+            . DIRECTORY_SEPARATOR
+            . 'mel-modular-boot-skills-'
+            . bin2hex(random_bytes(6));
+
         $moduleName = $this->name() === 'test_auto_discover_false_skips_module_registration_on_boot'
             ? 'HiddenBoot'
             : 'PreloadedBoot';
@@ -33,7 +38,7 @@ class AutoDiscoveryBootTest extends TestCase
         $app['config']->set('modular.auto_discover', $this->autoDiscover);
     }
 
-    public function test_auto_discover_true_loads_lowercase_module_during_application_boot(): void
+    public function test_auto_discover_true_loads_studlycase_module_during_application_boot(): void
     {
         $this->getJson('/api/v1/preloaded-boot')
             ->assertOk()
@@ -52,11 +57,11 @@ class AutoDiscoveryBootTest extends TestCase
     {
         $files = new Filesystem();
         $slug = strtolower(preg_replace('/(?<!^)[A-Z]/', '-$0', $name) ?? $name);
-        $modulePath = $this->tempModulesPath . DIRECTORY_SEPARATOR . $slug;
+        $modulePath = $this->tempModulesPath . DIRECTORY_SEPARATOR . $name;
 
         $files->ensureDirectoryExists($modulePath . '/Controllers/Api');
         $files->ensureDirectoryExists($modulePath . '/Providers');
-        $files->ensureDirectoryExists($modulePath . '/routes');
+        $files->ensureDirectoryExists($modulePath . '/Routes');
 
         $files->put(
             $modulePath . '/module.json',
@@ -95,7 +100,7 @@ PHP
         );
 
         $files->put(
-            $modulePath . '/routes/api.php',
+            $modulePath . '/Routes/api.php',
             <<<PHP
 <?php
 

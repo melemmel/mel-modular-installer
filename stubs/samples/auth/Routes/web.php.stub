@@ -1,0 +1,9 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use {{ namespace }}\Auth\Controllers\Web\AuthPageController;
+
+Route::get('login', [AuthPageController::class, 'login'])->name('login');
+Route::get('register', [AuthPageController::class, 'register'])->name('register');
+Route::get('dashboard', [AuthPageController::class, 'dashboard'])->name('mel.dashboard');
+Route::get('admin/components', [AuthPageController::class, 'components'])->name('mel.components');

@@ -1,0 +1,15 @@
+@props([
+    'name',
+    'label' => null,
+    'id' => null,
+    'rows' => 3,
+])
+@php
+    $textareaId = $id ?? $name;
+@endphp
+<div class="mb-3">
+    @if ($label)
+        <label for="{{ $textareaId }}" class="form-label fw-medium small">{{ $label }}</label>
+    @endif
+    <textarea id="{{ $textareaId }}" name="{{ $name }}" rows="{{ $rows }}" {{ $attributes->merge(['class' => 'form-control']) }}>{{ $slot }}</textarea>
+</div>

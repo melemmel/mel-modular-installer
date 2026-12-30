@@ -1,0 +1,105 @@
+export type MelTheme = 'light' | 'dark';
+
+const THEME_STORAGE_KEY = 'mel-admin-theme';
+
+export function getStoredTheme(): MelTheme {
+    if (typeof window === 'undefined') {
+        return 'light';
+    }
+
+    const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
+    if (stored === 'dark' || stored === 'light') {
+        return stored;
+    }
+
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+
+export function applyMelTheme(theme: MelTheme): void {
+    document.documentElement.setAttribute('data-bs-theme', theme);
+    window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+
+    document.querySelectorAll<HTMLElement>('[data-mel-theme-icon]').forEach((icon) => {
+        icon.className = theme === 'dark' ? 'bi bi-sun-fill' : 'bi bi-moon-stars-fill';
+    });
+}
+
+export function toggleMelTheme(): MelTheme {
+    const current = document.documentElement.getAttribute('data-bs-theme') === 'dark' ? 'dark' : 'light';
+    const next: MelTheme = current === 'dark' ? 'light' : 'dark';
+    applyMelTheme(next);
+    return next;
+}
+
+export function showMelToast(
+    title: string,
+    message: string,
+    variant: 'primary' | 'success' | 'danger' | 'warning' | 'info' = 'primary',
+): void {
+    const container = document.getElementById('mel-toast-container');
+    if (!container) {
+        return;
+    }
+
+    const toastEl = document.createElement('div');
+    toastEl.className = `toast align-items-center text-bg-${variant} border-0`;
+    toastEl.setAttribute('role', 'status');
+    toastEl.setAttribute('aria-live', 'polite');
+    toastEl.setAttribute('aria-atomic', 'true');
+    toastEl.innerHTML = `
+        <div class="d-flex">
+            <div class="toast-body">
+                <strong class="me-1">${title}</strong> ${message}
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+    `;
+
+    container.appendChild(toastEl);
+
+    const bs = (window as unknown as { bootstrap?: { Toast: new (el: Element) => { show(): void } } }).bootstrap;
+    if (bs?.Toast) {
+        new bs.Toast(toastEl).show();
+    } else {
+        toastEl.classList.add('show');
+    }
+
+    toastEl.addEventListener('hidden.bs.toast', () => toastEl.remove());
+}
+
+export function initMelAdmin(): void {
+    applyMelTheme(getStoredTheme());
+
+    document.querySelectorAll<HTMLElement>('[data-mel-theme-toggle]').forEach((btn) => {
+        btn.addEventListener('click', () => toggleMelTheme());
+    });
+
+    document.querySelectorAll<HTMLElement>('[data-mel-sidebar-toggle]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            if (window.innerWidth < 992) {
+                document.body.classList.toggle('mel-sidebar-open');
+            } else {
+                document.body.classList.toggle('mel-sidebar-collapsed');
+            }
+        });
+    });
+
+    const bs = (window as unknown as {
+        bootstrap?: {
+            Tooltip: new (el: Element) => unknown;
+            Popover: new (el: Element) => unknown;
+        };
+    }).bootstrap;
+
+    if (bs?.Tooltip) {
+        document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach((el) => new bs.Tooltip(el));
+    }
+
+    if (bs?.Popover) {
+        document.querySelectorAll('[data-bs-toggle="popover"]').forEach((el) => new bs.Popover(el));
+    }
+}
+
+if (typeof document !== 'undefined') {
+    document.addEventListener('DOMContentLoaded', initMelAdmin);
+}

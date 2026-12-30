@@ -1,40 +1,141 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Role-Based Access Control</title>
-</head>
-<body>
-    <main id="rbac-app"
-          data-roles-endpoint="{{ $rolesEndpoint }}"
-          data-permissions-endpoint="{{ $permissionsEndpoint }}">
-        <h1>Role-Based Access Control (RBAC)</h1>
-        <p>Frontend view in Laravel's default <code>resources/views/modules/rbac</code> calling backend APIs:</p>
-        <ul>
-            <li>Roles API: <code>{{ $rolesEndpoint }}</code></li>
-            <li>Permissions API: <code>{{ $permissionsEndpoint }}</code></li>
-        </ul>
-        <section>
-            <h2>Roles</h2>
-            <pre id="roles-output">Loading roles...</pre>
-        </section>
-        <section>
-            <h2>Permissions</h2>
-            <pre id="permissions-output">Loading permissions...</pre>
-        </section>
-    </main>
+<x-mel.layout title="Role-Based Access Control" active="rbac" subtitle="Manage roles and permissions via {{ $rolesEndpoint }} & {{ $permissionsEndpoint }}">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+        <x-mel.breadcrumb :items="[['label' => 'Dashboard', 'url' => '/dashboard'], ['label' => 'Roles & Permissions']]" />
+        <div class="d-flex gap-2">
+            <x-mel.button variant="outline-primary" size="sm" icon="bi-key-fill" data-bs-toggle="modal" data-bs-target="#createPermissionModal">
+                Add Permission
+            </x-mel.button>
+            <x-mel.button variant="primary" size="sm" icon="bi-shield-plus" data-bs-toggle="modal" data-bs-target="#createRoleModal">
+                Add Role
+            </x-mel.button>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-12 col-lg-7">
+            <x-mel.card title="Roles" subtitle="API: {{ $rolesEndpoint }}" :flush="true">
+                <x-mel.table :headers="['Role', 'Slug', 'Permissions', 'Actions']">
+                    <tbody id="roles-table-body">
+                        <tr><td colspan="4" class="text-center text-body-secondary py-4"><x-mel.spinner size="sm" /> Loading roles...</td></tr>
+                    </tbody>
+                </x-mel.table>
+            </x-mel.card>
+        </div>
+
+        <div class="col-12 col-lg-5">
+            <x-mel.card title="Permissions" subtitle="API: {{ $permissionsEndpoint }}" :flush="true">
+                <x-mel.table :headers="['Permission', 'Slug', 'Group', '']">
+                    <tbody id="permissions-table-body">
+                        <tr><td colspan="4" class="text-center text-body-secondary py-4"><x-mel.spinner size="sm" /> Loading permissions...</td></tr>
+                    </tbody>
+                </x-mel.table>
+            </x-mel.card>
+        </div>
+    </div>
+
+    <x-mel.modal id="createRoleModal" title="Create Role">
+        <form id="create-role-form">
+            <x-mel.input name="name" label="Role Name" placeholder="Moderator" required />
+            <x-mel.input name="slug" label="Slug (optional)" placeholder="moderator" />
+            <x-mel.input name="description" label="Description" placeholder="Can moderate content" />
+            <div class="d-flex justify-content-end gap-2">
+                <x-mel.button variant="secondary" outline data-bs-dismiss="modal">Cancel</x-mel.button>
+                <x-mel.button type="submit" variant="primary">Create Role</x-mel.button>
+            </div>
+        </form>
+    </x-mel.modal>
+
+    <x-mel.modal id="createPermissionModal" title="Create Permission">
+        <form id="create-permission-form">
+            <x-mel.input name="name" label="Permission Name" placeholder="Export Reports" required />
+            <x-mel.input name="slug" label="Slug" placeholder="reports.export" />
+            <x-mel.input name="group" label="Group" placeholder="reports" />
+            <div class="d-flex justify-content-end gap-2">
+                <x-mel.button variant="secondary" outline data-bs-dismiss="modal">Cancel</x-mel.button>
+                <x-mel.button type="submit" variant="primary">Create Permission</x-mel.button>
+            </div>
+        </form>
+    </x-mel.modal>
+
+    @push('scripts')
     <script>
-        (async () => {
-            const root = document.getElementById('rbac-app');
-            const headers = { Accept: 'application/json' };
-            const [rolesRes, permsRes] = await Promise.all([
-                fetch(root.dataset.rolesEndpoint, { headers }),
-                fetch(root.dataset.permissionsEndpoint, { headers }),
-            ]);
-            document.getElementById('roles-output').textContent = JSON.stringify(await rolesRes.json(), null, 2);
-            document.getElementById('permissions-output').textContent = JSON.stringify(await permsRes.json(), null, 2);
+        (() => {
+            const rolesUrl = '{{ $rolesEndpoint }}';
+            const permsUrl = '{{ $permissionsEndpoint }}';
+            const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+
+            async function loadRbac() {
+                const [rolesRes, permsRes] = await Promise.all([
+                    fetch(rolesUrl, { headers: { Accept: 'application/json' } }).then((r) => r.json()),
+                    fetch(permsUrl, { headers: { Accept: 'application/json' } }).then((r) => r.json()),
+                ]);
+
+                document.getElementById('roles-table-body').innerHTML = (rolesRes.data || []).map((r) => {
+                    const perms = (r.permissions || []).map((p) => `<span class="badge bg-info-subtle text-info-emphasis rounded-pill me-1">${p.slug}</span>`).join('') || '<span class="text-body-secondary small">None</span>';
+                    return `<tr>
+                        <td class="fw-medium">${r.name}</td>
+                        <td><code>${r.slug}</code></td>
+                        <td>${perms}</td>
+                        <td><button class="btn btn-outline-danger btn-sm" data-delete-role="${r.id}"><i class="bi bi-trash"></i></button></td>
+                    </tr>`;
+                }).join('') || '<tr><td colspan="4" class="text-center text-body-secondary py-4">No roles found.</td></tr>';
+
+                document.getElementById('permissions-table-body').innerHTML = (permsRes.data || []).map((p) => `<tr>
+                    <td class="fw-medium">${p.name}</td>
+                    <td><code>${p.slug}</code></td>
+                    <td><span class="badge bg-secondary-subtle text-secondary-emphasis">${p.group || 'general'}</span></td>
+                    <td><button class="btn btn-outline-danger btn-sm" data-delete-perm="${p.id}"><i class="bi bi-trash"></i></button></td>
+                </tr>`).join('') || '<tr><td colspan="4" class="text-center text-body-secondary py-4">No permissions found.</td></tr>';
+            }
+
+            document.getElementById('create-role-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const res = await fetch(rolesUrl, {
+                    method: 'POST',
+                    headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf },
+                    body: JSON.stringify(Object.fromEntries(new FormData(e.target).entries())),
+                });
+                if (res.ok) {
+                    bootstrap.Modal.getInstance(document.getElementById('createRoleModal'))?.hide();
+                    e.target.reset();
+                    window.melToast('RBAC', 'Role created.', 'success');
+                    loadRbac();
+                }
+            });
+
+            document.getElementById('create-permission-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const res = await fetch(permsUrl, {
+                    method: 'POST',
+                    headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf },
+                    body: JSON.stringify(Object.fromEntries(new FormData(e.target).entries())),
+                });
+                if (res.ok) {
+                    bootstrap.Modal.getInstance(document.getElementById('createPermissionModal'))?.hide();
+                    e.target.reset();
+                    window.melToast('RBAC', 'Permission created.', 'success');
+                    loadRbac();
+                }
+            });
+
+            document.getElementById('roles-table-body').addEventListener('click', async (e) => {
+                const btn = e.target.closest('[data-delete-role]');
+                if (!btn) return;
+                await fetch(`${rolesUrl}/${btn.dataset.deleteRole}`, { method: 'DELETE', headers: { Accept: 'application/json', 'X-CSRF-TOKEN': csrf } });
+                window.melToast('RBAC', 'Role deleted.', 'warning');
+                loadRbac();
+            });
+
+            document.getElementById('permissions-table-body').addEventListener('click', async (e) => {
+                const btn = e.target.closest('[data-delete-perm]');
+                if (!btn) return;
+                await fetch(`${permsUrl}/${btn.dataset.deletePerm}`, { method: 'DELETE', headers: { Accept: 'application/json', 'X-CSRF-TOKEN': csrf } });
+                window.melToast('RBAC', 'Permission deleted.', 'warning');
+                loadRbac();
+            });
+
+            loadRbac();
         })();
     </script>
-</body>
-</html>
+    @endpush
+</x-mel.layout>

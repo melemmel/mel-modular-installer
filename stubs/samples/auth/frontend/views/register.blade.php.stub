@@ -1,0 +1,55 @@
+<x-mel.auth-layout title="Create Account" subtitle="Register a new user account">
+    <div id="register-alert" class="d-none"></div>
+
+    <form id="mel-register-form">
+        <x-mel.input name="name" label="Full Name" placeholder="Jane Doe" required />
+        <x-mel.input name="email" type="email" label="Email Address" placeholder="jane@example.com" required />
+        <x-mel.input name="password" type="password" label="Password" placeholder="Minimum 8 characters" required />
+        <x-mel.input name="password_confirmation" type="password" label="Confirm Password" placeholder="Re-enter password" required />
+
+        <x-mel.button type="submit" variant="primary" class="w-100 py-2 mb-3" icon="bi-person-plus">
+            Create Account
+        </x-mel.button>
+
+        <p class="text-center small text-body-secondary mb-0">
+            Already have an account? <a href="/login" class="text-decoration-none">Sign in</a>
+        </p>
+    </form>
+
+    @push('scripts')
+    <script>
+        document.getElementById('mel-register-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const alertBox = document.getElementById('register-alert');
+            alertBox.className = 'd-none';
+
+            const form = new FormData(e.target);
+            const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+
+            const res = await fetch('{{ $registerEndpoint }}', {
+                method: 'POST',
+                headers: {
+                    Accept: 'application/json',
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': csrf,
+                },
+                body: JSON.stringify({
+                    name: form.get('name'),
+                    email: form.get('email'),
+                    password: form.get('password'),
+                    password_confirmation: form.get('password_confirmation'),
+                }),
+            });
+
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                alertBox.className = 'alert alert-danger small';
+                alertBox.textContent = data.message || 'Registration failed.';
+                return;
+            }
+
+            window.location.href = '/dashboard';
+        });
+    </script>
+    @endpush
+</x-mel.auth-layout>

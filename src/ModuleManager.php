@@ -19,11 +19,21 @@ class ModuleManager
     /**
      * Built-in sample modules available via `mel:sample`.
      *
-     * @var array<string, string>
+     * @var array<string, array{folder: string, description: string}>
      */
     public const AVAILABLE_SAMPLES = [
-        'users' => 'Users management module (API, Services, Requests, Resources, Policy + TypeScript frontend)',
-        'rbac' => 'Role-Based Access Control module (roles, permissions, middleware, gates + TypeScript frontend)',
+        'auth' => [
+            'folder' => 'Auth',
+            'description' => 'Authentication module (login, register, logout, /me API + Mel Bootstrap login/register pages + TypeScript client)',
+        ],
+        'rbac' => [
+            'folder' => 'Rbac',
+            'description' => 'Role-Based Access Control module (roles, permissions, middleware, gates + Mel Bootstrap UI + TypeScript client)',
+        ],
+        'users' => [
+            'folder' => 'Users',
+            'description' => 'Users management module (CRUD API, Services, Requests, Resources, Policy + Mel Bootstrap UI + TypeScript client)',
+        ],
     ];
 
     /**
@@ -35,12 +45,15 @@ class ModuleManager
 
     private string $stubsPath;
 
+    private string $packageRoot;
+
     public function __construct(
         private readonly Application $app,
         private readonly Filesystem $files,
         ?string $stubsPath = null,
     ) {
-        $this->stubsPath = $stubsPath ?? dirname(__DIR__) . DIRECTORY_SEPARATOR . 'stubs';
+        $this->packageRoot = dirname(__DIR__);
+        $this->stubsPath = $stubsPath ?? $this->packageRoot . DIRECTORY_SEPARATOR . 'stubs';
         $this->stubs = new StubRenderer($this->files, $this->stubsPath);
     }
 
@@ -64,6 +77,41 @@ class ModuleManager
             'modular.frontend_ts_path',
             $this->app['config']->get('modular.frontend_js_path', resource_path('js/modules'))
         );
+
+        return rtrim($configured, '/\\');
+    }
+
+    public function adminViewsPath(): string
+    {
+        $configured = (string) $this->app['config']->get('modular.admin_views_path', resource_path('views/mel-admin'));
+
+        return rtrim($configured, '/\\');
+    }
+
+    public function adminComponentsPath(): string
+    {
+        $configured = (string) $this->app['config']->get('modular.admin_components_path', resource_path('views/components/mel'));
+
+        return rtrim($configured, '/\\');
+    }
+
+    public function frontendCssPath(): string
+    {
+        $configured = (string) $this->app['config']->get('modular.frontend_css_path', resource_path('css'));
+
+        return rtrim($configured, '/\\');
+    }
+
+    public function frontendJsRootPath(): string
+    {
+        $configured = (string) $this->app['config']->get('modular.frontend_js_root_path', resource_path('js'));
+
+        return rtrim($configured, '/\\');
+    }
+
+    public function skillsPath(): string
+    {
+        $configured = (string) $this->app['config']->get('modular.skills_path', base_path('.agents/skills'));
 
         return rtrim($configured, '/\\');
     }
@@ -170,11 +218,16 @@ class ModuleManager
             return false;
         }
 
-        $candidateSlug = Str::kebab(Str::studly(str_replace('-', '_', $name)));
+        $studly = Str::studly(str_replace('-', '_', $name));
+        $slug = Str::kebab($studly);
 
         foreach ($this->files->directories($modulesPath) as $directory) {
             $folder = basename($directory);
-            if (strcasecmp($folder, $name) === 0 || strcasecmp($folder, $candidateSlug) === 0) {
+            if (
+                strcasecmp($folder, $name) === 0
+                || strcasecmp($folder, $studly) === 0
+                || strcasecmp($folder, $slug) === 0
+            ) {
                 return true;
             }
         }
@@ -265,33 +318,33 @@ class ModuleManager
         $name = $normalized['name'];
         $slug = $normalized['slug'];
 
-        if ($this->exists($slug)) {
-            throw new ModuleAlreadyExistsException("Module [{$slug}] already exists.");
+        if ($this->exists($name)) {
+            throw new ModuleAlreadyExistsException("Module [{$name}] already exists.");
         }
 
         $modulesPath = $this->modulesPath();
         $this->files->ensureDirectoryExists($modulesPath);
 
-        $modulePath = $modulesPath . DIRECTORY_SEPARATOR . $slug;
+        // StudlyCase module folder directly inside lowercase modules/ (e.g. modules/Users)
+        $modulePath = $modulesPath . DIRECTORY_SEPARATOR . $name;
         $namespace = $this->moduleNamespace();
         $singular = Str::singular($name);
         $providerClass = "{$namespace}\\{$name}\\Providers\\{$name}ServiceProvider";
 
-        // Clean flat backend module structure (no app/, no Http/, no resources/ inside modules/)
         $backendDirectories = [
             'Controllers/Api',
             'Controllers/Web',
+            'Database/Factories',
+            'Database/Migrations',
+            'Database/Seeders',
             'Middleware',
-            'Requests',
-            'Resources',
             'Models',
             'Policies',
             'Providers',
+            'Requests',
+            'Resources',
+            'Routes',
             'Services',
-            'database/factories',
-            'database/migrations',
-            'database/seeders',
-            'routes',
         ];
 
         foreach ($backendDirectories as $directory) {
@@ -301,11 +354,11 @@ class ModuleManager
         }
 
         $gitkeepDirectories = [
+            'Database/Factories',
+            'Database/Migrations',
             'Middleware',
             'Models',
             'Policies',
-            'database/factories',
-            'database/migrations',
         ];
 
         foreach ($gitkeepDirectories as $directory) {
@@ -332,9 +385,9 @@ class ModuleManager
             "Resources/{$singular}Resource.php" => 'Resource.stub',
             "Services/{$singular}Service.php" => 'Service.stub',
             "Providers/{$name}ServiceProvider.php" => 'ModuleServiceProvider.stub',
-            "database/seeders/{$name}ModuleSeeder.php" => 'Seeder.stub',
-            'routes/api.php' => 'routes-api.stub',
-            'routes/web.php' => 'routes-web.stub',
+            "Database/Seeders/{$name}ModuleSeeder.php" => 'Seeder.stub',
+            'Routes/api.php' => 'routes-api.stub',
+            'Routes/web.php' => 'routes-web.stub',
             'module.json' => 'module.json.stub',
         ];
 
@@ -343,7 +396,7 @@ class ModuleManager
             $this->files->put($targetPath, $this->stubs->render($stub, $replacements));
         }
 
-        // TypeScript + Blade frontend inside Laravel's default resources/ directory
+        // TypeScript + Mel Bootstrap Blade frontend inside Laravel's default resources/ directory
         $this->ensureSharedTypeScriptHttpClient();
 
         $frontendViewDir = $this->frontendViewsPath() . DIRECTORY_SEPARATOR . $slug;
@@ -376,8 +429,7 @@ class ModuleManager
     }
 
     /**
-     * Install a built-in sample module ("users" or "rbac") with backend code in modules/{slug}/
-     * and TypeScript + Blade frontend in Laravel's default resources/ directory.
+     * Install a built-in sample module ("auth", "rbac", or "users") into modules/{StudlyName}/.
      */
     public function installSample(string $preset, bool $force = false): Module
     {
@@ -390,6 +442,8 @@ class ModuleManager
             );
         }
 
+        $folderName = self::AVAILABLE_SAMPLES[$key]['folder'];
+
         $sampleStubRoot = $this->stubsPath
             . DIRECTORY_SEPARATOR . 'samples'
             . DIRECTORY_SEPARATOR . $key;
@@ -399,11 +453,11 @@ class ModuleManager
         }
 
         $modulesPath = $this->modulesPath();
-        $targetPath = $modulesPath . DIRECTORY_SEPARATOR . $key;
+        $targetPath = $modulesPath . DIRECTORY_SEPARATOR . $folderName;
 
         if ($this->files->isDirectory($targetPath) && ! $force) {
             throw new ModuleAlreadyExistsException(
-                "Module [{$key}] already exists. Re-run with --force to overwrite."
+                "Module [{$folderName}] already exists. Re-run with --force to overwrite."
             );
         }
 
@@ -420,7 +474,7 @@ class ModuleManager
             'api_prefix' => trim((string) $this->app['config']->get('modular.api_prefix', 'api/v1'), '/'),
         ];
 
-        // 1. Copy backend module files directly into modules/{key}/
+        // 1. Copy backend module files directly into modules/{StudlyName}/
         foreach ($this->files->allFiles($sampleStubRoot, true) as $file) {
             $relativePath = $file->getRelativePathname();
             $normalizedRelative = str_replace('\\', '/', $relativePath);
@@ -442,10 +496,10 @@ class ModuleManager
             );
         }
 
-        // 2. Ensure shared TypeScript HTTP client exists in resources/js/modules/shared/http.ts
+        // 2. Ensure shared TypeScript HTTP client exists
         $this->ensureSharedTypeScriptHttpClient($force);
 
-        // 3. Copy frontend Blade views into resources/views/modules/{key}/
+        // 3. Copy frontend Blade views into resources/views/modules/{slug}/
         $frontendViewsStubDir = $sampleStubRoot . DIRECTORY_SEPARATOR . 'frontend' . DIRECTORY_SEPARATOR . 'views';
         if ($this->files->isDirectory($frontendViewsStubDir)) {
             $targetViewDir = $this->frontendViewsPath() . DIRECTORY_SEPARATOR . $key;
@@ -464,7 +518,7 @@ class ModuleManager
             }
         }
 
-        // 4. Copy TypeScript frontend files into resources/js/modules/{key}/
+        // 4. Copy TypeScript frontend files into resources/js/modules/{slug}/
         $frontendTsStubDir = $sampleStubRoot . DIRECTORY_SEPARATOR . 'frontend' . DIRECTORY_SEPARATOR . 'ts';
         if ($this->files->isDirectory($frontendTsStubDir)) {
             $targetTsDir = $this->frontendTsPath() . DIRECTORY_SEPARATOR . $key;
@@ -484,6 +538,106 @@ class ModuleManager
         }
 
         return $this->parseManifest($targetPath . DIRECTORY_SEPARATOR . 'module.json');
+    }
+
+    /**
+     * Install the ready-made Mel Bootstrap Admin Dashboard theme, Blade components,
+     * TypeScript controller, and Dashboard + Components showcase pages into resources/.
+     *
+     * @return array<int, string>
+     */
+    public function installAdminDashboard(bool $force = false): array
+    {
+        $adminStubRoot = $this->stubsPath . DIRECTORY_SEPARATOR . 'admin';
+        $installedFiles = [];
+
+        if (! $this->files->isDirectory($adminStubRoot)) {
+            throw new ModuleNotFoundException("Mel Bootstrap Admin Dashboard stubs not found at [{$adminStubRoot}].");
+        }
+
+        $replacements = [
+            'api_prefix' => trim((string) $this->app['config']->get('modular.api_prefix', 'api/v1'), '/'),
+        ];
+
+        $mapping = [
+            'components' => $this->adminComponentsPath(),
+            'views' => $this->adminViewsPath(),
+            'css' => $this->frontendCssPath(),
+            'ts' => $this->frontendJsRootPath(),
+        ];
+
+        foreach ($mapping as $stubSubdir => $destinationRoot) {
+            $sourceDir = $adminStubRoot . DIRECTORY_SEPARATOR . $stubSubdir;
+            if (! $this->files->isDirectory($sourceDir)) {
+                continue;
+            }
+
+            $this->files->ensureDirectoryExists($destinationRoot);
+
+            foreach ($this->files->allFiles($sourceDir, true) as $file) {
+                $relative = $file->getRelativePathname();
+                $targetRelative = str_ends_with($relative, '.stub') ? substr($relative, 0, -5) : $relative;
+                $destination = $destinationRoot . DIRECTORY_SEPARATOR . $targetRelative;
+
+                if ($this->files->isFile($destination) && ! $force) {
+                    continue;
+                }
+
+                $this->files->ensureDirectoryExists(dirname($destination));
+                $this->files->put(
+                    $destination,
+                    $this->replacePlaceholders($this->files->get($file->getPathname()), $replacements)
+                );
+
+                $installedFiles[] = $destination;
+            }
+        }
+
+        $this->ensureSharedTypeScriptHttpClient($force);
+
+        return $installedFiles;
+    }
+
+    /**
+     * Publish bundled AI agent skills (Laravel Modular Monolith, Mel Bootstrap Admin,
+     * and Bootstrap skills) into the application's .agents/skills/ directory.
+     *
+     * @return array<int, string>
+     */
+    public function installSkills(bool $force = false): array
+    {
+        $sourceSkillsRoot = $this->packageRoot
+            . DIRECTORY_SEPARATOR . '.agents'
+            . DIRECTORY_SEPARATOR . 'skills';
+
+        if (! $this->files->isDirectory($sourceSkillsRoot)) {
+            return [];
+        }
+
+        $targetSkillsRoot = $this->skillsPath();
+        $this->files->ensureDirectoryExists($targetSkillsRoot);
+
+        $installed = [];
+
+        foreach ($this->files->directories($sourceSkillsRoot) as $skillDir) {
+            $skillName = basename($skillDir);
+            $destinationDir = $targetSkillsRoot . DIRECTORY_SEPARATOR . $skillName;
+
+            if ($this->files->isDirectory($destinationDir) && ! $force) {
+                continue;
+            }
+
+            if ($force && $this->files->isDirectory($destinationDir)) {
+                $this->files->deleteDirectory($destinationDir);
+            }
+
+            $this->files->copyDirectory($skillDir, $destinationDir);
+            $installed[] = $skillName;
+        }
+
+        sort($installed);
+
+        return $installed;
     }
 
     /**
@@ -585,7 +739,8 @@ class ModuleManager
             return null;
         }
 
-        $slugCandidate = Str::kebab(Str::studly(str_replace('-', '_', $name)));
+        $studly = Str::studly(str_replace('-', '_', $name));
+        $slugCandidate = Str::kebab($studly);
 
         foreach ($this->files->directories($modulesPath) as $directory) {
             $manifestPath = $directory . DIRECTORY_SEPARATOR . 'module.json';
@@ -595,7 +750,11 @@ class ModuleManager
             }
 
             $folder = basename($directory);
-            if (strcasecmp($folder, $name) === 0 || strcasecmp($folder, $slugCandidate) === 0) {
+            if (
+                strcasecmp($folder, $name) === 0
+                || strcasecmp($folder, $studly) === 0
+                || strcasecmp($folder, $slugCandidate) === 0
+            ) {
                 return $manifestPath;
             }
 
@@ -621,10 +780,10 @@ class ModuleManager
         }
 
         $override = null;
-        if (array_key_exists($slug, $overrides)) {
-            $override = $overrides[$slug];
-        } elseif (array_key_exists($name, $overrides)) {
+        if (array_key_exists($name, $overrides)) {
             $override = $overrides[$name];
+        } elseif (array_key_exists($slug, $overrides)) {
+            $override = $overrides[$slug];
         } else {
             return $manifestEnabled;
         }

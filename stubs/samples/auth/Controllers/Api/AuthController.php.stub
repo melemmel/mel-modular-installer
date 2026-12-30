@@ -1,0 +1,54 @@
+<?php
+
+namespace {{ namespace }}\Auth\Controllers\Api;
+
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Routing\Controller;
+use {{ namespace }}\Auth\Requests\LoginRequest;
+use {{ namespace }}\Auth\Requests\RegisterRequest;
+use {{ namespace }}\Auth\Resources\AuthUserResource;
+use {{ namespace }}\Auth\Services\AuthService;
+
+class AuthController extends Controller
+{
+    public function __construct(
+        private readonly AuthService $auth,
+    ) {
+    }
+
+    public function register(RegisterRequest $request): JsonResponse
+    {
+        $user = $this->auth->register($request->validated(), $request);
+
+        return (new AuthUserResource($user))
+            ->additional(['message' => 'Registration successful.'])
+            ->response()
+            ->setStatusCode(201);
+    }
+
+    public function login(LoginRequest $request): JsonResponse
+    {
+        $user = $this->auth->login($request->validated(), $request);
+
+        return (new AuthUserResource($user))
+            ->additional(['message' => 'Signed in successfully.'])
+            ->response()
+            ->setStatusCode(200);
+    }
+
+    public function logout(Request $request): Response
+    {
+        $this->auth->logout($request);
+
+        return response()->noContent();
+    }
+
+    public function me(Request $request): JsonResponse
+    {
+        return (new AuthUserResource($this->auth->currentUser($request)))
+            ->response()
+            ->setStatusCode(200);
+    }
+}

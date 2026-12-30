@@ -1,56 +1,64 @@
 # Mel Modular Installer
 
 A Laravel package for building **modular monolith** applications with
-Artisan commands. Backend modules live cleanly in lowercase
-`modules/{slug}/` (**no redundant `app/`, `Http/`, or frontend
-`resources/` folders inside modules**), while the **TypeScript + Blade
-frontend** lives in Laravel's default `resources/` directory
-(`resources/js/modules/` and `resources/views/modules/`).
+Artisan commands, a ready-made **Mel Bootstrap Admin Dashboard** (with
+unified Light & Dark theming across all Bootstrap components), a
+**TypeScript frontend**, built-in **Auth + Users + RBAC** starter
+modules, and pre-configured **AI Agent Skills** (Laravel Modular
+Monolith + Bootstrap).
 
 ## Features
 
--   Flat, clean backend modules directly under lowercase `modules/{slug}/`
-    (`Controllers/Api`, `Controllers/Web`, `Middleware`, `Requests`,
-    `Resources`, `Models`, `Policies`, `Providers`, `Services`,
-    `database/`, `routes/`, `module.json`).
--   Separated **TypeScript frontend** in Laravel's default
-    `resources/js/modules/` (`shared/http.ts`, `{slug}/types.ts`,
-    `{slug}/api.ts`, `{slug}/index.ts`) and Blade views in
-    `resources/views/modules/{slug}/`.
--   Built-in **Users Management** (`modules/users`) and **Role-Based
-    Access Control** (`modules/rbac`) sample modules via `mel:sample` or
-    `mel:install --with-samples`.
--   Non-conflicting, idempotent module seeders (`php artisan
-    mel:module:seed`) that never collide with Laravel's `DatabaseSeeder`
-    or duplicate records on repeated runs.
--   Automatic `module.json` discovery and `Modules\*` PSR-4 autoloading.
--   Deployment preparation command (`mel:deploy`) with production
-    safeguards.
+-   **Clean StudlyCase backend modules** directly under lowercase
+    `modules/{Name}/` (`modules/Auth`, `modules/Users`, `modules/Rbac`)
+    with `Controllers/Api`, `Controllers/Web`, `Database/Migrations`,
+    `Database/Seeders`, `Database/Factories`, `Middleware`, `Models`,
+    `Policies`, `Providers`, `Requests`, `Resources`, `Routes`, and
+    `Services` (no nested `app/`, `Http/`, or frontend `resources/`
+    folders inside backend modules).
+-   **Ready-made Mel Bootstrap Admin Dashboard** in Laravel's default
+    `resources/` directory (`resources/css/mel-admin.css`,
+    `resources/js/mel-admin.ts`, `resources/views/mel-admin/`, and 23
+    reusable themed `<x-mel.*>` Blade components covering all Bootstrap
+    5.3 components in both Light & Dark mode).
+-   **TypeScript frontend API layer** under `resources/js/modules/`
+    (`shared/http.ts`, `{slug}/types.ts`, `{slug}/api.ts`,
+    `{slug}/index.ts`).
+-   **Built-in starter modules**:
+    -   `modules/Auth` — Registration, Login, Logout, Current User API +
+        Mel Bootstrap Login, Register, Dashboard, and Component Gallery
+        pages.
+    -   `modules/Users` — Users CRUD API, `UserService`, Form Requests,
+        `UserResource`, `UserPolicy`, and interactive Users Management UI.
+    -   `modules/Rbac` — Roles & Permissions API, `RoleService`,
+        `PermissionService`, `HasRoles` trait, `role` & `permission`
+        middleware aliases, Laravel `Gate::before` integration, and
+        interactive RBAC UI.
+-   **Pre-configured AI Agent Skills**: `mel:install` and `mel:skills`
+    publish `.agents/skills/` including `laravel-modular-monolith`,
+    `mel-bootstrap-admin`, and the official `twbs/bootstrap` skills.
+-   **Non-conflicting, idempotent seeders** (`php artisan
+    mel:module:seed`) that never collide with Laravel's `DatabaseSeeder`.
 
 ## Requirements
 
 -   PHP 8.3 or later
 -   Composer 2
 -   Laravel 12 or 13
--   A database supported by your Laravel application (for example, MySQL
-    or SQLite)
 
 ## Installation
 
-Install the package through Composer:
+Install the package via Composer:
 
 ```bash
 composer require mel/modular-installer
 ```
 
-Initialize the modular architecture:
+### Full starter setup (recommended)
 
-```bash
-php artisan mel:install
-```
-
-Or initialize **and** install the sample Users Management + RBAC modules
-in one step:
+Initialize `modules/`, publish `config/modular.php`, install AI Agent
+Skills into `.agents/skills/`, install the **Mel Bootstrap Admin
+Dashboard**, and install the **Auth**, **Rbac**, and **Users** modules:
 
 ```bash
 php artisan mel:install --with-samples
@@ -58,54 +66,57 @@ php artisan migrate
 php artisan mel:module:seed
 ```
 
+Start your app (`php artisan serve`) and visit:
+
+-   `/dashboard` — **Mel Bootstrap Admin Dashboard**
+-   `/admin/components` — **Complete Themed Bootstrap Components Gallery**
+-   `/login` & `/register` — **Authentication**
+-   `/users` — **Users Management**
+-   `/rbac` — **Roles & Permissions**
+
+Default seeded admin account (override via `MEL_ADMIN_EMAIL` / `MEL_ADMIN_PASSWORD`):
+
+-   Email: `superadmin@example.com`
+-   Password: `password123`
+
 ## Quick start
 
-Generate a new module (folder names are always lowercase kebab-case under
-`modules/`, while PHP namespaces stay PSR-4 StudlyCase):
+Generate a new module (StudlyCase folder under `modules/`):
 
 ```bash
-php artisan mel:module orders
-php artisan mel:module user-profiles
+php artisan mel:module Orders
+php artisan mel:module UserProfiles
 ```
 
-Install built-in sample modules at any time:
+Install individual pieces anytime:
 
 ```bash
-php artisan mel:sample           # installs both rbac and users
-php artisan mel:sample rbac      # installs modules/rbac only
-php artisan mel:sample users     # installs modules/users only
+php artisan mel:sample           # installs Auth, Rbac, Users + Mel Bootstrap Admin
+php artisan mel:sample auth      # installs modules/Auth only
+php artisan mel:sample rbac      # installs modules/Rbac only
+php artisan mel:sample users     # installs modules/Users only
+php artisan mel:admin            # installs Mel Bootstrap Admin Dashboard & components
+php artisan mel:skills           # installs .agents/skills/ for AI coding agents
+php artisan mel:module:seed      # runs non-conflicting idempotent module seeders
 ```
 
-Run idempotent, non-conflicting module seeders:
+## Generated structure
 
-```bash
-php artisan mel:module:seed         # seeds all enabled modules
-php artisan mel:module:seed rbac    # seeds only modules/rbac
-php artisan mel:module:seed users   # seeds only modules/users
-```
-
-List, enable, or disable modules:
-
-```bash
-php artisan mel:module:list
-php artisan mel:module:disable orders
-php artisan mel:module:enable orders
-```
-
-## Generated structure (Backend vs TypeScript Frontend)
-
-Running `php artisan mel:module user-profiles` generates flat backend
-code in `modules/user-profiles/` and TypeScript + Blade frontend files in
-Laravel's default `resources/` directory:
+Running `php artisan mel:module UserProfiles` generates:
 
 ```text
 modules/
-└── user-profiles/
+└── UserProfiles/
     ├── Controllers/
     │   ├── Api/
     │   │   └── UserProfileController.php
     │   └── Web/
     │       └── UserProfilePageController.php
+    ├── Database/
+    │   ├── Factories/
+    │   ├── Migrations/
+    │   └── Seeders/
+    │       └── UserProfilesModuleSeeder.php
     ├── Middleware/
     ├── Models/
     ├── Policies/
@@ -115,151 +126,67 @@ modules/
     │   └── StoreUserProfileRequest.php
     ├── Resources/
     │   └── UserProfileResource.php
-    ├── Services/
-    │   └── UserProfileService.php
-    ├── database/
-    │   ├── factories/
-    │   ├── migrations/
-    │   └── seeders/
-    │       └── UserProfilesModuleSeeder.php
-    ├── routes/
+    ├── Routes/
     │   ├── api.php
     │   └── web.php
+    ├── Services/
+    │   └── UserProfileService.php
     └── module.json
 
 resources/                                  # Default Laravel frontend folder
+├── css/
+│   └── mel-admin.css                       # Mel Bootstrap Admin light & dark theme
 ├── js/
+│   ├── mel-admin.ts                        # Theme toggle, sidebar, toasts, tooltips
 │   └── modules/
-│       ├── shared/
-│       │   └── http.ts                     # Typed fetch wrapper, CSRF, pagination & errors
-│       └── user-profiles/
-│           ├── types.ts                    # TypeScript interfaces
-│           ├── api.ts                      # Typed API client functions
-│           └── index.ts                    # Barrel export
+│       ├── shared/http.ts                  # Typed HTTP client & pagination types
+│       └── user-profiles/{types.ts,api.ts,index.ts}
 └── views/
-    └── modules/
-        └── user-profiles/
-            └── index.blade.php
+    ├── components/mel/                     # 23 reusable themed Bootstrap Blade components
+    ├── mel-admin/{dashboard,components}.blade.php
+    └── modules/user-profiles/index.blade.php
+
+.agents/skills/                             # Pre-configured AI Agent Skills
+├── laravel-modular-monolith/SKILL.md
+├── mel-bootstrap-admin/SKILL.md
+└── bootstrap-*/SKILL.md                    # Official twbs/bootstrap skills
 ```
 
-### Using the TypeScript frontend
+## Mel Bootstrap Admin Dashboard Components
 
-Import typed module APIs directly in React, Vue, Inertia, or vanilla
-TypeScript inside `resources/js/`:
+All Bootstrap 5.3 components are themed cohesively for both Light and
+Dark modes (`data-bs-theme="light"|"dark"`) and published as reusable
+Blade components in `resources/views/components/mel/`:
 
-```ts
-import { listUsers, createUser, type User } from './modules/users';
-import { listRoles, assignUserRoles } from './modules/rbac';
-
-const page = await listUsers({ status: 'active', search: 'jane' });
-const users: User[] = page.data;
-
-const roles = await listRoles();
-await assignUserRoles(users[0].id, { role_ids: [roles.data[0].id] });
-```
-
-### Module manifest
-
-Each module has a `module.json` file:
-
-```json
-{
-    "name": "UserProfiles",
-    "slug": "user-profiles",
-    "description": "UserProfiles module",
-    "version": "1.0.0",
-    "enabled": true,
-    "provider": "Modules\\UserProfiles\\Providers\\UserProfilesServiceProvider",
-    "dependencies": []
-}
-```
-
-## Built-in sample modules
-
-### 1. Role-Based Access Control (`modules/rbac`)
-
--   **Tables**: `roles`, `permissions`, `role_permission`, `user_role`
--   **Models & Trait**: `Role`, `Permission`, and `HasRoles` (reusable on
-    `App\Models\User`)
--   **Services**: `RoleService`, `PermissionService`
--   **Requests & Resources**: `StoreRoleRequest`, `UpdateRoleRequest`,
-    `SyncRolePermissionsRequest`, `StorePermissionRequest`,
-    `AssignUserRolesRequest`, `RoleResource`, `PermissionResource`
--   **Middleware aliases** (auto-registered): `role:admin,super-admin` and
-    `permission:users.delete`
--   **Laravel Gate integration**: `Gate::before` automatically grants
-    `super-admin` and resolves permission slugs via `$user->hasPermission()`
--   **Non-conflicting seeder**: `RbacModuleSeeder` uses `firstOrCreate` +
-    `syncWithoutDetaching`
--   **Backend API** (`/api/v1/rbac/...`):
-    -   `GET|POST /api/v1/rbac/roles`, `GET|PUT|DELETE /api/v1/rbac/roles/{role}`
-    -   `POST /api/v1/rbac/roles/{role}/permissions`
-    -   `GET|POST /api/v1/rbac/permissions`, `DELETE /api/v1/rbac/permissions/{permission}`
-    -   `POST /api/v1/rbac/users/{userId}/roles`
--   **TypeScript Frontend**: `resources/js/modules/rbac/{types.ts,api.ts,index.ts}` + `resources/views/modules/rbac/index.blade.php` (`GET /rbac`)
-
-### 2. Users Management (`modules/users`)
-
--   **Model & Policy**: `User` (adds `status` column safely to existing
-    `users` table), `UserPolicy` (registered via `Gate::policy`)
--   **Service**: `UserService` (paginated search/status filtering,
-    transactional create/update/delete, role syncing)
--   **Requests & Resource**: `StoreUserRequest`, `UpdateUserRequest`,
-    `SyncUserRolesRequest`, `UserResource`
--   **Non-conflicting seeder**: `UsersModuleSeeder` seeds
-    `superadmin@example.com` (configurable via `MEL_ADMIN_EMAIL` /
-    `MEL_ADMIN_PASSWORD`) using `firstOrCreate` + `syncWithoutDetaching`,
-    coexisting cleanly with Laravel's `DatabaseSeeder` (`test@example.com`)
--   **Backend API** (`/api/v1/users/...`):
-    -   `GET|POST /api/v1/users`, `GET|PUT|PATCH|DELETE /api/v1/users/{user}`
-    -   `POST /api/v1/users/{user}/roles`
--   **TypeScript Frontend**: `resources/js/modules/users/{types.ts,api.ts,index.ts}` + `resources/views/modules/users/index.blade.php` (`GET /users`)
-
-## Configuration
-
-Publish the package configuration:
-
-```bash
-php artisan vendor:publish --tag=modular-config
-```
-
-This creates `config/modular.php`:
-
-```php
-<?php
-
-return [
-    'modules_path' => base_path('modules'),
-    'frontend_views_path' => resource_path('views/modules'),
-    'frontend_ts_path' => resource_path('js/modules'),
-    'namespace' => 'Modules',
-    'auto_discover' => true,
-    'api_prefix' => 'api/v1',
-    'api_middleware' => ['api'],
-    'web_middleware' => ['web'],
-    'modules' => [],
-];
-```
+-   **Layouts**: `<x-mel.layout>`, `<x-mel.auth-layout>`
+-   **Cards & Metrics**: `<x-mel.card>`, `<x-mel.stat-card>`
+-   **Navigation**: `<x-mel.breadcrumb>`, `<x-mel.tabs>`,
+    `<x-mel.pagination>`, `<x-mel.dropdown>`
+-   **Feedback & Overlays**: `<x-mel.alert>`, `<x-mel.badge>`,
+    `<x-mel.toast>`, `<x-mel.progress>`, `<x-mel.spinner>`,
+    `<x-mel.modal>`, `<x-mel.offcanvas>`
+-   **Data & Surfaces**: `<x-mel.table>`, `<x-mel.accordion>`,
+    `<x-mel.list-group>`
+-   **Forms & Buttons**: `<x-mel.button>`, `<x-mel.input>`,
+    `<x-mel.select>`, `<x-mel.textarea>`, `<x-mel.switch>`
 
 ## Artisan commands
 
 | Command | Description |
 | --- | --- |
-| `php artisan mel:install` | Initialize `modules/` and publish `config/modular.php`. |
-| `php artisan mel:install --with-samples` | Initialize and install both `rbac` and `users` sample modules. |
-| `php artisan mel:module {name}` | Generate a flat backend module in `modules/{slug}/` and TypeScript + Blade frontend in `resources/`. |
-| `php artisan mel:sample [preset]` | Install built-in sample modules (`users`, `rbac`, or `--all`). |
+| `php artisan mel:install` | Initialize `modules/`, publish `config/modular.php`, and install `.agents/skills/`. |
+| `php artisan mel:install --with-samples` | Full setup including `Auth`, `Rbac`, `Users`, Mel Bootstrap Admin Dashboard, and AI skills. |
+| `php artisan mel:module {name}` | Generate a StudlyCase backend module in `modules/{Name}/` + TypeScript & Blade frontend. |
+| `php artisan mel:sample [preset]` | Install built-in sample modules (`auth`, `rbac`, `users`, or `--all`). |
+| `php artisan mel:admin` | Install/refresh the Mel Bootstrap Admin Dashboard theme and components. |
+| `php artisan mel:skills` | Install/refresh AI Agent Skills in `.agents/skills/`. |
 | `php artisan mel:module:list` | List discovered modules, folders, status, and providers. |
-| `php artisan mel:module:enable {name}` | Enable a module by name or folder slug. |
-| `php artisan mel:module:disable {name}` | Disable a module by name or folder slug. |
-| `php artisan mel:module:seed [name]` | Run non-conflicting, idempotent module seeders (`--force` in production). |
-| `php artisan mel:deploy` | Run deployment-preparation tasks (`optimize:clear`, manifest check, `optimize`). |
-| `php artisan mel:deploy --migrate` | Prepare deployment and run migrations. |
-| `php artisan mel:deploy --migrate --force` | Run migrations with Laravel's production `--force` safeguard. |
+| `php artisan mel:module:enable {name}` | Enable a module. |
+| `php artisan mel:module:disable {name}` | Disable a module. |
+| `php artisan mel:module:seed [name]` | Run non-conflicting, idempotent module seeders. |
+| `php artisan mel:deploy [--migrate] [--force]` | Prepare deployment with production safeguards. |
 
 ## Testing
-
-Run the package test suite:
 
 ```bash
 composer test

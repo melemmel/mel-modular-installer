@@ -1,0 +1,22 @@
+@props([
+    'label' => 'Metric',
+    'value' => '0',
+    'trend' => null,
+    'icon' => 'bi-bar-chart-fill',
+    'variant' => 'primary',
+    'valueId' => null,
+])
+<div {{ $attributes->merge(['class' => 'card mel-stat-card h-100']) }}>
+    <div class="card-body d-flex align-items-center justify-content-between gap-3">
+        <div>
+            <div class="text-body-secondary small fw-medium mb-1">{{ $label }}</div>
+            <div class="fs-3 fw-bold lh-1 mb-1" @if ($valueId) id="{{ $valueId }}" @endif>{{ $value }}</div>
+            @if ($trend)
+                <span class="badge bg-{{ $variant }}-subtle text-{{ $variant }}-emphasis rounded-pill">{{ $trend }}</span>
+            @endif
+        </div>
+        <div class="mel-stat-icon bg-{{ $variant }}-subtle text-{{ $variant }}">
+            <i class="bi {{ $icon }}"></i>
+        </div>
+    </div>
+</div>

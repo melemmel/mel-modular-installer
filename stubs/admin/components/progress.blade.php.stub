@@ -1,0 +1,18 @@
+@props([
+    'value' => 50,
+    'variant' => 'primary',
+    'label' => null,
+    'striped' => false,
+    'animated' => false,
+    'height' => '0.65rem',
+])
+@php
+    $barClasses = trim("progress-bar bg-{$variant}" . ($striped ? ' progress-bar-striped' : '') . ($animated ? ' progress-bar-animated' : ''));
+@endphp
+<div {{ $attributes->merge(['class' => 'progress']) }} role="progressbar" aria-valuenow="{{ $value }}" aria-valuemin="0" aria-valuemax="100" style="height: {{ $height }};">
+    <div class="{{ $barClasses }}" style="width: {{ $value }}%">
+        @if ($label)
+            {{ $label }}
+        @endif
+    </div>
+</div>

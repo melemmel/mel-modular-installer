@@ -8,12 +8,12 @@ use Illuminate\Support\ServiceProvider;
 abstract class ModuleServiceProvider extends ServiceProvider
 {
     /**
-     * Lowercase module slug (e.g. "users", "rbac").
+     * Lowercase URL slug (e.g. "users", "rbac", "auth").
      */
     protected string $moduleSlug = '';
 
     /**
-     * Absolute path to the module root directory (e.g. base_path('modules/users')).
+     * Absolute path to the module root directory (e.g. base_path('modules/Users')).
      */
     abstract protected function modulePath(): string;
 
@@ -37,15 +37,15 @@ abstract class ModuleServiceProvider extends ServiceProvider
 
     protected function loadModuleRoutes(string $path): void
     {
-        $webRoutes = $path . DIRECTORY_SEPARATOR . 'routes' . DIRECTORY_SEPARATOR . 'web.php';
-        if (is_file($webRoutes)) {
+        $webRoutes = $this->resolveExistingFile($path, ['Routes/web.php', 'routes/web.php']);
+        if ($webRoutes !== null) {
             $webMiddleware = $this->app['config']->get('modular.web_middleware', ['web']);
 
             Route::middleware($webMiddleware)->group($webRoutes);
         }
 
-        $apiRoutes = $path . DIRECTORY_SEPARATOR . 'routes' . DIRECTORY_SEPARATOR . 'api.php';
-        if (is_file($apiRoutes)) {
+        $apiRoutes = $this->resolveExistingFile($path, ['Routes/api.php', 'routes/api.php']);
+        if ($apiRoutes !== null) {
             $apiMiddleware = $this->app['config']->get('modular.api_middleware', ['api']);
             $apiPrefix = trim((string) $this->app['config']->get('modular.api_prefix', 'api/v1'), '/');
 
@@ -60,10 +60,28 @@ abstract class ModuleServiceProvider extends ServiceProvider
 
     protected function loadModuleMigrations(string $path): void
     {
-        $migrationsPath = $path . DIRECTORY_SEPARATOR . 'database' . DIRECTORY_SEPARATOR . 'migrations';
+        foreach (['Database/Migrations', 'database/migrations'] as $relative) {
+            $migrationsPath = $path . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relative);
+            if (is_dir($migrationsPath)) {
+                $this->loadMigrationsFrom($migrationsPath);
 
-        if (is_dir($migrationsPath)) {
-            $this->loadMigrationsFrom($migrationsPath);
+                return;
+            }
         }
+    }
+
+    /**
+     * @param  array<int, string>  $relativeCandidates
+     */
+    private function resolveExistingFile(string $basePath, array $relativeCandidates): ?string
+    {
+        foreach ($relativeCandidates as $relative) {
+            $candidate = $basePath . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relative);
+            if (is_file($candidate)) {
+                return $candidate;
+            }
+        }
+
+        return null;
     }
 }

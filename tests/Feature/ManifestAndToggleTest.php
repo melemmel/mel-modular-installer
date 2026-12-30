@@ -18,15 +18,15 @@ class ManifestAndToggleTest extends TestCase
 
     public function test_list_enable_and_disable_module_commands_support_slug_and_name(): void
     {
-        $this->artisan('mel:module', ['name' => 'accounts'])->assertSuccessful();
-        $this->artisan('mel:module', ['name' => 'settings'])->assertSuccessful();
+        $this->artisan('mel:module', ['name' => 'Accounts'])->assertSuccessful();
+        $this->artisan('mel:module', ['name' => 'Settings'])->assertSuccessful();
 
         $this->artisan('mel:module:disable', ['name' => 'accounts'])
             ->assertSuccessful()
             ->expectsOutputToContain('Module [Accounts] disabled.');
 
         $manifest = json_decode(
-            File::get($this->tempModulesPath . '/accounts/module.json'),
+            File::get($this->tempModulesPath . '/Accounts/module.json'),
             true,
             512,
             JSON_THROW_ON_ERROR
@@ -40,17 +40,16 @@ class ManifestAndToggleTest extends TestCase
         $this->artisan('mel:module:list')
             ->assertSuccessful()
             ->expectsOutputToContain('Accounts')
-            ->expectsOutputToContain('accounts')
             ->expectsOutputToContain('Disabled')
             ->expectsOutputToContain('Settings')
             ->expectsOutputToContain('Enabled');
 
-        $this->artisan('mel:module:enable', ['name' => 'accounts'])
+        $this->artisan('mel:module:enable', ['name' => 'Accounts'])
             ->assertSuccessful()
             ->expectsOutputToContain('Module [Accounts] enabled.');
 
         $manifestAfterEnable = json_decode(
-            File::get($this->tempModulesPath . '/accounts/module.json'),
+            File::get($this->tempModulesPath . '/Accounts/module.json'),
             true,
             512,
             JSON_THROW_ON_ERROR
@@ -60,18 +59,18 @@ class ManifestAndToggleTest extends TestCase
 
     public function test_enable_and_disable_fail_for_missing_modules(): void
     {
-        $this->artisan('mel:module:enable', ['name' => 'missing'])
+        $this->artisan('mel:module:enable', ['name' => 'Missing'])
             ->assertFailed()
             ->expectsOutputToContain('was not found');
 
-        $this->artisan('mel:module:disable', ['name' => 'missing'])
+        $this->artisan('mel:module:disable', ['name' => 'Missing'])
             ->assertFailed()
             ->expectsOutputToContain('was not found');
     }
 
     public function test_malformed_json_manifest_is_detected_and_reported(): void
     {
-        $brokenDir = $this->tempModulesPath . '/broken';
+        $brokenDir = $this->tempModulesPath . '/Broken';
         File::ensureDirectoryExists($brokenDir);
         File::put($brokenDir . '/module.json', '{ invalid json');
 
@@ -80,13 +79,13 @@ class ManifestAndToggleTest extends TestCase
 
         $modules = $manager->discover();
         $this->assertSame([], $modules);
-        $this->assertArrayHasKey('broken', $manager->errors());
+        $this->assertArrayHasKey('Broken', $manager->errors());
 
         $this->artisan('mel:module:list')
             ->assertSuccessful()
-            ->expectsOutputToContain('Skipped malformed module [broken]');
+            ->expectsOutputToContain('Skipped malformed module [Broken]');
 
-        $this->artisan('mel:module:enable', ['name' => 'broken'])
+        $this->artisan('mel:module:enable', ['name' => 'Broken'])
             ->assertFailed()
             ->expectsOutputToContain('Malformed JSON');
 
@@ -96,7 +95,7 @@ class ManifestAndToggleTest extends TestCase
 
     public function test_manifest_missing_required_fields_throws_invalid_manifest_exception(): void
     {
-        $incompleteDir = $this->tempModulesPath . '/incomplete';
+        $incompleteDir = $this->tempModulesPath . '/Incomplete';
         File::ensureDirectoryExists($incompleteDir);
         File::put($incompleteDir . '/module.json', json_encode([
             'name' => 'Incomplete',
@@ -113,15 +112,15 @@ class ManifestAndToggleTest extends TestCase
 
     public function test_config_modules_override_controls_enabled_state(): void
     {
-        $this->artisan('mel:module', ['name' => 'audit'])->assertSuccessful();
+        $this->artisan('mel:module', ['name' => 'Audit'])->assertSuccessful();
 
         $this->app['config']->set('modular.modules', [
-            'audit' => ['enabled' => false],
+            'Audit' => ['enabled' => false],
         ]);
 
         /** @var ModuleManager $manager */
         $manager = $this->app->make(ModuleManager::class);
-        $module = $manager->find('audit');
+        $module = $manager->find('Audit');
 
         $this->assertNotNull($module);
         $this->assertFalse($module->enabled);

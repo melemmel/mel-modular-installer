@@ -1,0 +1,9 @@
+{
+    "name": "Auth",
+    "slug": "auth",
+    "description": "Authentication module (register, login, logout, current user API, Mel Bootstrap Auth & Dashboard UI, and TypeScript client)",
+    "version": "1.0.0",
+    "enabled": true,
+    "provider": "{{ namespace_json }}\\Auth\\Providers\\AuthServiceProvider",
+    "dependencies": []
+}

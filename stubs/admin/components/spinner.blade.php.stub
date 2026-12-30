@@ -1,0 +1,13 @@
+@props([
+    'variant' => 'primary',
+    'type' => 'border',
+    'size' => null,
+    'label' => 'Loading...',
+])
+@php
+    $base = $type === 'grow' ? 'spinner-grow' : 'spinner-border';
+    $sizeClass = $size === 'sm' ? " {$base}-sm" : '';
+@endphp
+<div {{ $attributes->merge(['class' => "{$base}{$sizeClass} text-{$variant}"]) }} role="status">
+    <span class="visually-hidden">{{ $label }}</span>
+</div>

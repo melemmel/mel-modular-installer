@@ -1,0 +1,17 @@
+@props([
+    'variant' => 'primary',
+    'size' => null,
+    'outline' => false,
+    'type' => 'button',
+    'icon' => null,
+])
+@php
+    $btnVariant = $outline ? "btn-outline-{$variant}" : "btn-{$variant}";
+    $btnSize = $size ? " btn-{$size}" : '';
+@endphp
+<button type="{{ $type }}" {{ $attributes->merge(['class' => "btn {$btnVariant}{$btnSize}"]) }}>
+    @if ($icon)
+        <i class="bi {{ $icon }} me-1"></i>
+    @endif
+    {{ $slot }}
+</button>

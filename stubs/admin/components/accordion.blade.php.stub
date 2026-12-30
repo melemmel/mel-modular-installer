@@ -1,0 +1,25 @@
+@props([
+    'id' => 'mel-accordion',
+    'items' => [],
+    'flush' => false,
+])
+<div {{ $attributes->merge(['class' => 'accordion' . ($flush ? ' accordion-flush' : '')]) }} id="{{ $id }}">
+    @foreach ($items as $index => $item)
+        @php
+            $itemId = "{$id}-item-{$index}";
+            $expanded = $index === 0;
+        @endphp
+        <div class="accordion-item">
+            <h2 class="accordion-header">
+                <button class="accordion-button {{ $expanded ? '' : 'collapsed' }}" type="button" data-bs-toggle="collapse" data-bs-target="#{{ $itemId }}" aria-expanded="{{ $expanded ? 'true' : 'false' }}" aria-controls="{{ $itemId }}">
+                    {{ $item['title'] }}
+                </button>
+            </h2>
+            <div id="{{ $itemId }}" class="accordion-collapse collapse {{ $expanded ? 'show' : '' }}" data-bs-parent="#{{ $id }}">
+                <div class="accordion-body">
+                    {{ $item['body'] }}
+                </div>
+            </div>
+        </div>
+    @endforeach
+</div>

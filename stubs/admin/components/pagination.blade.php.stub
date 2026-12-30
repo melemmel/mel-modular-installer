@@ -1,0 +1,19 @@
+@props([
+    'pages' => 3,
+    'current' => 1,
+])
+<nav aria-label="Page navigation">
+    <ul {{ $attributes->merge(['class' => 'pagination mb-0']) }}>
+        <li class="page-item {{ $current <= 1 ? 'disabled' : '' }}">
+            <a class="page-link" href="#" tabindex="-1">Previous</a>
+        </li>
+        @for ($i = 1; $i <= $pages; $i++)
+            <li class="page-item {{ $i === $current ? 'active' : '' }}" @if ($i === $current) aria-current="page" @endif>
+                <a class="page-link" href="#">{{ $i }}</a>
+            </li>
+        @endfor
+        <li class="page-item {{ $current >= $pages ? 'disabled' : '' }}">
+            <a class="page-link" href="#">Next</a>
+        </li>
+    </ul>
+</nav>
