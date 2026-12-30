@@ -23,7 +23,6 @@ abstract class ModuleServiceProvider extends ServiceProvider
 
         $this->loadModuleRoutes($path);
         $this->loadModuleMigrations($path);
-        $this->loadModuleViews($path);
 
         $this->bootModule();
     }
@@ -65,15 +64,6 @@ abstract class ModuleServiceProvider extends ServiceProvider
 
         if (is_dir($migrationsPath)) {
             $this->loadMigrationsFrom($migrationsPath);
-        }
-    }
-
-    protected function loadModuleViews(string $path): void
-    {
-        $viewsPath = $path . DIRECTORY_SEPARATOR . 'resources' . DIRECTORY_SEPARATOR . 'views';
-
-        if (is_dir($viewsPath) && $this->moduleSlug !== '') {
-            $this->loadViewsFrom($viewsPath, $this->moduleSlug);
         }
     }
 }

@@ -10,12 +10,16 @@ abstract class TestCase extends Orchestra
 {
     protected string $tempModulesPath;
 
+    protected string $tempFrontendViewsPath;
+
+    protected string $tempFrontendJsPath;
+
     protected function setUp(): void
     {
-        $this->tempModulesPath = sys_get_temp_dir()
-            . DIRECTORY_SEPARATOR
-            . 'mel-modular-installer-'
-            . bin2hex(random_bytes(6));
+        $suffix = bin2hex(random_bytes(6));
+        $this->tempModulesPath = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'mel-modular-installer-' . $suffix;
+        $this->tempFrontendViewsPath = resource_path('views/modules');
+        $this->tempFrontendJsPath = resource_path('js/modules');
 
         parent::setUp();
     }
@@ -29,9 +33,21 @@ abstract class TestCase extends Orchestra
         }
 
         if ($this->app !== null) {
-            $publishedConfig = config_path('modular.php');
-            if ($files->isFile($publishedConfig)) {
-                $files->delete($publishedConfig);
+            foreach ([
+                config_path('modular.php'),
+            ] as $file) {
+                if ($files->isFile($file)) {
+                    $files->delete($file);
+                }
+            }
+
+            foreach ([
+                resource_path('views/modules'),
+                resource_path('js/modules'),
+            ] as $dir) {
+                if ($files->isDirectory($dir)) {
+                    $files->deleteDirectory($dir);
+                }
             }
 
             $bootstrapCache = base_path('bootstrap/cache');
@@ -59,6 +75,8 @@ abstract class TestCase extends Orchestra
     {
         $app['config']->set('app.key', 'base64:' . base64_encode(str_repeat('a', 32)));
         $app['config']->set('modular.modules_path', $this->tempModulesPath);
+        $app['config']->set('modular.frontend_views_path', resource_path('views/modules'));
+        $app['config']->set('modular.frontend_js_path', resource_path('js/modules'));
         $app['config']->set('modular.namespace', 'Modules');
         $app['config']->set('modular.auto_discover', true);
         $app['config']->set('modular.modules', []);

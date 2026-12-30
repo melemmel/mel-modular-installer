@@ -14,7 +14,7 @@ class UsersServiceProvider extends ModuleServiceProvider
 
     protected function modulePath(): string
     {
-        return dirname(__DIR__, 2);
+        return dirname(__DIR__);
     }
 
     public function register(): void

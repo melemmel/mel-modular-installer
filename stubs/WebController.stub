@@ -9,7 +9,7 @@ class {{ singular }}PageController extends Controller
 {
     public function index(): View
     {
-        return view('{{ slug }}::index', [
+        return view('modules.{{ slug }}.index', [
             'moduleName' => '{{ name }}',
             'apiEndpoint' => '/' . trim((string) config('modular.api_prefix', 'api/v1'), '/') . '/{{ slug }}',
         ]);

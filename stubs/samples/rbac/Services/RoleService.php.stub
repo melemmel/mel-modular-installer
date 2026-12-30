@@ -83,8 +83,6 @@ class RoleService
     }
 
     /**
-     * Sync roles assigned to a user by ID without hard-coupling to a specific User model class.
-     *
      * @param  array<int, int>  $roleIds
      * @return \Illuminate\Database\Eloquent\Collection<int, Role>
      */

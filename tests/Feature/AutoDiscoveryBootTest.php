@@ -54,8 +54,8 @@ class AutoDiscoveryBootTest extends TestCase
         $slug = strtolower(preg_replace('/(?<!^)[A-Z]/', '-$0', $name) ?? $name);
         $modulePath = $this->tempModulesPath . DIRECTORY_SEPARATOR . $slug;
 
-        $files->ensureDirectoryExists($modulePath . '/app/Http/Controllers/Api');
-        $files->ensureDirectoryExists($modulePath . '/app/Providers');
+        $files->ensureDirectoryExists($modulePath . '/Http/Controllers/Api');
+        $files->ensureDirectoryExists($modulePath . '/Providers');
         $files->ensureDirectoryExists($modulePath . '/routes');
 
         $files->put(
@@ -72,7 +72,7 @@ class AutoDiscoveryBootTest extends TestCase
         );
 
         $files->put(
-            $modulePath . '/app/Http/Controllers/Api/BootController.php',
+            $modulePath . '/Http/Controllers/Api/BootController.php',
             <<<PHP
 <?php
 
@@ -107,7 +107,7 @@ PHP
         );
 
         $files->put(
-            $modulePath . '/app/Providers/' . $name . 'ServiceProvider.php',
+            $modulePath . '/Providers/' . $name . 'ServiceProvider.php',
             <<<PHP
 <?php
 
@@ -121,7 +121,7 @@ class {$name}ServiceProvider extends ModuleServiceProvider
 
     protected function modulePath(): string
     {
-        return dirname(__DIR__, 2);
+        return dirname(__DIR__);
     }
 }
 PHP

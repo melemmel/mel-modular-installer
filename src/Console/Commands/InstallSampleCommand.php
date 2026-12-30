@@ -38,7 +38,7 @@ class InstallSampleCommand extends Command
             $this->components->info("Installed sample module [{$module->name}] ({$module->slug()}) at [{$module->path}].");
         }
 
-        $this->components->info('Run `php artisan migrate` to create module tables.');
+        $this->components->info('Run `php artisan migrate` and `php artisan mel:module:seed` to set up module tables and seed data.');
 
         return self::SUCCESS;
     }

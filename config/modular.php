@@ -3,15 +3,27 @@
 return [
     /*
     |--------------------------------------------------------------------------
-    | Modules Directory
+    | Backend Modules Directory
     |--------------------------------------------------------------------------
     |
-    | Lowercase base directory where application modules are stored, following
-    | Laravel's top-level directory naming conventions (app, config, database,
-    | resources, routes, modules).
+    | Lowercase base directory where backend modules live (no nested app/ or
+    | frontend resources/ folders inside modules).
     |
     */
     'modules_path' => base_path('modules'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Frontend Paths (Default Laravel resources/ Directory)
+    |--------------------------------------------------------------------------
+    |
+    | Frontend Blade views and JS API clients are generated inside Laravel's
+    | default resources/ folder so frontend assets stay separated from backend
+    | module code.
+    |
+    */
+    'frontend_views_path' => resource_path('views/modules'),
+    'frontend_js_path' => resource_path('js/modules'),
 
     /*
     |--------------------------------------------------------------------------

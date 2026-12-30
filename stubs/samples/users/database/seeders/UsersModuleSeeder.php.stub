@@ -3,27 +3,48 @@
 namespace {{ namespace }}\Users\Database\Seeders;
 
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Schema;
 use {{ namespace }}\Rbac\Models\Role;
 use {{ namespace }}\Users\Models\User;
 
 class UsersModuleSeeder extends Seeder
 {
+    /**
+     * Idempotent, order-independent, non-conflicting Users seeder.
+     *
+     * - Never conflicts with Laravel's default DatabaseSeeder (which uses test@example.com).
+     * - Uses firstOrCreate + syncWithoutDetaching so re-seeding never duplicates records
+     *   or wipes out custom roles assigned to existing users.
+     * - Safely handles running before or without RbacModuleSeeder.
+     */
     public function run(): void
     {
+        if (! Schema::hasTable('users')) {
+            return;
+        }
+
+        $adminEmail = (string) env('MEL_ADMIN_EMAIL', 'superadmin@example.com');
+        $adminPassword = (string) env('MEL_ADMIN_PASSWORD', 'password123');
+
         $admin = User::query()->firstOrCreate(
-            ['email' => 'admin@example.com'],
+            ['email' => $adminEmail],
             [
                 'name' => 'System Admin',
-                'password' => 'password123',
+                'password' => $adminPassword,
                 'status' => 'active',
             ]
         );
 
-        if (class_exists(Role::class)) {
-            $superAdminRole = Role::query()->where('slug', 'super-admin')->first();
-            if ($superAdminRole !== null) {
-                $admin->syncRoles([$superAdminRole->getKey()]);
-            }
+        if (class_exists(Role::class) && Schema::hasTable('roles') && Schema::hasTable('user_role')) {
+            $superAdminRole = Role::query()->firstOrCreate(
+                ['slug' => 'super-admin'],
+                [
+                    'name' => 'Super Admin',
+                    'description' => 'Unrestricted system access',
+                ]
+            );
+
+            $admin->roles()->syncWithoutDetaching([$superAdminRole->getKey()]);
         }
     }
 }

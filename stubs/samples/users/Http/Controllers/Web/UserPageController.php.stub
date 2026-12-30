@@ -11,7 +11,7 @@ class UserPageController extends Controller
     {
         $apiPrefix = '/' . trim((string) config('modular.api_prefix', 'api/v1'), '/');
 
-        return view('users::index', [
+        return view('modules.users.index', [
             'apiEndpoint' => $apiPrefix . '/users',
         ]);
     }

@@ -10,7 +10,7 @@
           data-roles-endpoint="{{ $rolesEndpoint }}"
           data-permissions-endpoint="{{ $permissionsEndpoint }}">
         <h1>Role-Based Access Control (RBAC)</h1>
-        <p>Frontend view decoupled from backend JSON APIs:</p>
+        <p>Frontend view in Laravel's default <code>resources/views/modules/rbac</code> calling backend APIs:</p>
         <ul>
             <li>Roles API: <code>{{ $rolesEndpoint }}</code></li>
             <li>Permissions API: <code>{{ $permissionsEndpoint }}</code></li>

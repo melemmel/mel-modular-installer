@@ -22,8 +22,8 @@ class ModuleManager
      * @var array<string, string>
      */
     public const AVAILABLE_SAMPLES = [
-        'users' => 'Users management module (separated API + frontend, FormRequests, Resources, Services, Policy)',
-        'rbac' => 'Role-Based Access Control module (roles, permissions, middleware, gates, API + frontend)',
+        'users' => 'Users management module (API, Services, FormRequests, Resources, Policy + frontend in resources/)',
+        'rbac' => 'Role-Based Access Control module (roles, permissions, middleware, gates + frontend in resources/)',
     ];
 
     /**
@@ -47,6 +47,20 @@ class ModuleManager
     public function modulesPath(): string
     {
         $configured = (string) $this->app['config']->get('modular.modules_path', base_path('modules'));
+
+        return rtrim($configured, '/\\');
+    }
+
+    public function frontendViewsPath(): string
+    {
+        $configured = (string) $this->app['config']->get('modular.frontend_views_path', resource_path('views/modules'));
+
+        return rtrim($configured, '/\\');
+    }
+
+    public function frontendJsPath(): string
+    {
+        $configured = (string) $this->app['config']->get('modular.frontend_js_path', resource_path('js/modules'));
 
         return rtrim($configured, '/\\');
     }
@@ -260,37 +274,35 @@ class ModuleManager
         $singular = Str::singular($name);
         $providerClass = "{$namespace}\\{$name}\\Providers\\{$name}ServiceProvider";
 
-        $directories = [
-            'app/Http/Controllers/Api',
-            'app/Http/Controllers/Web',
-            'app/Http/Middleware',
-            'app/Http/Requests',
-            'app/Http/Resources',
-            'app/Models',
-            'app/Policies',
-            'app/Providers',
-            'app/Services',
+        // Backend module directories directly under modules/{slug}/ (no nested app/ or resources/)
+        $backendDirectories = [
+            'Http/Controllers/Api',
+            'Http/Controllers/Web',
+            'Http/Middleware',
+            'Http/Requests',
+            'Http/Resources',
+            'Models',
+            'Policies',
+            'Providers',
+            'Services',
             'database/factories',
             'database/migrations',
             'database/seeders',
-            'resources/js',
-            'resources/views',
             'routes',
         ];
 
-        foreach ($directories as $directory) {
+        foreach ($backendDirectories as $directory) {
             $this->files->ensureDirectoryExists(
                 $modulePath . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $directory)
             );
         }
 
         $gitkeepDirectories = [
-            'app/Http/Middleware',
-            'app/Models',
-            'app/Policies',
+            'Http/Middleware',
+            'Models',
+            'Policies',
             'database/factories',
             'database/migrations',
-            'database/seeders',
         ];
 
         foreach ($gitkeepDirectories as $directory) {
@@ -310,30 +322,47 @@ class ModuleManager
             'provider_json' => str_replace('\\', '\\\\', $providerClass),
         ];
 
-        $filesToGenerate = [
-            "app/Http/Controllers/Api/{$singular}Controller.php" => 'ApiController.stub',
-            "app/Http/Controllers/Web/{$singular}PageController.php" => 'WebController.stub',
-            "app/Http/Requests/Store{$singular}Request.php" => 'StoreRequest.stub',
-            "app/Http/Resources/{$singular}Resource.php" => 'Resource.stub',
-            "app/Services/{$singular}Service.php" => 'Service.stub',
-            "app/Providers/{$name}ServiceProvider.php" => 'ModuleServiceProvider.stub',
-            'resources/views/index.blade.php' => 'view-index.stub',
-            "resources/js/{$slug}.js" => 'frontend-script.stub',
+        $backendFiles = [
+            "Http/Controllers/Api/{$singular}Controller.php" => 'ApiController.stub',
+            "Http/Controllers/Web/{$singular}PageController.php" => 'WebController.stub',
+            "Http/Requests/Store{$singular}Request.php" => 'StoreRequest.stub',
+            "Http/Resources/{$singular}Resource.php" => 'Resource.stub',
+            "Services/{$singular}Service.php" => 'Service.stub',
+            "Providers/{$name}ServiceProvider.php" => 'ModuleServiceProvider.stub',
+            "database/seeders/{$name}ModuleSeeder.php" => 'Seeder.stub',
             'routes/api.php' => 'routes-api.stub',
             'routes/web.php' => 'routes-web.stub',
             'module.json' => 'module.json.stub',
         ];
 
-        foreach ($filesToGenerate as $relativeTarget => $stub) {
+        foreach ($backendFiles as $relativeTarget => $stub) {
             $targetPath = $modulePath . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relativeTarget);
             $this->files->put($targetPath, $this->stubs->render($stub, $replacements));
         }
+
+        // Frontend assets live in Laravel's default resources/ directory (not inside backend modules/)
+        $frontendViewDir = $this->frontendViewsPath() . DIRECTORY_SEPARATOR . $slug;
+        $frontendJsDir = $this->frontendJsPath();
+
+        $this->files->ensureDirectoryExists($frontendViewDir);
+        $this->files->ensureDirectoryExists($frontendJsDir);
+
+        $this->files->put(
+            $frontendViewDir . DIRECTORY_SEPARATOR . 'index.blade.php',
+            $this->stubs->render('view-index.stub', $replacements)
+        );
+
+        $this->files->put(
+            $frontendJsDir . DIRECTORY_SEPARATOR . "{$slug}.js",
+            $this->stubs->render('frontend-script.stub', $replacements)
+        );
 
         return $this->parseManifest($modulePath . DIRECTORY_SEPARATOR . 'module.json');
     }
 
     /**
-     * Install a built-in sample module ("users" or "rbac") into the lowercase modules directory.
+     * Install a built-in sample module ("users" or "rbac") with backend code in modules/{slug}/
+     * and frontend assets in Laravel's default resources/ directory.
      */
     public function installSample(string $preset, bool $force = false): Module
     {
@@ -376,8 +405,16 @@ class ModuleManager
             'api_prefix' => trim((string) $this->app['config']->get('modular.api_prefix', 'api/v1'), '/'),
         ];
 
+        // 1. Copy backend module files into modules/{key}/
         foreach ($this->files->allFiles($sampleStubRoot, true) as $file) {
             $relativePath = $file->getRelativePathname();
+            $normalizedRelative = str_replace('\\', '/', $relativePath);
+
+            // Skip frontend/ sub-directory — those go into Laravel's default resources/ folder
+            if (str_starts_with($normalizedRelative, 'frontend/')) {
+                continue;
+            }
+
             $targetRelative = str_ends_with($relativePath, '.stub')
                 ? substr($relativePath, 0, -5)
                 : $relativePath;
@@ -385,15 +422,60 @@ class ModuleManager
             $destination = $targetPath . DIRECTORY_SEPARATOR . $targetRelative;
             $this->files->ensureDirectoryExists(dirname($destination));
 
-            $contents = $this->files->get($file->getPathname());
-            foreach ($replacements as $placeholder => $value) {
-                $contents = str_replace('{{ ' . $placeholder . ' }}', $value, $contents);
-            }
+            $this->files->put(
+                $destination,
+                $this->replacePlaceholders($this->files->get($file->getPathname()), $replacements)
+            );
+        }
 
-            $this->files->put($destination, $contents);
+        // 2. Copy frontend assets into Laravel's default resources/views/modules/{key}/ and resources/js/modules/
+        $frontendViewsStubDir = $sampleStubRoot . DIRECTORY_SEPARATOR . 'frontend' . DIRECTORY_SEPARATOR . 'views';
+        if ($this->files->isDirectory($frontendViewsStubDir)) {
+            $targetViewDir = $this->frontendViewsPath() . DIRECTORY_SEPARATOR . $key;
+            $this->files->ensureDirectoryExists($targetViewDir);
+
+            foreach ($this->files->allFiles($frontendViewsStubDir, true) as $file) {
+                $relative = $file->getRelativePathname();
+                $targetRelative = str_ends_with($relative, '.stub') ? substr($relative, 0, -5) : $relative;
+                $destination = $targetViewDir . DIRECTORY_SEPARATOR . $targetRelative;
+                $this->files->ensureDirectoryExists(dirname($destination));
+
+                $this->files->put(
+                    $destination,
+                    $this->replacePlaceholders($this->files->get($file->getPathname()), $replacements)
+                );
+            }
+        }
+
+        $frontendJsStubDir = $sampleStubRoot . DIRECTORY_SEPARATOR . 'frontend' . DIRECTORY_SEPARATOR . 'js';
+        if ($this->files->isDirectory($frontendJsStubDir)) {
+            $targetJsDir = $this->frontendJsPath();
+            $this->files->ensureDirectoryExists($targetJsDir);
+
+            foreach ($this->files->allFiles($frontendJsStubDir, true) as $file) {
+                $relative = $file->getRelativePathname();
+                $targetRelative = str_ends_with($relative, '.stub') ? substr($relative, 0, -5) : $relative;
+                $destination = $targetJsDir . DIRECTORY_SEPARATOR . $targetRelative;
+                $this->files->ensureDirectoryExists(dirname($destination));
+
+                $this->files->put(
+                    $destination,
+                    $this->replacePlaceholders($this->files->get($file->getPathname()), $replacements)
+                );
+            }
         }
 
         return $this->parseManifest($targetPath . DIRECTORY_SEPARATOR . 'module.json');
+    }
+
+    /**
+     * Resolve the default non-conflicting seeder class for a module if it exists.
+     */
+    public function seederClassFor(Module $module): ?string
+    {
+        $seederClass = $this->moduleNamespace() . '\\' . $module->name . '\\Database\\Seeders\\' . $module->name . 'ModuleSeeder';
+
+        return class_exists($seederClass) ? $seederClass : null;
     }
 
     public function enable(string $name): Module
@@ -445,6 +527,18 @@ class ModuleManager
         }
 
         return $registered;
+    }
+
+    /**
+     * @param  array<string, string>  $replacements
+     */
+    private function replacePlaceholders(string $contents, array $replacements): string
+    {
+        foreach ($replacements as $placeholder => $value) {
+            $contents = str_replace('{{ ' . $placeholder . ' }}', $value, $contents);
+        }
+
+        return $contents;
     }
 
     private function locateManifestPath(string $name): ?string

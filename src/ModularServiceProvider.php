@@ -13,6 +13,7 @@ use Mel\ModularInstaller\Console\Commands\InstallCommand;
 use Mel\ModularInstaller\Console\Commands\InstallSampleCommand;
 use Mel\ModularInstaller\Console\Commands\ListModulesCommand;
 use Mel\ModularInstaller\Console\Commands\MakeModuleCommand;
+use Mel\ModularInstaller\Console\Commands\SeedModulesCommand;
 
 class ModularServiceProvider extends ServiceProvider
 {
@@ -57,6 +58,7 @@ class ModularServiceProvider extends ServiceProvider
             ListModulesCommand::class,
             EnableModuleCommand::class,
             DisableModuleCommand::class,
+            SeedModulesCommand::class,
             DeployCommand::class,
         ]);
     }
@@ -97,8 +99,8 @@ class ModularServiceProvider extends ServiceProvider
             $modulesPath = rtrim((string) $app['config']->get('modular.modules_path', base_path('modules')), '/\\');
 
             $candidates = [
-                // Laravel-docs-aligned lowercase module with app/ source root
-                $modulesPath . DIRECTORY_SEPARATOR . $moduleSlug . DIRECTORY_SEPARATOR . 'app' . DIRECTORY_SEPARATOR . $subPath,
+                // Direct module root (no nested app/ folder): modules/{slug}/Http/..., Services/..., Models/...
+                $modulesPath . DIRECTORY_SEPARATOR . $moduleSlug . DIRECTORY_SEPARATOR . $subPath,
             ];
 
             // Map Modules\{Name}\Database\Seeders\* and Factories\* -> modules/{slug}/database/seeders/*
@@ -114,9 +116,7 @@ class ModularServiceProvider extends ServiceProvider
                 }
             }
 
-            // Legacy / direct fallbacks
-            $candidates[] = $modulesPath . DIRECTORY_SEPARATOR . $moduleSlug . DIRECTORY_SEPARATOR . $subPath;
-            $candidates[] = $modulesPath . DIRECTORY_SEPARATOR . $moduleSegment . DIRECTORY_SEPARATOR . 'app' . DIRECTORY_SEPARATOR . $subPath;
+            // Fallback for capitalized folder names if any exist
             $candidates[] = $modulesPath . DIRECTORY_SEPARATOR . $moduleSegment . DIRECTORY_SEPARATOR . $subPath;
 
             foreach ($candidates as $file) {

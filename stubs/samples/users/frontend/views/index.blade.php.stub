@@ -8,7 +8,7 @@
 <body>
     <main id="users-app" data-api-endpoint="{{ $apiEndpoint }}">
         <h1>Users Management</h1>
-        <p>Frontend view separated from the Users REST API at <code>{{ $apiEndpoint }}</code>.</p>
+        <p>Frontend view in Laravel's default <code>resources/views/modules/users</code> calling backend API <code>{{ $apiEndpoint }}</code>.</p>
         <pre id="users-output">Loading users...</pre>
     </main>
     <script>

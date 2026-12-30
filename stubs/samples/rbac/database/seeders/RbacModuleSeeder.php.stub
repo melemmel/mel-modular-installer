@@ -3,13 +3,24 @@
 namespace {{ namespace }}\Rbac\Database\Seeders;
 
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Schema;
 use {{ namespace }}\Rbac\Models\Permission;
 use {{ namespace }}\Rbac\Models\Role;
 
 class RbacModuleSeeder extends Seeder
 {
+    /**
+     * Idempotent, non-conflicting RBAC seeder.
+     *
+     * Safe to run repeatedly or alongside Laravel's default DatabaseSeeder:
+     * never truncates tables, never hardcodes IDs, and preserves custom roles/permissions.
+     */
     public function run(): void
     {
+        if (! Schema::hasTable('roles') || ! Schema::hasTable('permissions')) {
+            return;
+        }
+
         $permissions = [
             ['name' => 'View Users', 'slug' => 'users.view', 'group' => 'users'],
             ['name' => 'Create Users', 'slug' => 'users.create', 'group' => 'users'],

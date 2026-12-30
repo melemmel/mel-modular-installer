@@ -1,0 +1,20 @@
+<?php
+
+namespace {{ namespace }}\{{ name }}\Database\Seeders;
+
+use Illuminate\Database\Seeder;
+
+class {{ name }}ModuleSeeder extends Seeder
+{
+    /**
+     * Run idempotent module seeds.
+     *
+     * Always use firstOrCreate / updateOrCreate (never truncate or hardcode IDs)
+     * so running this seeder repeatedly never conflicts with existing records
+     * or Laravel's default DatabaseSeeder.
+     */
+    public function run(): void
+    {
+        // Seed initial data for the {{ name }} module here.
+    }
+}

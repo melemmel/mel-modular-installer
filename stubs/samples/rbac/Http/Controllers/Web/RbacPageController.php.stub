@@ -11,7 +11,7 @@ class RbacPageController extends Controller
     {
         $apiPrefix = '/' . trim((string) config('modular.api_prefix', 'api/v1'), '/');
 
-        return view('rbac::index', [
+        return view('modules.rbac.index', [
             'rolesEndpoint' => $apiPrefix . '/rbac/roles',
             'permissionsEndpoint' => $apiPrefix . '/rbac/permissions',
         ]);

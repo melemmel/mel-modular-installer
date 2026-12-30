@@ -2,6 +2,7 @@
 
 namespace Mel\ModularInstaller\Tests\Feature;
 
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
@@ -17,21 +18,32 @@ class SampleModulesTest extends TestCase
             ->expectsOutputToContain('Unknown sample module');
     }
 
-    public function test_users_and_rbac_sample_modules_end_to_end_api_frontend_services_and_authorization(): void
+    public function test_users_and_rbac_sample_modules_end_to_end_without_app_or_module_resources_and_non_conflicting_seeders(): void
     {
         // Install both built-in sample modules (modules/rbac and modules/users)
         $this->artisan('mel:sample', ['--all' => true])
             ->assertSuccessful();
 
+        // Verify backend modules have NO nested app/ or resources/ folders
         $this->assertDirectoryExists($this->tempModulesPath . '/rbac');
         $this->assertDirectoryExists($this->tempModulesPath . '/users');
+        $this->assertDirectoryDoesNotExist($this->tempModulesPath . '/rbac/app');
+        $this->assertDirectoryDoesNotExist($this->tempModulesPath . '/rbac/resources');
+        $this->assertDirectoryDoesNotExist($this->tempModulesPath . '/users/app');
+        $this->assertDirectoryDoesNotExist($this->tempModulesPath . '/users/resources');
+
+        // Verify frontend assets live in default Laravel resources/ directory
+        $this->assertFileExists(resource_path('views/modules/rbac/index.blade.php'));
+        $this->assertFileExists(resource_path('js/modules/rbac.js'));
+        $this->assertFileExists(resource_path('views/modules/users/index.blade.php'));
+        $this->assertFileExists(resource_path('js/modules/users.js'));
 
         // Re-installing without --force fails safely
         $this->artisan('mel:sample', ['preset' => 'users'])
             ->assertFailed()
             ->expectsOutputToContain('already exists');
 
-        // Register providers and run migrations + seeders
+        // Register providers and run migrations
         /** @var ModuleManager $manager */
         $manager = $this->app->make(ModuleManager::class);
         $registered = $manager->registerProviders();
@@ -45,13 +57,28 @@ class SampleModulesTest extends TestCase
         $this->assertTrue(Schema::hasTable('user_role'));
         $this->assertTrue(Schema::hasTable('users'));
 
-        // Run module seeders autoloaded from database/seeders
-        $this->artisan('db:seed', ['--class' => 'Modules\\Rbac\\Database\\Seeders\\RbacModuleSeeder'])
-            ->assertSuccessful();
-        $this->artisan('db:seed', ['--class' => 'Modules\\Users\\Database\\Seeders\\UsersModuleSeeder'])
-            ->assertSuccessful();
+        // Pre-insert a default Laravel DatabaseSeeder user (test@example.com) to confirm zero conflicts
+        DB::table('users')->insert([
+            'name' => 'Laravel Default User',
+            'email' => 'test@example.com',
+            'password' => bcrypt('password'),
+            'status' => 'active',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
 
-        // 1. Separated Frontend Web Views
+        // Seed OUT OF ORDER first (users BEFORE rbac) — must NOT fail or conflict!
+        $this->artisan('mel:module:seed', ['name' => 'users'])->assertSuccessful();
+
+        // Seed ALL enabled modules twice — must remain 100% idempotent with zero duplicate records!
+        $this->artisan('mel:module:seed')->assertSuccessful();
+        $this->artisan('mel:module:seed')->assertSuccessful();
+
+        $this->assertSame(2, DB::table('users')->count()); // test@example.com + superadmin@example.com
+        $this->assertSame(4, DB::table('roles')->count());
+        $this->assertSame(8, DB::table('permissions')->count());
+
+        // 1. Separated Frontend Web Views (served from Laravel's default resources/views/modules/*)
         $this->get('/users')
             ->assertOk()
             ->assertSee('Users Management')
@@ -134,7 +161,7 @@ class SampleModulesTest extends TestCase
         // 4. RBAC Gates, UserPolicy, and Route Middleware (`role` and `permission`)
         $userModelClass = 'Modules\\Users\\Models\\User';
         $jane = $userModelClass::query()->findOrFail($userId);
-        $superAdmin = $userModelClass::query()->where('email', 'admin@example.com')->firstOrFail();
+        $superAdmin = $userModelClass::query()->where('email', 'superadmin@example.com')->firstOrFail();
 
         $this->assertTrue($jane->hasRole('auditor'));
         $this->assertTrue($jane->hasPermission('reports.export'));
@@ -146,7 +173,6 @@ class SampleModulesTest extends TestCase
         $this->assertTrue(Gate::forUser($superAdmin)->allows('delete', $jane));
         $this->assertFalse(Gate::forUser($jane)->allows('delete', $superAdmin));
 
-        // Verify `role` and `permission` middleware aliases registered by RbacServiceProvider
         Route::middleware(['role:auditor'])->get('/_test/role-protected', static fn () => response()->json(['ok' => true]));
         Route::middleware(['permission:users.delete'])->get('/_test/perm-protected', static fn () => response()->json(['ok' => true]));
 
@@ -166,5 +192,11 @@ class SampleModulesTest extends TestCase
         $this->deleteJson("/api/v1/users/{$userId}")->assertNoContent();
         $this->deleteJson("/api/v1/rbac/roles/{$roleId}")->assertNoContent();
         $this->deleteJson("/api/v1/rbac/permissions/{$permId}")->assertNoContent();
+
+        // 6. Production safeguard on mel:module:seed
+        $this->app['env'] = 'production';
+        $this->artisan('mel:module:seed')
+            ->assertFailed()
+            ->expectsOutputToContain('without the --force option');
     }
 }
