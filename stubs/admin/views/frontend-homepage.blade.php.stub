@@ -1,0 +1,104 @@
+<x-admin.layout title="Homepage" active="frontend-homepage">
+    {{-- Modernize Pro Breadcrumb Banner --}}
+    <div class="card bg-light-primary shadow-none position-relative overflow-hidden mb-4">
+        <div class="card-body px-4 py-3">
+            <div class="row align-items-center">
+                <div class="col-9">
+                    <h4 class="fw-semibold mb-2">Homepage</h4>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-0">
+                            <li class="breadcrumb-item"><a class="text-muted text-decoration-none" href="/dashboard">Home</a></li>
+                            <li class="breadcrumb-item active" aria-current="page">Homepage</li>
+                        </ol>
+                    </nav>
+                </div>
+                <div class="col-3 text-end">
+                    <span class="stat-icon-circle bg-primary text-white ms-auto"><i class="ti ti-world"></i></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- Hero Section --}}
+    <div class="card overflow-hidden">
+        <div class="card-body p-4 p-lg-5">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-7">
+                    <span class="badge bg-primary-subtle text-primary mb-3">Modern Modular Platform</span>
+                    <h1 class="fw-bold mb-3" style="font-size: 2.15rem; line-height: 1.2;">Build clean, scalable applications with {{ config('app.name', 'Laravel') }}</h1>
+                    <p class="text-muted mb-4">Launch modular features faster with structured services, role-based access control, typed APIs, and responsive Bootstrap 5 interfaces out of the box.</p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="/dashboard" class="btn btn-primary">Go to Dashboard</a>
+                        <a href="/admin/frontend/about" class="btn bg-primary-subtle text-primary">Learn More</a>
+                    </div>
+                </div>
+                <div class="col-lg-5">
+                    <div class="p-4 rounded-3 bg-light-primary text-center">
+                        <div class="row g-3">
+                            <div class="col-6">
+                                <div class="card shadow-none border mb-0">
+                                    <div class="card-body p-3">
+                                        <i class="ti ti-bolt fs-2 text-primary mb-2 d-block"></i>
+                                        <h5 class="fw-semibold mb-0">99.9%</h5>
+                                        <span class="small text-muted">Uptime SLA</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="card shadow-none border mb-0">
+                                    <div class="card-body p-3">
+                                        <i class="ti ti-shield-check fs-2 text-success mb-2 d-block"></i>
+                                        <h5 class="fw-semibold mb-0">RBAC</h5>
+                                        <span class="small text-muted">Built-in Guard</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="card shadow-none border mb-0">
+                                    <div class="card-body p-3 d-flex align-items-center justify-content-between">
+                                        <div class="text-start">
+                                            <div class="fw-semibold text-dark">Ready for Production</div>
+                                            <div class="small text-muted">Modular monolith architecture</div>
+                                        </div>
+                                        <span class="badge bg-success-subtle text-success">Active</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- Feature Highlights --}}
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card h-100 mb-0">
+                <div class="card-body">
+                    <span class="stat-icon-circle bg-light-primary text-primary mb-3"><i class="ti ti-layers-subtract"></i></span>
+                    <h5 class="fw-semibold mb-2">Modular Architecture</h5>
+                    <p class="text-muted mb-0">Keep domain services, controllers, requests, resources, and routes cleanly isolated per module.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 mb-0">
+                <div class="card-body">
+                    <span class="stat-icon-circle bg-light-success text-success mb-3"><i class="ti ti-lock"></i></span>
+                    <h5 class="fw-semibold mb-2">Secure by Default</h5>
+                    <p class="text-muted mb-0">Protected web and API routes with session authentication, granular roles, and Laravel Gate policies.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 mb-0">
+                <div class="card-body">
+                    <span class="stat-icon-circle bg-light-warning text-warning mb-3"><i class="ti ti-palette"></i></span>
+                    <h5 class="fw-semibold mb-2">Modernize Pro UI</h5>
+                    <p class="text-muted mb-0">Clean white canvas, Plus Jakarta Sans typography, soft elevation cards, and reusable Blade components.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</x-admin.layout>

@@ -1,0 +1,54 @@
+<x-admin.layout title="Blog" active="frontend-blog">
+    <div class="card bg-light-primary shadow-none position-relative overflow-hidden mb-4">
+        <div class="card-body px-4 py-3">
+            <div class="row align-items-center">
+                <div class="col-9">
+                    <h4 class="fw-semibold mb-2">Blog</h4>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-0">
+                            <li class="breadcrumb-item"><a class="text-muted text-decoration-none" href="/dashboard">Home</a></li>
+                            <li class="breadcrumb-item active" aria-current="page">Blog</li>
+                        </ol>
+                    </nav>
+                </div>
+                <div class="col-3 text-end">
+                    <span class="stat-icon-circle bg-primary text-white ms-auto"><i class="ti ti-news"></i></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @php
+        $posts = [
+            ['title' => 'Early Black Friday deals: best modular templates & tools', 'category' => 'Gadget', 'views' => '6,006', 'comments' => '3', 'date' => 'Fri, Jan 13', 'author' => 'AJ', 'bg' => 'linear-gradient(135deg, #2d3436 0%, #5d87ff 100%)'],
+            ['title' => 'Scaling Laravel modular monoliths cleanly with services', 'category' => 'Architecture', 'views' => '4,218', 'comments' => '12', 'date' => 'Wed, Jan 18', 'author' => 'MR', 'bg' => 'linear-gradient(135deg, #6c5ce7 0%, #49beff 100%)'],
+            ['title' => 'Role-based access control patterns for modern web apps', 'category' => 'Security', 'views' => '2,945', 'comments' => '7', 'date' => 'Mon, Jan 23', 'author' => 'KL', 'bg' => 'linear-gradient(135deg, #00b894 0%, #0984e3 100%)'],
+            ['title' => 'Designing clean dashboards with Bootstrap 5 and Tabler icons', 'category' => 'Design', 'views' => '3,510', 'comments' => '5', 'date' => 'Thu, Feb 02', 'author' => 'SJ', 'bg' => 'linear-gradient(135deg, #e17055 0%, #fdcb6e 100%)'],
+        ];
+    @endphp
+
+    <div class="row g-4">
+        @foreach ($posts as $post)
+            <div class="col-md-6">
+                <div class="card overflow-hidden h-100 mb-0">
+                    <div class="p-4 text-white d-flex flex-column justify-content-between" style="min-height: 220px; background: {{ $post['bg'] }};">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <span class="avatar-circle bg-white text-primary">{{ $post['author'] }}</span>
+                            <span class="badge bg-primary text-white">{{ $post['category'] }}</span>
+                        </div>
+                        <div class="mt-4">
+                            <a href="/admin/frontend/blog-details" class="h4 text-white fw-semibold text-decoration-none d-block mb-3">{{ $post['title'] }}</a>
+                            <div class="d-flex align-items-center justify-content-between small opacity-75">
+                                <div class="d-flex align-items-center gap-3">
+                                    <span><i class="ti ti-eye me-1"></i>{{ $post['views'] }}</span>
+                                    <span><i class="ti ti-message-2 me-1"></i>{{ $post['comments'] }}</span>
+                                </div>
+                                <span><i class="ti ti-point-filled me-1"></i>{{ $post['date'] }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        @endforeach
+    </div>
+</x-admin.layout>

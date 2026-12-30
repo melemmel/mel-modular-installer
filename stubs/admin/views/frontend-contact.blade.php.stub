@@ -1,0 +1,95 @@
+<x-admin.layout title="Contact Us" active="frontend-contact">
+    <div class="card bg-light-primary shadow-none position-relative overflow-hidden mb-4">
+        <div class="card-body px-4 py-3">
+            <div class="row align-items-center">
+                <div class="col-9">
+                    <h4 class="fw-semibold mb-2">Contact Us</h4>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-0">
+                            <li class="breadcrumb-item"><a class="text-muted text-decoration-none" href="/dashboard">Home</a></li>
+                            <li class="breadcrumb-item active" aria-current="page">Contact Us</li>
+                        </ol>
+                    </nav>
+                </div>
+                <div class="col-3 text-end">
+                    <span class="stat-icon-circle bg-primary text-white ms-auto"><i class="ti ti-mail"></i></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="card bg-primary text-white h-100 mb-0">
+                <div class="card-body p-4 d-flex flex-column justify-content-between">
+                    <div>
+                        <h4 class="text-white fw-semibold mb-2">Reach Out Today</h4>
+                        <p class="opacity-75 mb-4">Have questions about our platform, modules, or enterprise setup? Send us a message and our team will respond promptly.</p>
+                        <div class="d-grid gap-3">
+                            <div class="d-flex align-items-center gap-3">
+                                <span class="round-40 rounded-circle bg-white bg-opacity-10 d-inline-flex align-items-center justify-content-center"><i class="ti ti-phone fs-5"></i></span>
+                                <div>
+                                    <div class="small opacity-75">Phone</div>
+                                    <div class="fw-medium">+1 (555) 234-5678</div>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-center gap-3">
+                                <span class="round-40 rounded-circle bg-white bg-opacity-10 d-inline-flex align-items-center justify-content-center"><i class="ti ti-mail fs-5"></i></span>
+                                <div>
+                                    <div class="small opacity-75">Email</div>
+                                    <div class="fw-medium">support@example.com</div>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-center gap-3">
+                                <span class="round-40 rounded-circle bg-white bg-opacity-10 d-inline-flex align-items-center justify-content-center"><i class="ti ti-map-pin fs-5"></i></span>
+                                <div>
+                                    <div class="small opacity-75">Office</div>
+                                    <div class="fw-medium">120 Market St, San Francisco, CA</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="card h-100 mb-0">
+                <div class="card-body p-4">
+                    <h5 class="card-title fw-semibold mb-4">Send a Message</h5>
+                    <form onsubmit="event.preventDefault(); window.adminToast('Contact Us', 'Your message has been sent.', 'success'); this.reset();">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="contact-first-name" class="form-label">First Name</label>
+                                <input id="contact-first-name" type="text" class="form-control" placeholder="John" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="contact-last-name" class="form-label">Last Name</label>
+                                <input id="contact-last-name" type="text" class="form-control" placeholder="Doe" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="contact-email" class="form-label">Email Address</label>
+                                <input id="contact-email" type="email" class="form-control" placeholder="john@example.com" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="contact-topic" class="form-label">Enquiry Related To</label>
+                                <select id="contact-topic" class="form-select">
+                                    <option>General Enquiry</option>
+                                    <option>Technical Support</option>
+                                    <option>Billing &amp; Licensing</option>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label for="contact-message" class="form-label">Message</label>
+                                <textarea id="contact-message" class="form-control" rows="4" placeholder="Write your message here..." required></textarea>
+                            </div>
+                            <div class="col-12 text-end">
+                                <button type="submit" class="btn btn-primary">Send Message</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</x-admin.layout>

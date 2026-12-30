@@ -85,6 +85,11 @@ class SampleModulesTest extends TestCase
         // 1. Auth protection: guests are redirected to /login for all protected pages
         $this->get('/dashboard')->assertRedirect('/login');
         $this->get('/admin/analytics')->assertRedirect('/login');
+        $this->get('/admin/frontend/homepage')->assertRedirect('/login');
+        $this->get('/admin/frontend/about')->assertRedirect('/login');
+        $this->get('/admin/frontend/contact')->assertRedirect('/login');
+        $this->get('/admin/frontend/blog')->assertRedirect('/login');
+        $this->get('/admin/frontend/blog-details')->assertRedirect('/login');
         $this->get('/admin/components')->assertRedirect('/login');
         $this->get('/admin/ui/buttons')->assertRedirect('/login');
         $this->get('/admin/ui/alerts')->assertRedirect('/login');
@@ -142,6 +147,32 @@ class SampleModulesTest extends TestCase
             ->assertSee('Top Performers')
             ->assertSee('Boat Headphone')
             ->assertSee('ApexCharts');
+
+        $this->get('/admin/frontend/homepage')
+            ->assertOk()
+            ->assertSee('Frontend page')
+            ->assertSee('sidebar-item selected')
+            ->assertSee('Homepage');
+
+        $this->get('/admin/frontend/about')
+            ->assertOk()
+            ->assertSee('About Us')
+            ->assertSee('Leadership Team');
+
+        $this->get('/admin/frontend/contact')
+            ->assertOk()
+            ->assertSee('Contact Us')
+            ->assertSee('Send a Message');
+
+        $this->get('/admin/frontend/blog')
+            ->assertOk()
+            ->assertSee('Blog')
+            ->assertSee('Scaling Laravel modular monoliths');
+
+        $this->get('/admin/frontend/blog-details')
+            ->assertOk()
+            ->assertSee('Blog Details')
+            ->assertSee('Why a Modular Monolith Works');
 
         $this->get('/admin/ui/buttons')
             ->assertOk()

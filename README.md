@@ -64,6 +64,7 @@ Start your app (`php artisan serve`) and visit:
 
 -   `/dashboard` — Modernize Pro NFT Dashboard (`index3.html` layout: live Users/Roles/Permissions metrics, Top Collectibles cards, My Wallets galaxy card, Top NFT table, Featured Creator card, Recent Transactions, Trending Creator, and Recent History table)
 -   `/admin/analytics` — Modernize Analytics Dashboard (Sales Overview / Yearly Breakup / Monthly Earnings ApexCharts, Recent Transactions timeline, Top Performers table, and Product cards)
+-   `/admin/frontend/*` — Frontend Pages (`homepage`, `about`, `contact`, `blog`, `blog-details`) under the expandable **Frontend page** sidebar menu
 -   `/users` — Users management (solid actions & delete confirmation modal)
 -   `/rbac` — Roles & Permissions management (solid actions & delete confirmation modal)
 -   `/admin/ui/buttons` — Buttons & outline buttons
@@ -117,7 +118,7 @@ resources/                                  # Default Laravel frontend folder
 │       └── user-profiles/{types.ts,api.ts,index.ts}
 └── views/
     ├── components/admin/                   # Reusable <x-admin.*> Blade components
-    ├── admin/{dashboard,analytics,components,sample-page,ui-*}.blade.php
+    ├── admin/{dashboard,analytics,components,sample-page,frontend-*,ui-*}.blade.php
     └── modules/user-profiles/index.blade.php
 ```
 

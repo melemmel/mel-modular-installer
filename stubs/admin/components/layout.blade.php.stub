@@ -12,6 +12,7 @@
         ->take(2)
         ->map(static fn (string $part): string => strtoupper(substr($part, 0, 1)))
         ->implode('') ?: 'U';
+    $frontendActive = in_array($active, ['frontend-homepage', 'frontend-about', 'frontend-contact', 'frontend-blog', 'frontend-blog-details'], true);
     $uiActive = in_array($active, ['ui-buttons', 'ui-alerts', 'ui-cards', 'ui-forms', 'ui-typography'], true);
 @endphp
 <!doctype html>
@@ -66,6 +67,61 @@
                         <span class="hide-menu">Modern Analytics</span>
                     </a>
                 </li>
+                <li class="sidebar-item {{ $frontendActive ? 'selected' : '' }}">
+                    <a class="sidebar-link has-arrow {{ $frontendActive ? 'active' : '' }}"
+                       data-bs-toggle="collapse"
+                       href="#sidebarFrontendMenu"
+                       role="button"
+                       aria-expanded="{{ $frontendActive ? 'true' : 'false' }}"
+                       aria-controls="sidebarFrontendMenu">
+                        <span class="d-flex">
+                            <i class="ti ti-layout-grid"></i>
+                        </span>
+                        <span class="hide-menu">Frontend page</span>
+                    </a>
+                    <ul class="collapse first-level {{ $frontendActive ? 'show' : '' }}" id="sidebarFrontendMenu">
+                        <li class="sidebar-item">
+                            <a class="sidebar-link {{ $active === 'frontend-homepage' ? 'active' : '' }}" href="/admin/frontend/homepage">
+                                <div class="round-16 d-flex align-items-center justify-content-center">
+                                    <i class="ti ti-circle"></i>
+                                </div>
+                                <span class="hide-menu">Homepage</span>
+                            </a>
+                        </li>
+                        <li class="sidebar-item">
+                            <a class="sidebar-link {{ $active === 'frontend-about' ? 'active' : '' }}" href="/admin/frontend/about">
+                                <div class="round-16 d-flex align-items-center justify-content-center">
+                                    <i class="ti ti-circle"></i>
+                                </div>
+                                <span class="hide-menu">About Us</span>
+                            </a>
+                        </li>
+                        <li class="sidebar-item">
+                            <a class="sidebar-link {{ $active === 'frontend-contact' ? 'active' : '' }}" href="/admin/frontend/contact">
+                                <div class="round-16 d-flex align-items-center justify-content-center">
+                                    <i class="ti ti-circle"></i>
+                                </div>
+                                <span class="hide-menu">Contact Us</span>
+                            </a>
+                        </li>
+                        <li class="sidebar-item">
+                            <a class="sidebar-link {{ $active === 'frontend-blog' ? 'active' : '' }}" href="/admin/frontend/blog">
+                                <div class="round-16 d-flex align-items-center justify-content-center">
+                                    <i class="ti ti-circle"></i>
+                                </div>
+                                <span class="hide-menu">Blog</span>
+                            </a>
+                        </li>
+                        <li class="sidebar-item">
+                            <a class="sidebar-link {{ $active === 'frontend-blog-details' ? 'active' : '' }}" href="/admin/frontend/blog-details">
+                                <div class="round-16 d-flex align-items-center justify-content-center">
+                                    <i class="ti ti-circle"></i>
+                                </div>
+                                <span class="hide-menu">Blog Details</span>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
 
                 <li class="nav-small-cap">
                     <span class="hide-menu">Apps &amp; Management</span>
@@ -86,44 +142,56 @@
                 <li class="nav-small-cap">
                     <span class="hide-menu">UI Elements</span>
                 </li>
-                <li class="sidebar-item">
-                    <a class="sidebar-link has-arrow {{ $uiActive ? 'text-primary bg-light-primary fw-medium' : '' }}"
+                <li class="sidebar-item {{ $uiActive ? 'selected' : '' }}">
+                    <a class="sidebar-link has-arrow {{ $uiActive ? 'active' : '' }}"
                        data-bs-toggle="collapse"
                        href="#sidebarUiMenu"
                        role="button"
                        aria-expanded="{{ $uiActive ? 'true' : 'false' }}"
                        aria-controls="sidebarUiMenu">
-                        <i class="ti ti-layout-grid"></i>
+                        <span class="d-flex">
+                            <i class="ti ti-components"></i>
+                        </span>
                         <span class="hide-menu">UI Components</span>
                     </a>
                     <ul class="collapse first-level {{ $uiActive ? 'show' : '' }}" id="sidebarUiMenu">
                         <li class="sidebar-item">
                             <a class="sidebar-link {{ $active === 'ui-buttons' ? 'active' : '' }}" href="/admin/ui/buttons">
-                                <i class="ti ti-circle"></i>
+                                <div class="round-16 d-flex align-items-center justify-content-center">
+                                    <i class="ti ti-circle"></i>
+                                </div>
                                 <span class="hide-menu">Buttons</span>
                             </a>
                         </li>
                         <li class="sidebar-item">
                             <a class="sidebar-link {{ $active === 'ui-alerts' ? 'active' : '' }}" href="/admin/ui/alerts">
-                                <i class="ti ti-circle"></i>
+                                <div class="round-16 d-flex align-items-center justify-content-center">
+                                    <i class="ti ti-circle"></i>
+                                </div>
                                 <span class="hide-menu">Alerts</span>
                             </a>
                         </li>
                         <li class="sidebar-item">
                             <a class="sidebar-link {{ $active === 'ui-cards' ? 'active' : '' }}" href="/admin/ui/cards">
-                                <i class="ti ti-circle"></i>
+                                <div class="round-16 d-flex align-items-center justify-content-center">
+                                    <i class="ti ti-circle"></i>
+                                </div>
                                 <span class="hide-menu">Cards</span>
                             </a>
                         </li>
                         <li class="sidebar-item">
                             <a class="sidebar-link {{ $active === 'ui-forms' ? 'active' : '' }}" href="/admin/ui/forms">
-                                <i class="ti ti-circle"></i>
+                                <div class="round-16 d-flex align-items-center justify-content-center">
+                                    <i class="ti ti-circle"></i>
+                                </div>
                                 <span class="hide-menu">Forms</span>
                             </a>
                         </li>
                         <li class="sidebar-item">
                             <a class="sidebar-link {{ $active === 'ui-typography' ? 'active' : '' }}" href="/admin/ui/typography">
-                                <i class="ti ti-circle"></i>
+                                <div class="round-16 d-flex align-items-center justify-content-center">
+                                    <i class="ti ti-circle"></i>
+                                </div>
                                 <span class="hide-menu">Typography</span>
                             </a>
                         </li>
@@ -391,6 +459,11 @@
                 <ul class="list-unstyled mb-0" id="quick-search-list">
                     <li class="mb-1"><a href="/dashboard" class="d-block px-3 py-2 rounded text-decoration-none text-dark"><div class="fw-semibold small">Dashboard (NFT Pro)</div><div class="text-muted" style="font-size: 12px;">/dashboard</div></a></li>
                     <li class="mb-1"><a href="/admin/analytics" class="d-block px-3 py-2 rounded text-decoration-none text-dark"><div class="fw-semibold small">Modern Analytics</div><div class="text-muted" style="font-size: 12px;">/admin/analytics</div></a></li>
+                    <li class="mb-1"><a href="/admin/frontend/homepage" class="d-block px-3 py-2 rounded text-decoration-none text-dark"><div class="fw-semibold small">Frontend · Homepage</div><div class="text-muted" style="font-size: 12px;">/admin/frontend/homepage</div></a></li>
+                    <li class="mb-1"><a href="/admin/frontend/about" class="d-block px-3 py-2 rounded text-decoration-none text-dark"><div class="fw-semibold small">Frontend · About Us</div><div class="text-muted" style="font-size: 12px;">/admin/frontend/about</div></a></li>
+                    <li class="mb-1"><a href="/admin/frontend/contact" class="d-block px-3 py-2 rounded text-decoration-none text-dark"><div class="fw-semibold small">Frontend · Contact Us</div><div class="text-muted" style="font-size: 12px;">/admin/frontend/contact</div></a></li>
+                    <li class="mb-1"><a href="/admin/frontend/blog" class="d-block px-3 py-2 rounded text-decoration-none text-dark"><div class="fw-semibold small">Frontend · Blog</div><div class="text-muted" style="font-size: 12px;">/admin/frontend/blog</div></a></li>
+                    <li class="mb-1"><a href="/admin/frontend/blog-details" class="d-block px-3 py-2 rounded text-decoration-none text-dark"><div class="fw-semibold small">Frontend · Blog Details</div><div class="text-muted" style="font-size: 12px;">/admin/frontend/blog-details</div></a></li>
                     <li class="mb-1"><a href="/users" class="d-block px-3 py-2 rounded text-decoration-none text-dark"><div class="fw-semibold small">Users Management</div><div class="text-muted" style="font-size: 12px;">/users</div></a></li>
                     <li class="mb-1"><a href="/rbac" class="d-block px-3 py-2 rounded text-decoration-none text-dark"><div class="fw-semibold small">Roles &amp; Permissions</div><div class="text-muted" style="font-size: 12px;">/rbac</div></a></li>
                     <li class="mb-1"><a href="/admin/ui/buttons" class="d-block px-3 py-2 rounded text-decoration-none text-dark"><div class="fw-semibold small">Buttons</div><div class="text-muted" style="font-size: 12px;">/admin/ui/buttons</div></a></li>

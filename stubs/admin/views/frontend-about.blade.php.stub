@@ -1,0 +1,93 @@
+<x-admin.layout title="About Us" active="frontend-about">
+    <div class="card bg-light-primary shadow-none position-relative overflow-hidden mb-4">
+        <div class="card-body px-4 py-3">
+            <div class="row align-items-center">
+                <div class="col-9">
+                    <h4 class="fw-semibold mb-2">About Us</h4>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-0">
+                            <li class="breadcrumb-item"><a class="text-muted text-decoration-none" href="/dashboard">Home</a></li>
+                            <li class="breadcrumb-item active" aria-current="page">About Us</li>
+                        </ol>
+                    </nav>
+                </div>
+                <div class="col-3 text-end">
+                    <span class="stat-icon-circle bg-primary text-white ms-auto"><i class="ti ti-info-circle"></i></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-lg-7">
+            <div class="card h-100 mb-0">
+                <div class="card-body">
+                    <span class="badge bg-primary-subtle text-primary mb-3">Our Story</span>
+                    <h3 class="fw-semibold mb-3">Designed for teams who value clarity and speed</h3>
+                    <p class="text-muted mb-3">{{ config('app.name', 'Laravel') }} combines a disciplined modular backend with a clean Bootstrap 5 interface so engineering teams can ship features independently without sacrificing consistency.</p>
+                    <p class="text-muted mb-4">Every module follows predictable Laravel conventions—form requests, API resources, service classes, policies, and idempotent seeders—making onboarding effortless.</p>
+                    <a href="/admin/frontend/contact" class="btn btn-primary">Contact Our Team</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="card h-100 mb-0">
+                <div class="card-body d-flex flex-column justify-content-center">
+                    <div class="row g-3 text-center">
+                        <div class="col-6">
+                            <div class="p-3 rounded-3 bg-light-primary">
+                                <h3 class="fw-bold text-primary mb-1">2019</h3>
+                                <span class="small text-muted">Founded</span>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-3 rounded-3 bg-light-success">
+                                <h3 class="fw-bold text-success mb-1">300k+</h3>
+                                <span class="small text-muted">Active Users</span>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-3 rounded-3 bg-light-warning">
+                                <h3 class="fw-bold text-warning mb-1">25k+</h3>
+                                <span class="small text-muted">Deployments</span>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-3 rounded-3 bg-light-secondary">
+                                <h3 class="fw-bold text-secondary mb-1">24/7</h3>
+                                <span class="small text-muted">Support</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-0">
+        <div class="card-body">
+            <h5 class="card-title fw-semibold mb-4">Leadership Team</h5>
+            <div class="row g-4">
+                @php
+                    $team = [
+                        ['name' => 'Alex Martinez', 'role' => 'Chief Executive Officer', 'init' => 'AM', 'bg' => 'bg-light-primary text-primary'],
+                        ['name' => 'Jordan Reed', 'role' => 'Lead Architect', 'init' => 'JR', 'bg' => 'bg-light-success text-success'],
+                        ['name' => 'Taylor Brooks', 'role' => 'Head of Design', 'init' => 'TB', 'bg' => 'bg-light-warning text-warning'],
+                        ['name' => 'Morgan Lee', 'role' => 'Engineering Manager', 'init' => 'ML', 'bg' => 'bg-light-danger text-danger'],
+                    ];
+                @endphp
+                @foreach ($team as $member)
+                    <div class="col-sm-6 col-lg-3">
+                        <div class="card shadow-none border text-center mb-0">
+                            <div class="card-body">
+                                <span class="avatar-circle avatar-lg {{ $member['bg'] }} mx-auto mb-3">{{ $member['init'] }}</span>
+                                <h6 class="fw-semibold mb-1">{{ $member['name'] }}</h6>
+                                <p class="small text-muted mb-0">{{ $member['role'] }}</p>
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    </div>
+</x-admin.layout>

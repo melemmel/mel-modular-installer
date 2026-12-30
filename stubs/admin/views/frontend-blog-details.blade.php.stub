@@ -1,0 +1,50 @@
+<x-admin.layout title="Blog Details" active="frontend-blog-details">
+    <div class="card bg-light-primary shadow-none position-relative overflow-hidden mb-4">
+        <div class="card-body px-4 py-3">
+            <div class="row align-items-center">
+                <div class="col-9">
+                    <h4 class="fw-semibold mb-2">Blog Details</h4>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-0">
+                            <li class="breadcrumb-item"><a class="text-muted text-decoration-none" href="/dashboard">Home</a></li>
+                            <li class="breadcrumb-item"><a class="text-muted text-decoration-none" href="/admin/frontend/blog">Blog</a></li>
+                            <li class="breadcrumb-item active" aria-current="page">Blog Details</li>
+                        </ol>
+                    </nav>
+                </div>
+                <div class="col-3 text-end">
+                    <span class="stat-icon-circle bg-primary text-white ms-auto"><i class="ti ti-article"></i></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card overflow-hidden">
+        <div class="p-5 text-white" style="background: linear-gradient(135deg, #2d3436 0%, #5d87ff 100%);">
+            <span class="badge bg-white text-primary mb-3">Architecture</span>
+            <h2 class="text-white fw-bold mb-2">Scaling Laravel modular monoliths cleanly with services</h2>
+            <div class="d-flex flex-wrap align-items-center gap-3 small opacity-75">
+                <span><i class="ti ti-user me-1"></i>Alex Martinez</span>
+                <span><i class="ti ti-calendar me-1"></i>Wed, Jan 18</span>
+                <span><i class="ti ti-eye me-1"></i>4,218 views</span>
+                <span><i class="ti ti-message-2 me-1"></i>12 comments</span>
+            </div>
+        </div>
+        <div class="card-body p-4 p-lg-5">
+            <h4 class="fw-semibold mb-3">Why a Modular Monolith Works</h4>
+            <p class="text-muted mb-3">A modular monolith keeps deployment simple while giving every domain clear boundaries. Each module owns its controllers, form requests, API resources, service classes, models, policies, and routes without introducing distributed system overhead.</p>
+            <p class="text-muted mb-4">By placing frontend Blade views and TypeScript API clients in Laravel's standard <code>resources/</code> folder, backend modules remain focused purely on domain logic and HTTP contracts.</p>
+
+            <blockquote class="border-start border-4 border-primary ps-3 py-2 bg-light rounded-end mb-4">
+                <p class="mb-0 fw-medium text-dark">"Start with clean module boundaries inside one deployable codebase; split services only when organizational or scaling pressure truly demands it."</p>
+            </blockquote>
+
+            <div class="d-flex align-items-center justify-content-between pt-3 border-top">
+                <a href="/admin/frontend/blog" class="btn bg-primary-subtle text-primary">
+                    <i class="ti ti-arrow-left me-1"></i> Back to Blog
+                </a>
+                <a href="/admin/frontend/contact" class="btn btn-primary">Discuss With Us</a>
+            </div>
+        </div>
+    </div>
+</x-admin.layout>

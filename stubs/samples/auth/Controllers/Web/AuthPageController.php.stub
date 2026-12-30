@@ -35,6 +35,31 @@ class AuthPageController extends Controller
         return view('admin.analytics');
     }
 
+    public function frontendHomepage(): View
+    {
+        return view('admin.frontend-homepage');
+    }
+
+    public function frontendAbout(): View
+    {
+        return view('admin.frontend-about');
+    }
+
+    public function frontendContact(): View
+    {
+        return view('admin.frontend-contact');
+    }
+
+    public function frontendBlog(): View
+    {
+        return view('admin.frontend-blog');
+    }
+
+    public function frontendBlogDetails(): View
+    {
+        return view('admin.frontend-blog-details');
+    }
+
     public function components(): View
     {
         return view('admin.components');
